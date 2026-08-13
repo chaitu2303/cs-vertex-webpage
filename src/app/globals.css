@@ -511,3 +511,78 @@ html.preloader-done .preloader-fixed-guard {
   pointer-events: none !important;
 }
 
+
+/* ╔══════════════════════════════════════════════════════════════
+   ║  INDEPENDENCE DAY THEME — CS Vertex Campaign 2026
+   ║  Expires: 15 August 2026, 11:59 PM IST
+   ║  Managed by: IndependenceDayBanner.tsx
+   ║  Approach: Surgical accents only. Tricolor as flavour, not wallpaper.
+   ╚══════════════════════════════════════════════════════════════ */
+
+/* ─── CSS Custom Properties ─── */
+
+/* =========================================================
+   INDEPENDENCE DAY CAMPAIGN LAYER (V8)
+========================================================= */
+.theme-independence {
+  --ind-saffron: #FF9933;
+  --ind-white: #FFFFFF;
+  --ind-green: #138808;
+  --ind-navy: #000080;
+}
+
+/* Page Edge Glowing Effect */
+.theme-independence body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99999;
+  box-shadow: inset 0 2px 4px rgba(255,153,51,0.2), 
+              inset 0 -2px 4px rgba(19,136,8,0.2);
+}
+
+/* Header Micro-interactions */
+.theme-independence .desktop-nav a:hover::after,
+.theme-independence .nav-indicator {
+  background: linear-gradient(90deg, #D96600, #AAAAAA, #0C5905) !important;
+  box-shadow: 0 0 10px rgba(217,102,0,0.3) !important;
+}
+
+.theme-independence .portal-btn-desktop:hover {
+  box-shadow: 0 0 15px rgba(255,153,51,0.3), inset 0 0 10px rgba(19,136,8,0.2) !important;
+  border-color: rgba(255,255,255,0.4) !important;
+}
+
+/* Mobile Navbar Fix */
+@media (max-width: 768px) {
+  .site-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+  }
+  .desktop-nav {
+    display: none !important;
+  }
+}
+
+/* Hero Section Enhancements */
+.theme-independence .hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 10% 20%, rgba(255,153,51,0.03) 0%, transparent 40%),
+              radial-gradient(circle at 90% 80%, rgba(19,136,8,0.03) 0%, transparent 40%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .theme-independence * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.menu-toggle-btn { width: auto !important; }

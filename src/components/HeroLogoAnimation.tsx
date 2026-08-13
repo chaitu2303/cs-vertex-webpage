@@ -13,6 +13,7 @@ interface Particle {
   size: number
   life: number
   maxLife: number
+  colorRGB: string // e.g. "255,90,42"
 }
 
 export function HeroLogoAnimation() {
@@ -46,7 +47,7 @@ export function HeroLogoAnimation() {
     }
   }, [])
 
-  // Mobile check to completely unmount
+  // Mobile check
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth <= 900)
     checkMobile()
@@ -67,14 +68,28 @@ export function HeroLogoAnimation() {
 
     const cx = SIZE / 2
     const cy = SIZE / 2
-    const isMobile = window.innerWidth < 768
+    const isMobileSize = window.innerWidth < 768
 
     const particles: Particle[] = []
-    const MAX_PARTICLES = isMobile ? 18 : 35
+    const MAX_PARTICLES = isMobileSize ? 18 : 35
 
-    const spawnParticle = () => {
+    const cOrange = "255,90,42"
+    const cSaffron = "255,153,51"
+    const cWhite = "255,255,255"
+    const cGreen = "19,136,8"
+
+    const spawnParticle = (isIndTheme: boolean) => {
       const angle = Math.random() * Math.PI * 2
       const r = 80 + Math.random() * 30
+      
+      let pColor = cOrange
+      if (isIndTheme) {
+        const rnd = Math.random()
+        if (rnd < 0.33) pColor = cSaffron
+        else if (rnd < 0.66) pColor = cWhite
+        else pColor = cGreen
+      }
+
       particles.push({
         x: cx + Math.cos(angle) * r,
         y: cy + Math.sin(angle) * r,
@@ -85,38 +100,33 @@ export function HeroLogoAnimation() {
         size: 1 + Math.random() * 2,
         life: 0,
         maxLife: 100 + Math.random() * 120,
+        colorRGB: pColor
       })
     }
 
-    // Blueprint drawing state
     let blueprintProgress = 0
     const BLUEPRINT_SPEED = 0.004
-
-    // HUD corner data
-    const hudCorners = [
-      { x: cx - 140, y: cy - 140 },
-      { x: cx + 140, y: cy - 140 },
-      { x: cx + 140, y: cy + 140 },
-      { x: cx - 140, y: cy + 140 },
-    ]
 
     let frameCount = 0
 
     const render = () => {
       ctx.clearRect(0, 0, SIZE, SIZE)
       frameCount++
-      const t = frameCount * 0.016 // ~60fps time
+      const t = frameCount * 0.016 
+      
+      const isIndTheme = document.documentElement.classList.contains('theme-independence')
+      const baseColor = isIndTheme ? cSaffron : cOrange
 
       // ── 1. Faint circular grid (background) ──────────────────────────
       for (let r = 60; r <= 220; r += 40) {
         ctx.beginPath()
         ctx.arc(cx, cy, r, 0, Math.PI * 2)
-        ctx.strokeStyle = `rgba(255,90,42,0.04)`
+        ctx.strokeStyle = `rgba(${baseColor},0.04)`
         ctx.lineWidth = 1
         ctx.stroke()
       }
       // Crosshair lines
-      ctx.strokeStyle = "rgba(255,90,42,0.05)"
+      ctx.strokeStyle = `rgba(${baseColor},0.05)`
       ctx.lineWidth = 0.5
       ctx.setLineDash([4, 8])
       ctx.beginPath(); ctx.moveTo(cx, cy - 220); ctx.lineTo(cx, cy + 220); ctx.stroke()
@@ -129,7 +139,7 @@ export function HeroLogoAnimation() {
       ctx.rotate(t * 0.18)
       ctx.beginPath()
       ctx.arc(0, 0, 150, 0, Math.PI * 2)
-      ctx.strokeStyle = "rgba(255,90,42,0.18)"
+      ctx.strokeStyle = `rgba(${baseColor},0.18)`
       ctx.lineWidth = 1
       ctx.setLineDash([6, 14])
       ctx.stroke()
@@ -142,7 +152,7 @@ export function HeroLogoAnimation() {
         ctx.beginPath()
         ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner)
         ctx.lineTo(Math.cos(a) * outer, Math.sin(a) * outer)
-        ctx.strokeStyle = i % 3 === 0 ? "rgba(255,90,42,0.5)" : "rgba(255,90,42,0.2)"
+        ctx.strokeStyle = i % 3 === 0 ? `rgba(${baseColor},0.5)` : `rgba(${baseColor},0.2)`
         ctx.lineWidth = i % 3 === 0 ? 1.5 : 0.8
         ctx.stroke()
       }
@@ -164,24 +174,24 @@ export function HeroLogoAnimation() {
         const a = (i / 8) * Math.PI * 2
         ctx.beginPath()
         ctx.arc(Math.cos(a) * 118, Math.sin(a) * 118, 2.5, 0, Math.PI * 2)
-        ctx.fillStyle = "rgba(255,90,42,0.35)"
+        ctx.fillStyle = `rgba(${baseColor},0.35)`
         ctx.fill()
       }
       ctx.restore()
 
-      // ── 4. Orange glow / breathing effect ────────────────────────────
+      // ── 4. Glow / breathing effect ────────────────────────────
       const breathe = 0.6 + 0.4 * Math.sin(t * 0.5)
       const glowGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 120)
-      glowGrad.addColorStop(0, `rgba(255,90,42,${0.18 * breathe})`)
-      glowGrad.addColorStop(0.5, `rgba(255,90,42,${0.07 * breathe})`)
-      glowGrad.addColorStop(1, "rgba(255,90,42,0)")
+      glowGrad.addColorStop(0, `rgba(${baseColor},${0.18 * breathe})`)
+      glowGrad.addColorStop(0.5, `rgba(${baseColor},${0.07 * breathe})`)
+      glowGrad.addColorStop(1, `rgba(${baseColor},0)`)
       ctx.beginPath()
       ctx.arc(cx, cy, 120, 0, Math.PI * 2)
       ctx.fillStyle = glowGrad
       ctx.fill()
 
       // ── 5. Particles ──────────────────────────────────────────────────
-      if (frameCount % 4 === 0 && particles.length < MAX_PARTICLES) spawnParticle()
+      if (frameCount % 4 === 0 && particles.length < MAX_PARTICLES) spawnParticle(isIndTheme)
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i]
@@ -189,14 +199,14 @@ export function HeroLogoAnimation() {
         p.radius += p.speed
         p.x = cx + Math.cos(p.angle) * p.radius
         p.y = cy + Math.sin(p.angle) * p.radius
-        // Fade in / fade out
+        
         if (p.life < 30) p.opacity = p.life / 30
         else if (p.life > p.maxLife - 30) p.opacity = (p.maxLife - p.life) / 30
         else p.opacity = 0.8
 
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(255,90,42,${p.opacity * 0.8})`
+        ctx.fillStyle = `rgba(${p.colorRGB},${p.opacity * 0.8})`
         ctx.fill()
 
         if (p.life >= p.maxLife) particles.splice(i, 1)
@@ -208,17 +218,15 @@ export function HeroLogoAnimation() {
 
       ctx.save()
       ctx.globalAlpha = 0.22
-      ctx.strokeStyle = "rgba(255,90,42,1)"
+      ctx.strokeStyle = `rgba(${baseColor},1)`
       ctx.lineWidth = 0.8
 
-      // Draw partial arc that travels around
       const startAngle = blueprintProgress * Math.PI * 2
       const arcLength = Math.PI * 0.7
       ctx.beginPath()
       ctx.arc(cx, cy, BP_RADIUS, startAngle, startAngle + arcLength)
       ctx.stroke()
 
-      // Trailing dot
       const dotAngle = startAngle + arcLength
       ctx.beginPath()
       ctx.arc(
@@ -227,13 +235,13 @@ export function HeroLogoAnimation() {
         3,
         0, Math.PI * 2
       )
-      ctx.fillStyle = "rgba(255,90,42,1)"
+      ctx.fillStyle = `rgba(${baseColor},1)`
       ctx.globalAlpha = 0.7
       ctx.fill()
       ctx.restore()
 
       // ── 7. Light sweep every ~5–6 seconds ────────────────────────────
-      const sweepPeriod = 320 // frames
+      const sweepPeriod = 320
       const sweepPhase = frameCount % sweepPeriod
       if (sweepPhase < 60) {
         const p2 = sweepPhase / 60
@@ -249,8 +257,8 @@ export function HeroLogoAnimation() {
       }
 
       // ── 8. HUD corner brackets ────────────────────────────────────────
-      const BL = 16 // bracket length
-      ctx.strokeStyle = "rgba(255,90,42,0.35)"
+      const BL = 16
+      ctx.strokeStyle = `rgba(${baseColor},0.35)`
       ctx.lineWidth = 1
       const corners = [
         { x: cx - 140, y: cy - 140, dx: 1, dy: 1 },
@@ -270,17 +278,16 @@ export function HeroLogoAnimation() {
       const centerAlpha = 0.5 + 0.5 * Math.sin(t * 1.5)
       ctx.beginPath()
       ctx.arc(cx, cy, 3, 0, Math.PI * 2)
-      ctx.fillStyle = `rgba(255,90,42,${centerAlpha})`
+      ctx.fillStyle = `rgba(${baseColor},${centerAlpha})`
       ctx.fill()
       ctx.beginPath()
       ctx.arc(cx, cy, 8, 0, Math.PI * 2)
-      ctx.fillStyle = `rgba(255,90,42,${centerAlpha * 0.15})`
+      ctx.fillStyle = `rgba(${baseColor},${centerAlpha * 0.15})`
       ctx.fill()
 
       frameRef.current = requestAnimationFrame(render)
     }
 
-    // Trigger entrance
     const timeout = setTimeout(() => setIsLoaded(true), 100)
     frameRef.current = requestAnimationFrame(render)
 
@@ -300,7 +307,6 @@ export function HeroLogoAnimation() {
       if (containerRef.current) {
         const inner = containerRef.current.querySelector(".hero-logo-inner") as HTMLElement
         if (inner) {
-          // Logo rotation turned off per user request
           inner.style.transform = `perspective(800px) rotateX(0deg) rotateY(0deg)`
         }
       }
@@ -348,8 +354,8 @@ export function HeroLogoAnimation() {
           transition: "transform 0.05s linear",
         }}
       >
-        {/* Entrance + float animation wrapper */}
         <div
+          className="hero-logo-anim-state"
           style={{
             opacity: isLoaded ? 1 : 0,
             transform: isLoaded ? "scale(1)" : "scale(0.8)",
@@ -366,7 +372,6 @@ export function HeroLogoAnimation() {
             priority
             style={{
               objectFit: "contain",
-              filter: "drop-shadow(0 0 28px rgba(255,90,42,0.45)) drop-shadow(0 0 60px rgba(255,90,42,0.18))",
               display: "block",
             }}
           />
@@ -378,10 +383,23 @@ export function HeroLogoAnimation() {
           0%, 100% { transform: translateY(0px); }
           50% { transform: translateY(-14px); }
         }
-        .hero-logo-inner:hover img {
-          filter: drop-shadow(0 0 40px rgba(255,90,42,0.75)) drop-shadow(0 0 80px rgba(255,90,42,0.3)) !important;
+        
+        .hero-logo-anim-state img {
+          filter: drop-shadow(0 0 28px rgba(255,90,42,0.45)) drop-shadow(0 0 60px rgba(255,90,42,0.18));
           transition: filter 0.4s ease;
         }
+        .hero-logo-inner:hover .hero-logo-anim-state img {
+          filter: drop-shadow(0 0 40px rgba(255,90,42,0.75)) drop-shadow(0 0 80px rgba(255,90,42,0.3));
+        }
+
+        /* Independence theme overrides */
+        .theme-independence .hero-logo-anim-state img {
+          filter: drop-shadow(0 0 28px rgba(255,153,51,0.45)) drop-shadow(0 0 60px rgba(19,136,8,0.18));
+        }
+        .theme-independence .hero-logo-inner:hover .hero-logo-anim-state img {
+          filter: drop-shadow(0 0 40px rgba(255,255,255,0.75)) drop-shadow(0 0 80px rgba(255,153,51,0.5));
+        }
+
         @media (max-width: 900px) {
           .hero-logo-anim-wrap {
             width: 340px !important;

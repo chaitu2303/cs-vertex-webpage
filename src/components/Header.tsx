@@ -12,6 +12,13 @@ export function Header() {
   const [dropdownOpen, setDropdownOpen] = useState<string>('')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
+  const handleHomeClick = (e: React.MouseEvent) => {
+    if (typeof window !== 'undefined' && window.location.pathname === '/') {
+      e.preventDefault()
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
   useEffect(() => {
     // Fetch User
     import('@/utils/supabase/client').then(({ createClient }) => {
@@ -66,11 +73,7 @@ export function Header() {
         <Link 
           href="/" 
           className="logo" 
-          onClick={() => {
-            if (typeof window !== 'undefined' && window.location.pathname === '/') {
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-          }}
+          onClick={handleHomeClick}
         >
           <Image src="/logo-nav.png" alt="CS Vertex Logo" width={140} height={50} priority style={{ objectFit: 'contain' }} />
         </Link>
@@ -80,7 +83,11 @@ export function Header() {
         <Link 
           href="/" 
           className={activeSection === 'home' ? 'active' : ''}
-        >Home</Link>
+          onClick={handleHomeClick}
+        >
+          Home
+          {activeSection === 'home' && <motion.div layoutId="nav-indicator" className="nav-indicator" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
+        </Link>
         <div 
           className="nav-dropdown-wrapper" 
           onMouseEnter={() => setDropdownOpen('about')}
@@ -91,6 +98,7 @@ export function Header() {
             className={['leadership', 'company', 'vision', 'mission', 'msme'].includes(activeSection) || activeSection === 'about' ? 'active' : ''}
           >
             <span>About <span className="mobile-chevron">▼</span></span>
+            {(['leadership', 'company', 'vision', 'mission', 'msme'].includes(activeSection) || activeSection === 'about') && <motion.div layoutId="nav-indicator" className="nav-indicator" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
           </Link>
           {dropdownOpen === 'about' && (
             <div className="nav-dropdown">
@@ -114,6 +122,7 @@ export function Header() {
             className={activeSection === 'services' ? 'active' : ''}
           >
             <span>Services <span className="mobile-chevron">▼</span></span>
+            {activeSection === 'services' && <motion.div layoutId="nav-indicator" className="nav-indicator" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
           </Link>
           {dropdownOpen === 'services' && (
             <div className="nav-dropdown mega-dropdown">
@@ -129,8 +138,14 @@ export function Header() {
           )}
         </div>
 
-        <Link href="/#projects" className={activeSection === 'projects' ? 'active' : ''}>Projects</Link>
-        <Link href="/#why-choose-us" className={activeSection === 'why-choose-us' ? 'active' : ''}>Why Choose Us</Link>
+        <Link href="/#projects" className={activeSection === 'projects' ? 'active' : ''}>
+          Projects
+          {activeSection === 'projects' && <motion.div layoutId="nav-indicator" className="nav-indicator" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
+        </Link>
+        <Link href="/#why-choose-us" className={activeSection === 'why-choose-us' ? 'active' : ''}>
+          Why Choose Us
+          {activeSection === 'why-choose-us' && <motion.div layoutId="nav-indicator" className="nav-indicator" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
+        </Link>
         
         <div 
           className="nav-dropdown-wrapper" 
@@ -142,6 +157,7 @@ export function Header() {
             className={activeSection === 'learning' ? 'active' : ''}
           >
             <span>Learning <span className="mobile-chevron">▼</span></span>
+            {activeSection === 'learning' && <motion.div layoutId="nav-indicator" className="nav-indicator" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
           </Link>
           {dropdownOpen === 'learning' && (
             <div className="nav-dropdown">
@@ -196,12 +212,14 @@ export function Header() {
               className="mobile-menu-panel"
             >
               <div className="mobile-menu-header">
-                <Image src="/logo-nav.png" alt="CS Vertex Logo" width={120} height={40} style={{ objectFit: 'contain' }} />
+                <Link href="/" onClick={(e) => { setMobileMenuOpen(false); handleHomeClick(e); }}>
+                  <Image src="/logo-nav.png" alt="CS Vertex Logo" width={120} height={40} style={{ objectFit: 'contain' }} />
+                </Link>
                 <button onClick={() => setMobileMenuOpen(false)} className="close-btn" aria-label="Close menu"><X size={28} color="#fff" /></button>
               </div>
 
               <div className="mobile-menu-links">
-                <Link href="/" onClick={() => setMobileMenuOpen(false)} className="mobile-link">
+                <Link href="/" onClick={(e) => { setMobileMenuOpen(false); handleHomeClick(e); }} className="mobile-link">
                   <Home size={20} className="mobile-icon" /> Home
                 </Link>
                 <Link href="/about" onClick={() => setMobileMenuOpen(false)} className="mobile-link">
@@ -290,7 +308,21 @@ export function Header() {
         }
 
         .desktop-nav > a.active::after, .nav-dropdown-wrapper > a.active::after {
+          display: none;
+        }
+
+        .desktop-nav > a:hover::after, .nav-dropdown-wrapper > a:hover::after {
           content: '';
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          width: 100%;
+          height: 2px;
+          background-color: var(--acid);
+          box-shadow: 0 0 8px var(--acid);
+        }
+
+        .nav-indicator {
           position: absolute;
           bottom: 0;
           left: 0;

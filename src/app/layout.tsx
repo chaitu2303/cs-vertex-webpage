@@ -6,6 +6,7 @@ import { ScrollProgress } from "../components/ScrollProgress";
 import { StructuredData } from "../components/StructuredData";
 import { PremiumLoader } from "../components/PremiumLoader";
 import { FloatingActions } from "../components/FloatingActions";
+import { IndependenceDayBanner } from "../components/IndependenceDayBanner";
 import { ConsultationModal } from "../components/ConsultationModal";
 import { Toaster } from "react-hot-toast";
 const manrope = Manrope({
@@ -112,6 +113,7 @@ export default function RootLayout({
         `}} />
       </head>
       <body>
+        <IndependenceDayBanner />
         <PremiumLoader />
         <ScrollProgress />
         {children}
