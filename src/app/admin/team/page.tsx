@@ -118,6 +118,9 @@ export default function TeamAdminPage() {
       if (res.ok) {
         setTeam(team.map(t => t.id === member.id ? { ...t, published: !t.published } : t))
         toast.success(`Member ${member.published ? 'hidden' : 'published'}`)
+      } else {
+        const err = await res.json().catch(() => ({}))
+        toast.error(err.error || 'Failed to update status')
       }
     } catch (e) {
       toast.error('Failed to update status')

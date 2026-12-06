@@ -35,7 +35,11 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
         order: body.order
       }
     })
-    await syncToJSON('team')
+    try {
+      await syncToJSON('team')
+    } catch (e) {
+      console.warn('syncToJSON(team) skipped:', e)
+    }
     return NextResponse.json(data)
   } catch (error) {
     return NextResponse.json({ error: 'Failed to update' }, { status: 500 })
