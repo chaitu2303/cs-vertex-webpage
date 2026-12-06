@@ -41,8 +41,9 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
       console.warn('syncToJSON(team) skipped:', e)
     }
     return NextResponse.json(data)
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to update' }, { status: 500 })
+  } catch (error: any) {
+    console.error('PUT /api/admin/team/[id] error:', error)
+    return NextResponse.json({ error: error?.message || 'Failed to update' }, { status: 500 })
   }
 }
 
@@ -54,7 +55,8 @@ export async function DELETE(request: Request, props: { params: Promise<{ id: st
     })
     await syncToJSON('team')
     return NextResponse.json({ success: true })
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to delete' }, { status: 500 })
+  } catch (error: any) {
+    console.error('DELETE /api/admin/team/[id] error:', error)
+    return NextResponse.json({ error: error?.message || 'Failed to delete' }, { status: 500 })
   }
 }
