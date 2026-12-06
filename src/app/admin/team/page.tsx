@@ -73,7 +73,8 @@ export default function TeamAdminPage() {
         toast.success('Team member deleted')
         setTeam(team.filter(t => t.id !== id))
       } else {
-        toast.error('Failed to delete')
+        const err = await res.json().catch(() => ({}))
+        toast.error(err.error || 'Failed to delete')
       }
     } catch (e) {
       toast.error('Failed to delete')
