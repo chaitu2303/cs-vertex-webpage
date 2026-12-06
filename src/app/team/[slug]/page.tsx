@@ -6,8 +6,10 @@ import { Globe, Mail, ArrowLeft, Share2, Briefcase, Award, CheckCircle } from 'l
 import { PROFILES, resolveImage, resolveRoleBadge, LinkedInIcon, GitHubIcon } from '@/data/teamProfiles'
 import { prisma } from '@/lib/prisma'
 
-export default async function TeamMemberPage({ params }: { params: { slug: string } }) {
-  const { slug } = params
+export const dynamic = 'force-dynamic'
+
+export default async function TeamMemberPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
   
   // Find member from DB first if dynamic matching
   const team = await prisma.teamMember.findMany({ where: { published: true } })

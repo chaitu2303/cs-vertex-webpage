@@ -138,7 +138,7 @@ export default function AdminDashboard() {
     return () => { clearInterval(timer); clearInterval(autoRefresh) }
   }, [loadData])
 
-  const TABS = ['Overview', 'CRM & Sales', 'Academy', 'Support', 'Security Log']
+  const TABS = ['Overview', 'Site Manager', 'CRM & Sales', 'Academy', 'Support', 'Security Log']
 
   const getStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
@@ -693,6 +693,69 @@ export default function AdminDashboard() {
                 <div style={{ fontSize: '24px', fontWeight: 800, color: s.color }}>{s.value}</div>
                 <div style={{ fontSize: '11px', color: '#555', marginTop: '6px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{s.label}</div>
               </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ══════════ SITE MANAGER TAB ══════════ */}
+      {activeTab === 'Site Manager' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+            <div>
+              <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#fff' }}>Website Content & Module Manager</h2>
+              <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#666' }}>
+                Add, edit, publish/deactivate, or delete any section of the live website.
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '16px' }}>
+            {[
+              { title: 'Team Members', desc: 'Add, edit, publish/hide, or delete leadership & team profiles', href: '/admin/team', color: '#FF6B2C', badge: 'Profiles' },
+              { title: 'Page Content (CMS)', desc: 'Edit hero text, about sections, and page copy', href: '/admin/content', color: '#5c7df8', badge: 'Text & Copy' },
+              { title: 'Services', desc: 'Create, modify, enable/disable, or remove service offerings', href: '/admin/services', color: '#22C55E', badge: 'Offerings' },
+              { title: 'Projects & Portfolio', desc: 'Manage case studies, live demos, and visibility', href: '/admin/projects', color: '#A855F7', badge: 'Portfolio' },
+              { title: 'Testimonials', desc: 'Add, edit, publish/hide, or delete client reviews', href: '/admin/testimonials', color: '#EAB308', badge: 'Reviews' },
+              { title: 'FAQs', desc: 'Manage frequently asked questions and answers', href: '/admin/faqs', color: '#06B6D4', badge: 'Help' },
+              { title: 'Courses', desc: 'Add, edit, publish/unpublish, or delete academy courses', href: '/admin/courses', color: '#FF6B2C', badge: 'Academy' },
+              { title: 'Webinars', desc: 'Schedule, edit, enable/disable, or delete webinars', href: '/admin/webinars', color: '#5c7df8', badge: 'Events' },
+              { title: 'Internships', desc: 'Manage internship tracks and applications', href: '/admin/internships', color: '#22C55E', badge: 'Academy' },
+              { title: 'Careers & Jobs', desc: 'Post, edit, open/close, or delete job openings', href: '/admin/careers', color: '#A855F7', badge: 'Hiring' },
+              { title: 'Notice Board', desc: 'Publish, deactivate, or delete site announcements', href: '/admin/announcements', color: '#EAB308', badge: 'Alerts' },
+              { title: 'Ads & Banners', desc: 'Configure promotional banners and toggle visibility', href: '/admin/ads', color: '#06B6D4', badge: 'Marketing' },
+              { title: 'Media Library', desc: 'Upload and manage website images and assets', href: '/admin/media', color: '#FF6B2C', badge: 'Assets' },
+              { title: 'Site Settings', desc: 'Update global config, contact info, and social links', href: '/admin/settings', color: '#5c7df8', badge: 'Global' },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  background: '#0a0a0a',
+                  border: '1px solid #1a1a1a',
+                  borderRadius: '14px',
+                  padding: '20px',
+                  textDecoration: 'none',
+                  transition: 'border-color 0.2s, transform 0.2s',
+                }}
+              >
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                    <span style={{ fontSize: '15px', fontWeight: 700, color: '#fff' }}>{item.title}</span>
+                    <span style={{ fontSize: '10px', fontWeight: 700, color: item.color, background: `${item.color}18`, padding: '3px 8px', borderRadius: '999px', textTransform: 'uppercase' }}>
+                      {item.badge}
+                    </span>
+                  </div>
+                  <p style={{ margin: 0, fontSize: '12px', color: '#777', lineHeight: 1.5 }}>{item.desc}</p>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: item.color }}>
+                  Manage <ArrowUpRight size={14} />
+                </div>
+              </Link>
             ))}
           </div>
         </div>

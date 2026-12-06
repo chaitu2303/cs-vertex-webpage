@@ -4,8 +4,12 @@ import bcrypt from 'bcrypt'
 const prisma = new PrismaClient()
 
 async function main() {
-  const email = 'admin@csvertex.com'
-  const password = await bcrypt.hash('CSVertex#Admin%2026', 10)
+  const email = process.env.ADMIN_EMAIL || 'admin@csvertex.com'
+  const rawPassword = process.env.ADMIN_PASSWORD
+  if (!rawPassword) {
+    throw new Error('ADMIN_PASSWORD environment variable is required to seed admin.')
+  }
+  const password = await bcrypt.hash(rawPassword, 10)
 
   await prisma.admin.upsert({
     where: { email },

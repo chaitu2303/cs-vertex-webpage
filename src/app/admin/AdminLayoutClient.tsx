@@ -5,7 +5,8 @@ import { usePathname } from 'next/navigation'
 import { 
   LayoutDashboard, Layers, Users, BookOpen, Clock, 
   CheckCircle, FileText, FileImage, DollarSign, Briefcase, 
-  Settings, LogOut, Menu, X, Search, Bell, Mail
+  Settings, LogOut, Menu, X, Search, Bell, Mail,
+  Wrench, HelpCircle, MessageSquare, Ticket, Megaphone, Image as ImageIcon, GraduationCap
 } from 'lucide-react'
 import { NotificationsPopover } from '@/components/admin/NotificationsPopover'
 
@@ -15,15 +16,25 @@ export default function AdminLayoutClient({ children, hasSession }: { children: 
 
   const menu = [
     { label: 'Overview', path: '/admin', icon: LayoutDashboard },
+    { label: 'Page Content', path: '/admin/content', icon: FileText },
+    { label: 'Team Members', path: '/admin/team', icon: Users },
+    { label: 'Services', path: '/admin/services', icon: Wrench },
     { label: 'Projects', path: '/admin/projects', icon: Layers },
-    { label: 'Team', path: '/admin/team', icon: Users },
+    { label: 'Testimonials', path: '/admin/testimonials', icon: MessageSquare },
+    { label: 'FAQs', path: '/admin/faqs', icon: HelpCircle },
     { label: 'Courses', path: '/admin/courses', icon: BookOpen },
     { label: 'Webinars', path: '/admin/webinars', icon: Clock },
+    { label: 'Internships', path: '/admin/internships', icon: GraduationCap },
+    { label: 'Careers', path: '/admin/careers', icon: Briefcase },
     { label: 'Certificates', path: '/admin/certificates', icon: CheckCircle },
     { label: 'Notice Board', path: '/admin/announcements', icon: FileImage },
+    { label: 'Ads & Banners', path: '/admin/ads', icon: Megaphone },
+    { label: 'Media Library', path: '/admin/media', icon: ImageIcon },
     { label: 'Waitlist', path: '/admin/marketing/waitlist', icon: Users },
     { label: 'Clients', path: '/admin/clients', icon: Users },
     { label: 'Quotes & Leads', path: '/admin/quotes', icon: DollarSign },
+    { label: 'Support Tickets', path: '/admin/tickets', icon: Ticket },
+    { label: 'Feedback', path: '/admin/feedback', icon: MessageSquare },
     { label: 'Recruitment', path: '/admin/recruitment', icon: Briefcase },
     { label: 'Email Logs', path: '/admin/email-logs', icon: Mail },
     { label: 'Settings', path: '/admin/settings', icon: Settings },

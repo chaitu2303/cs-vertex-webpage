@@ -3,16 +3,18 @@ import { Linkedin, Instagram } from '@/components/BrandIcons'
 import { prisma } from '@/lib/prisma'
 import { Header } from '../components/Header'
 import { ProjectCard } from '../components/ProjectCard'
-import dynamic from 'next/dynamic'
-const ProjectsShowcase = dynamic(() => import('../components/ProjectsShowcase').then(m => m.ProjectsShowcase))
-const PosterGallery = dynamic(() => import('@/components/PosterGallery').then(m => m.PosterGallery))
-const LearningPlatform = dynamic(() => import('../components/LearningPlatform').then(m => m.LearningPlatform))
-const OurProcess = dynamic(() => import('../components/OurProcess').then(m => m.OurProcess))
-const ClientReviews = dynamic(() => import('../components/ClientReviews').then(m => m.ClientReviews))
-const TechOrbit = dynamic(() => import('../components/TechOrbit').then(m => m.TechOrbit))
-const FeedbackForm = dynamic(() => import('../components/FeedbackForm').then(m => m.FeedbackForm))
-const MultiStepQuoteForm = dynamic(() => import('../components/MultiStepQuoteForm').then(m => m.MultiStepQuoteForm))
-const WhyChooseUs = dynamic(() => import('../components/WhyChooseUs').then(m => m.WhyChooseUs))
+import nextDynamic from 'next/dynamic'
+const ProjectsShowcase = nextDynamic(() => import('../components/ProjectsShowcase').then(m => m.ProjectsShowcase))
+const PosterGallery = nextDynamic(() => import('@/components/PosterGallery').then(m => m.PosterGallery))
+const LearningPlatform = nextDynamic(() => import('../components/LearningPlatform').then(m => m.LearningPlatform))
+const OurProcess = nextDynamic(() => import('../components/OurProcess').then(m => m.OurProcess))
+const ClientReviews = nextDynamic(() => import('../components/ClientReviews').then(m => m.ClientReviews))
+const TechOrbit = nextDynamic(() => import('../components/TechOrbit').then(m => m.TechOrbit))
+const FeedbackForm = nextDynamic(() => import('../components/FeedbackForm').then(m => m.FeedbackForm))
+const MultiStepQuoteForm = nextDynamic(() => import('../components/MultiStepQuoteForm').then(m => m.MultiStepQuoteForm))
+const WhyChooseUs = nextDynamic(() => import('../components/WhyChooseUs').then(m => m.WhyChooseUs))
+
+export const dynamic = 'force-dynamic'
 import Footer from '@/components/Footer'
 import { HeroLogoAnimation } from '../components/HeroLogoAnimation'
 import { HeroSection } from '../components/HeroSection'
