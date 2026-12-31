@@ -62,6 +62,11 @@ export default function SignupPage() {
         <p style={{ color: '#888', marginBottom: '30px', fontSize: '14px' }}>Register to request quotes and track your projects.</p>
 
         <form id="signup-form" action={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {error && (
+            <div role="alert" style={{ padding: '12px', borderRadius: '6px', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.35)', color: '#f87171', fontSize: '13px' }}>
+              {error}
+            </div>
+          )}
           
           <div className="auth-grid">
             <div>

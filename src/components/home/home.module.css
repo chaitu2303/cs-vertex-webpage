@@ -1,0 +1,57 @@
+.wrap{width:min(1280px,100%);margin:0 auto;padding:0 clamp(20px,5vw,64px)}
+.hero{background:radial-gradient(ellipse at 75% 35%,#1d1b17,transparent 55%),#08090b;padding:clamp(48px,8vw,104px) 0 48px;overflow:hidden}
+.heroGrid{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center}
+.kicker,.kickerDark{margin:0 0 20px;font:11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#d6b16a}
+.kickerDark{color:#765a22}
+.h1{margin:0;font-size:clamp(44px,7vw,96px);line-height:1;letter-spacing:-.05em;font-weight:600;color:#f5f2eb}
+.h1 em{display:block;font-family:Georgia,'Times New Roman',serif;font-weight:400;color:#e8cb91}
+.h2{margin:0;font-size:clamp(32px,4.2vw,56px);line-height:1.08;letter-spacing:-.04em;font-weight:600}
+.hero .kicker{opacity:0;animation:heroFadeUp .6s cubic-bezier(.16,1,.3,1) .75s forwards}
+.line{display:block;opacity:0;animation:heroFadeUp .68s cubic-bezier(.16,1,.3,1) forwards}
+.line:nth-child(1){animation-delay:.9s}
+.line:nth-child(2){animation-delay:1.05s}
+.line:nth-child(3){animation-delay:1.2s}
+.lede{max-width:520px;margin:24px 0 0;line-height:1.75;color:#b4b7bd;opacity:0;animation:heroFadeUp .65s cubic-bezier(.16,1,.3,1) 1.38s forwards}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px;opacity:0;animation:heroFadeUp .65s cubic-bezier(.16,1,.3,1) 1.52s forwards}
+.primary,.secondary{padding:15px 24px;border-radius:6px;font-size:13px;font-weight:700;border:1px solid #d6b16a;transition:transform .25s}
+.primary{background:linear-gradient(135deg,#e8cb91,#c79e55);color:#08090b}
+.secondary{border-color:rgba(231,233,237,.3);color:#f5f2eb}
+.primary:hover,.secondary:hover{transform:translateY(-2px)}
+.emblem{position:relative;padding:clamp(16px,3.2vw,42px);border:1px solid rgba(214,177,106,.22);border-radius:50% 50% 8px 8px;background:#050506;overflow:hidden;display:grid;place-items:center}
+.logoStage{position:relative;width:100%;aspect-ratio:1/1;max-width:380px;display:grid;place-items:center;transition:transform .28s cubic-bezier(.2,.8,.2,1);opacity:0;animation:heroLogoPulse 1.15s cubic-bezier(.2,.8,.2,1) .1s forwards}
+.logoGlow{position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle,rgba(214,177,106,.28),transparent 68%);filter:blur(20px);pointer-events:none;animation:heroGlowPulse 5s ease-in-out infinite}
+.logoOrbit{position:absolute;inset:4%;border-radius:50%;border:1px solid rgba(214,177,106,.08);border-top-color:rgba(214,177,106,.55);border-right-color:rgba(232,203,145,.2);pointer-events:none;animation:heroOrbitSpin 16s linear infinite}
+.logoMark{position:relative;z-index:2;width:78%;animation:heroLogoFloat 6s ease-in-out 1.2s infinite;filter:drop-shadow(0 0 16px rgba(214,177,106,.26))}
+.logoMark img{display:block;width:100%;height:auto}
+.logoShimmer{position:absolute;inset:-6%;z-index:3;pointer-events:none;border-radius:50%;-webkit-mask-image:radial-gradient(circle,black 42%,transparent 70%);mask-image:radial-gradient(circle,black 42%,transparent 70%);background:linear-gradient(115deg,transparent 38%,rgba(255,244,214,.24) 50%,transparent 62%);background-size:250% 250%;mix-blend-mode:screen;animation:heroShimmerSweep 5.5s ease-in-out 1.8s infinite}
+@keyframes heroFadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes heroLogoPulse{0%{opacity:0;transform:scale(.82) rotate(-8deg);filter:drop-shadow(0 0 0 rgba(214,177,106,0))}62%{opacity:1;transform:scale(1.035) rotate(1.5deg);filter:drop-shadow(0 0 26px rgba(214,177,106,.5))}100%{opacity:1;transform:scale(1) rotate(0deg);filter:drop-shadow(0 0 10px rgba(214,177,106,.22))}}
+@keyframes heroGlowPulse{0%,100%{opacity:.52;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes heroOrbitSpin{to{transform:rotate(360deg)}}
+@keyframes heroLogoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes heroShimmerSweep{0%,15%{background-position:160% 160%}42%,100%{background-position:-60% -60%}}
+@media(prefers-reduced-motion:reduce){.hero .kicker,.line,.lede,.actions,.logoStage,.logoGlow,.logoOrbit,.logoMark,.logoShimmer{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}.logoStage{transition:none!important}}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);margin:56px 0 0;padding:0;list-style:none;border-block:1px solid rgba(255,255,255,.12)}
+.facts li{padding:20px 8px;font-size:13px;color:#c7cbd1}
+.facts li::before{content:'◆';margin-right:10px;font-size:8px;color:#d6b16a}
+.about{background:#f5f2eb;color:#111317;padding:clamp(64px,9vw,128px) 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,6vw,96px);align-items:end}
+.statement{margin:0;font-size:clamp(17px,1.6vw,21px);line-height:1.7;color:#3f4248}
+.pair{display:grid;grid-template-columns:7fr 5fr;margin:56px 0}
+.mission,.vision{padding:clamp(24px,4vw,48px);line-height:1.7}
+.mission{background:#111317;color:#e6e7e9}
+.vision{border:1px solid #c9bfae;color:#33363c}
+.pair h3{margin:0 0 12px;font-family:Georgia,serif;font-size:28px;font-weight:400}
+.services{background:#111317;color:#f5f2eb;padding:clamp(64px,9vw,128px) 0}
+.serviceGrid{display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,6vw,96px);align-items:start}
+.sticky{position:sticky;top:120px}
+.panel{border-top:1px solid rgba(214,177,106,.28)}
+.panel summary{display:flex;align-items:center;gap:24px;padding:26px 4px;cursor:pointer;list-style:none}
+.panel summary::-webkit-details-marker{display:none}
+.panel summary::after{content:'+';margin-left:auto;font-size:26px;color:#d6b16a;transition:transform .25s}
+.panel[open] summary::after{transform:rotate(45deg)}
+.panel summary span{font:12px var(--mono);color:#d6b16a}
+.panel h3{margin:0;font-size:clamp(20px,2.2vw,28px);font-weight:550}
+.panelBody{padding:0 4px 28px 52px;line-height:1.75;color:#b4b7bd}
+.panelBody a{color:#e8cb91;font-weight:700;font-size:13px}
+@media(max-width:900px){.heroGrid,.split,.pair,.serviceGrid{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.sticky{position:static}.emblem{max-width:440px;width:100%;justify-self:center}}

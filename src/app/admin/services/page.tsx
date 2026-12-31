@@ -39,10 +39,6 @@ export default function ServicesAdminPage() {
     order: 0,
   });
 
-  useEffect(() => {
-    fetchServices();
-  }, []);
-
   const fetchServices = async () => {
     setLoading(true);
     try {
@@ -50,12 +46,17 @@ export default function ServicesAdminPage() {
       if (!res.ok) throw new Error('Failed to fetch services');
       const data = await res.json();
       setServices(data);
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'Failed to fetch services');
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => { void fetchServices(); });
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   const handleOpenModal = (service?: Service) => {
     if (service) {
@@ -125,8 +126,8 @@ export default function ServicesAdminPage() {
       toast.success(isEditing ? 'Service updated successfully' : 'Service created successfully');
       fetchServices();
       handleCloseModal();
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'Something went wrong');
     }
   };
 
@@ -142,8 +143,8 @@ export default function ServicesAdminPage() {
 
       toast.success('Service deleted successfully');
       fetchServices();
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'Failed to delete service');
     }
   };
 
@@ -161,8 +162,8 @@ export default function ServicesAdminPage() {
 
       toast.success(`Service ${!service.published ? 'published' : 'unpublished'}`);
       fetchServices();
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'Failed to update status');
     }
   };
 
@@ -183,7 +184,7 @@ export default function ServicesAdminPage() {
           </div>
           <button 
             onClick={() => handleOpenModal()}
-            className="flex items-center gap-2 bg-[#FF5A2A] hover:bg-[#e04e22] text-white px-5 py-2.5 rounded-md font-medium transition-colors"
+            className="flex items-center gap-2 bg-[#D6B16A] hover:bg-[#e04e22] text-white px-5 py-2.5 rounded-md font-medium transition-colors"
           >
             <Plus size={18} />
             Add Service
@@ -191,7 +192,7 @@ export default function ServicesAdminPage() {
         </div>
 
         {/* Search and Filters */}
-        <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded-md px-4 py-2 mb-6 w-full max-w-md focus-within:border-[#FF5A2A] transition-colors">
+        <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded-md px-4 py-2 mb-6 w-full max-w-md focus-within:border-[#D6B16A] transition-colors">
           <Search size={18} className="text-zinc-400 mr-2" />
           <input 
             type="text"
@@ -220,7 +221,7 @@ export default function ServicesAdminPage() {
                   <tr>
                     <td colSpan={5} className="px-6 py-12 text-center text-zinc-500">
                       <div className="animate-pulse flex flex-col items-center">
-                        <div className="h-6 w-6 border-2 border-[#FF5A2A] border-t-transparent rounded-full animate-spin mb-4"></div>
+                        <div className="h-6 w-6 border-2 border-[#D6B16A] border-t-transparent rounded-full animate-spin mb-4"></div>
                         Loading services...
                       </div>
                     </td>
@@ -322,7 +323,7 @@ export default function ServicesAdminPage() {
                       required
                       value={formData.title || ''}
                       onChange={handleChange}
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#FF5A2A] transition-colors"
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#D6B16A] transition-colors"
                       placeholder="e.g. Cloud Migration"
                     />
                   </div>
@@ -335,7 +336,7 @@ export default function ServicesAdminPage() {
                       rows={4}
                       value={formData.description || ''}
                       onChange={handleChange}
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#FF5A2A] transition-colors resize-none"
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#D6B16A] transition-colors resize-none"
                       placeholder="Briefly describe the service..."
                     />
                   </div>
@@ -347,7 +348,7 @@ export default function ServicesAdminPage() {
                       name="icon"
                       value={formData.icon || ''}
                       onChange={handleChange}
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#FF5A2A] transition-colors font-mono"
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#D6B16A] transition-colors font-mono"
                       placeholder='<svg>...</svg> or "fa-solid fa-cloud"'
                     />
                     <p className="text-xs text-zinc-500 mt-1.5">Paste raw SVG code or use an icon class name.</p>
@@ -363,7 +364,7 @@ export default function ServicesAdminPage() {
                       rows={3}
                       value={formData.businessValue || ''}
                       onChange={handleChange}
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#FF5A2A] transition-colors resize-none"
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#D6B16A] transition-colors resize-none"
                       placeholder="Why do clients need this? What value does it add?"
                     />
                   </div>
@@ -375,7 +376,7 @@ export default function ServicesAdminPage() {
                       name="deliverables"
                       value={formData.deliverables || ''}
                       onChange={handleChange}
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#FF5A2A] transition-colors"
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#D6B16A] transition-colors"
                       placeholder="e.g. Assessment Report, Architecture Design..."
                     />
                     <p className="text-xs text-zinc-500 mt-1.5">Comma separated list of deliverables.</p>
@@ -388,7 +389,7 @@ export default function ServicesAdminPage() {
                       name="industries"
                       value={formData.industries || ''}
                       onChange={handleChange}
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#FF5A2A] transition-colors"
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#D6B16A] transition-colors"
                       placeholder="e.g. Healthcare, Finance, Retail..."
                     />
                     <p className="text-xs text-zinc-500 mt-1.5">Comma separated list of target industries.</p>
@@ -402,7 +403,7 @@ export default function ServicesAdminPage() {
                         name="order"
                         value={formData.order || 0}
                         onChange={handleChange}
-                        className="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#FF5A2A] transition-colors"
+                        className="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#D6B16A] transition-colors"
                       />
                     </div>
                     <div className="flex flex-col justify-end pb-2">
@@ -412,7 +413,7 @@ export default function ServicesAdminPage() {
                           name="published"
                           checked={formData.published}
                           onChange={handleChange}
-                          className="w-4 h-4 rounded bg-zinc-900 border-zinc-700 text-[#FF5A2A] focus:ring-[#FF5A2A] focus:ring-offset-zinc-950"
+                          className="w-4 h-4 rounded bg-zinc-900 border-zinc-700 text-[#D6B16A] focus:ring-[#D6B16A] focus:ring-offset-zinc-950"
                         />
                         <span className="text-sm font-medium text-zinc-300">Published</span>
                       </label>
@@ -431,7 +432,7 @@ export default function ServicesAdminPage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#FF5A2A] hover:bg-[#e04e22] rounded-md transition-colors"
+                  className="flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#D6B16A] hover:bg-[#e04e22] rounded-md transition-colors"
                 >
                   <Save size={16} />
                   {isEditing ? 'Save Changes' : 'Create Service'}

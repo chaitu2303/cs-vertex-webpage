@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useRef, useCallback } from 'react'
+import Image from 'next/image'
 import './launch.css'
 import { Preloader } from '../Preloader'
 
@@ -19,8 +20,7 @@ const TEST_MODE = false
 /** 24 June 2026, 2:11:00 PM IST = 08:41:00 UTC */
 const LAUNCH_UTC = Date.UTC(2026, 5, 24, 8, 41, 0)
 
-/** 24 June 2026 in IST: midnight IST = 18:30 UTC on 23 June, end of day IST = 18:29:59 UTC on 24 June */
-const LAUNCH_DAY_START_UTC = Date.UTC(2026, 5, 23, 18, 30, 0)
+/** 24 June 2026 in IST: end of day IST = 18:29:59 UTC on 24 June */
 const LAUNCH_DAY_END_UTC   = Date.UTC(2026, 5, 24, 18, 29, 59, 999)
 
 const SESSION_REVEAL_DONE = 'csv_reveal_done'
@@ -48,12 +48,6 @@ function getRemaining(targetMs: number) {
     m: Math.floor((diff % 3_600_000) / 60_000),
     s: Math.floor((diff % 60_000) / 1_000),
   }
-}
-
-function isLaunchDay(): boolean {
-  if (TEST_MODE) return true
-  const now = Date.now()
-  return now >= LAUNCH_DAY_START_UTC && now <= LAUNCH_DAY_END_UTC
 }
 
 function isPastLaunchDay(): boolean {
@@ -232,11 +226,7 @@ function CurtainReveal({ onComplete }: { onComplete: () => void }) {
       targetX?: number; targetY?: number; converging?: boolean
     }
 
-    let particles: SP[] = []
-    let stormActive  = false
-    let converging   = false
-    let logoPhase    = false
-
+    const particles: SP[] = []
     // Expose controls via ref-like mechanism through step changes
     const stateRef = { stormActive: false, converging: false, logoPhase: false }
 
@@ -428,9 +418,12 @@ function CurtainReveal({ onComplete }: { onComplete: () => void }) {
 
         {/* Logo */}
         <div className={`cr-logo-wrap${logoIn ? ' cr-logo-wrap--in' : ''}${logoFull ? ' cr-logo-wrap--full' : ''}`}>
-          <img
+          <Image
             src="/assets/logo/csvertex-logo.png"
             alt="CS Vertex"
+            width={220}
+            height={220}
+            unoptimized
             className="cr-logo"
             draggable={false}
           />
@@ -494,8 +487,9 @@ function CurtainReveal({ onComplete }: { onComplete: () => void }) {
    COUNTDOWN SCREEN
    ═══════════════════════════════════════════════════════════════════════ */
 function CountdownScreen({ onComplete }: { onComplete: () => void }) {
-  const targetMsRef = useRef(getTargetMs())
-  const [time, setTime]         = useState(() => getRemaining(targetMsRef.current))
+  const [initialTargetMs] = useState(() => getTargetMs())
+  const targetMsRef = useRef(initialTargetMs)
+  const [time, setTime]         = useState(() => getRemaining(initialTargetMs))
   const [lastS, setLastS]       = useState(-1)
   const [notifGranted, setNotifGranted] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -515,15 +509,18 @@ function CountdownScreen({ onComplete }: { onComplete: () => void }) {
       if (r.total <= 0) { clearInterval(id); onCompleteRef.current() }
     }, 1_000)
     return () => clearInterval(id)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // stable — uses refs
 
-  useEffect(() => { setLastS(time.s) }, [time.s])
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setLastS(time.s))
+    return () => cancelAnimationFrame(raf)
+  }, [time.s])
 
   /* Check notification state */
   useEffect(() => {
     if (typeof window !== 'undefined' && 'Notification' in window) {
-      setNotifGranted(Notification.permission === 'granted')
+      const raf = requestAnimationFrame(() => setNotifGranted(Notification.permission === 'granted'))
+      return () => cancelAnimationFrame(raf)
     }
   }, [])
 
@@ -543,7 +540,7 @@ function CountdownScreen({ onComplete }: { onComplete: () => void }) {
         {/* Nav */}
         <nav className="launch-nav">
           <div className="launch-nav-brand">
-            <img src="/assets/logo/csvertex-logo.png" alt="CS Vertex" />
+            <Image src="/assets/logo/csvertex-logo.png" alt="CS Vertex" width={40} height={40} unoptimized />
             <div className="launch-nav-brand-text">
               <span className="launch-nav-brand-name">CS VERTEX</span>
               <span className="launch-nav-brand-tagline">Innovative Digital Solutions</span>
@@ -563,7 +560,7 @@ function CountdownScreen({ onComplete }: { onComplete: () => void }) {
         {/* Hero section */}
         <section className="launch-hero">
           <div className="launch-hero-bg">
-            <img src="/assets/city-skyline-bg.png" alt="" role="presentation" />
+            <Image src="/assets/city-skyline-bg.png" alt="" role="presentation" fill unoptimized style={{ objectFit: 'cover' }} />
           </div>
 
           <div className="launch-hero-content">
@@ -573,7 +570,7 @@ function CountdownScreen({ onComplete }: { onComplete: () => void }) {
             </h1>
 
             <p className="launch-subheadline launch-fade-in launch-fade-in-delay-2">
-              <span style={{ color: '#FF6A00' }}>CS Vertex</span> is preparing something <em>extraordinary</em>.
+              <span style={{ color: '#D6B16A' }}>CS Vertex</span> is preparing something <em>extraordinary</em>.
             </p>
 
             {/* Countdown */}
@@ -603,14 +600,14 @@ function CountdownScreen({ onComplete }: { onComplete: () => void }) {
             {/* Launch date display */}
             <div className="launch-date-display launch-fade-in launch-fade-in-delay-4">
               <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#FF6A00' }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#D6B16A' }}>
                   <rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
                 </svg>
                 Launching on <span className="date-val">{TEST_MODE ? 'TEST MODE — 15s' : '24 June 2026'}</span>
               </span>
               <span className="launch-date-divider" />
               <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#FF6A00' }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#D6B16A' }}>
                   <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
                 </svg>
                 <span className="date-val">2:11 PM</span> IST
@@ -665,7 +662,7 @@ function CountdownScreen({ onComplete }: { onComplete: () => void }) {
         <div className="launch-mission-wrapper launch-reveal">
           <div className="launch-mission">
             <div className="launch-mission-logo">
-              <img src="/assets/logo/csvertex-logo.png" alt="CS Vertex" />
+              <Image src="/assets/logo/csvertex-logo.png" alt="CS Vertex" width={64} height={64} unoptimized />
             </div>
             <div className="launch-mission-text">
               <p>Not just another technology company.</p>
@@ -708,7 +705,8 @@ export function LaunchGate({ children }: { children: React.ReactNode }) {
   const goTo = useCallback((next: Phase) => setPhase(next), [])
 
   useEffect(() => {
-    setMounted(true)
+    const raf = requestAnimationFrame(() => setMounted(true))
+    return () => cancelAnimationFrame(raf)
   }, [])
 
   const handleRevealComplete = useCallback(() => {

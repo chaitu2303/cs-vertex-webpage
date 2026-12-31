@@ -5,7 +5,17 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Trash2, Edit2, X } from 'lucide-react'
 import { addCourseAction, deleteCourseAction, updateCourseAction } from './actions'
 
-export default function LearningClient({ initialCourses }: { initialCourses: any[] }) {
+interface LearningCourseRow {
+  id: string
+  title: string
+  category?: string
+  duration?: string | null
+  skillLevel?: string | null
+  details?: string | null
+  published: boolean
+}
+
+export default function LearningClient({ initialCourses }: { initialCourses: LearningCourseRow[] }) {
   const [courses, setCourses] = useState(initialCourses)
   const [isAdding, setIsAdding] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -32,8 +42,8 @@ export default function LearningClient({ initialCourses }: { initialCourses: any
       }
     } else {
       const res = await addCourseAction(fd)
-      if (res.success) {
-        setCourses([res.data, ...courses])
+      if (res.success && res.data) {
+        setCourses([res.data as LearningCourseRow, ...courses])
       }
     }
     
@@ -53,10 +63,10 @@ export default function LearningClient({ initialCourses }: { initialCourses: any
     }
   }
 
-  const handleEdit = (course: any) => {
+  const handleEdit = (course: LearningCourseRow) => {
     setFormData({ 
       title: course.title, 
-      category: course.category, 
+      category: course.category || '', 
       duration: course.duration || '', 
       skillLevel: course.skillLevel || '', 
       details: course.details || '', 

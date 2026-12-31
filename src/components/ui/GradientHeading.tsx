@@ -25,7 +25,7 @@ export function GradientHeading({ children, as: Tag = 'h2', className = '', styl
           line-height: 1.1;
         }
         .gradient-heading .first-word {
-          background: linear-gradient(135deg, #FF6A2A 0%, #FF9B2A 100%);
+          background: linear-gradient(135deg, #D6B16A 0%, #D6B16A 100%);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;

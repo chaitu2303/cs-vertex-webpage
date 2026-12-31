@@ -13,13 +13,12 @@ interface Particle {
   size: number
   life: number
   maxLife: number
-  colorRGB: string // e.g. "255,90,42"
+  colorRGB: string // e.g. "214,177,106"
 }
 
 export function HeroLogoAnimation() {
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const mouseRef = useRef({ x: 0, y: 0 })
   const tiltRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 })
   const [isLoaded, setIsLoaded] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
@@ -73,7 +72,7 @@ export function HeroLogoAnimation() {
     const particles: Particle[] = []
     const MAX_PARTICLES = isMobileSize ? 18 : 35
 
-    const cOrange = "255,90,42"
+    const cOrange = "214,177,106"
     const cSaffron = "255,153,51"
     const cWhite = "255,255,255"
     const cGreen = "19,136,8"
@@ -385,11 +384,11 @@ export function HeroLogoAnimation() {
         }
         
         .hero-logo-anim-state img {
-          filter: drop-shadow(0 0 28px rgba(255,90,42,0.45)) drop-shadow(0 0 60px rgba(255,90,42,0.18));
+          filter: drop-shadow(0 0 28px rgba(214,177,106,0.45)) drop-shadow(0 0 60px rgba(214,177,106,0.18));
           transition: filter 0.4s ease;
         }
         .hero-logo-inner:hover .hero-logo-anim-state img {
-          filter: drop-shadow(0 0 40px rgba(255,90,42,0.75)) drop-shadow(0 0 80px rgba(255,90,42,0.3));
+          filter: drop-shadow(0 0 40px rgba(214,177,106,0.75)) drop-shadow(0 0 80px rgba(214,177,106,0.3));
         }
 
         /* Independence theme overrides */

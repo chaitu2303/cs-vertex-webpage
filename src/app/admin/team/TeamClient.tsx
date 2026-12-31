@@ -5,7 +5,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Trash2, Edit2, X, GripVertical } from 'lucide-react'
 import { addMemberAction, deleteMemberAction, updateMemberAction, reorderTeamAction } from './actions'
 
-export default function TeamClient({ initialTeam }: { initialTeam: any[] }) {
+import type { TeamMember } from '@prisma/client'
+
+export default function TeamClient({ initialTeam }: { initialTeam: TeamMember[] }) {
   const [team, setTeam] = useState(initialTeam)
   const [isAdding, setIsAdding] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -34,8 +36,8 @@ export default function TeamClient({ initialTeam }: { initialTeam: any[] }) {
       }
     } else {
       const res = await addMemberAction(fd)
-      if (res.success) {
-        setTeam([res.data, ...team])
+      if (res.success && res.data) {
+        setTeam([res.data as TeamMember, ...team])
       }
     }
     
@@ -55,7 +57,7 @@ export default function TeamClient({ initialTeam }: { initialTeam: any[] }) {
     }
   }
 
-  const handleEdit = (member: any) => {
+  const handleEdit = (member: TeamMember) => {
     setFormData({ 
       name: member.name, 
       role: member.role, 
@@ -73,7 +75,7 @@ export default function TeamClient({ initialTeam }: { initialTeam: any[] }) {
     if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
   }
 
-  const handleDragOver = (e: React.DragEvent, index: number) => {
+  const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault()
     if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
   }
@@ -177,7 +179,7 @@ export default function TeamClient({ initialTeam }: { initialTeam: any[] }) {
                   key={member.id} 
                   draggable
                   onDragStart={(e) => handleDragStart(e, index)}
-                  onDragOver={(e) => handleDragOver(e, index)}
+                  onDragOver={(e) => handleDragOver(e)}
                   onDrop={(e) => handleDrop(e, index)}
                   style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', transition: 'background 0.2s', opacity: draggedIndex === index ? 0.5 : 1 }} 
                   className="hover:bg-white/5"

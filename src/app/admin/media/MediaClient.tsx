@@ -1,11 +1,17 @@
 "use client"
 
 import React, { useState, useRef } from 'react'
+import Image from 'next/image'
 import { uploadMedia, deleteMedia } from './actions'
 import { motion } from 'framer-motion'
 import { Trash2 } from 'lucide-react'
 
-export default function MediaClient({ initialFiles }: { initialFiles: any[] }) {
+interface MediaFile {
+  name: string
+  url: string
+}
+
+export default function MediaClient({ initialFiles }: { initialFiles: MediaFile[] }) {
   const [files, setFiles] = useState(initialFiles)
   const [uploading, setUploading] = useState(false)
   const [deletingFile, setDeletingFile] = useState<string | null>(null)
@@ -99,7 +105,7 @@ export default function MediaClient({ initialFiles }: { initialFiles: any[] }) {
               }}
             >
               <div style={{ height: '150px', background: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-                <img src={f.url} alt={f.name} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+                <Image src={f.url} alt={f.name} fill unoptimized style={{ objectFit: 'contain' }} />
                 
                 <button
                   onClick={(e) => handleDelete(e, f.name)}

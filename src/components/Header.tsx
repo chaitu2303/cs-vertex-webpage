@@ -2,12 +2,14 @@
 
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { CheckCircle, Home, Search, User, Menu, X, Briefcase, Zap, Shield, HelpCircle, BookOpen, FileText, Award } from 'lucide-react'
+import { CheckCircle, Home, User, Menu, X, Briefcase, Zap, Shield, HelpCircle, BookOpen, FileText, Award } from 'lucide-react'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 
+import type { User as SupabaseUser } from '@supabase/supabase-js'
+
 export function Header() {
-  const [user, setUser] = useState<any>(null)
+  const [user, setUser] = useState<SupabaseUser | null>(null)
   const [activeSection, setActiveSection] = useState('home')
   const [dropdownOpen, setDropdownOpen] = useState<string>('')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -25,7 +27,7 @@ export function Header() {
       const supabase = createClient()
       supabase.auth.getUser().then(({ data }) => setUser(data?.user || null))
     })
-    const sections = ['home', 'about', 'services', 'projects', 'why-choose-us', 'learning', 'quote', 'leadership', 'company', 'vision', 'mission', 'msme']
+    const sections = ['home', 'about', 'services', 'projects', 'why-choose-us', 'learning', 'quote', 'leadership', 'company', 'vision', 'mission']
     
     const observerOptions = {
       root: null,
@@ -67,6 +69,15 @@ export function Header() {
     }
   }, [mobileMenuOpen]);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false)
+    }
+    window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [mobileMenuOpen])
+
   return (
     <header className="site-header">
       <div className="brand">
@@ -79,7 +90,7 @@ export function Header() {
         </Link>
       </div>
       
-      <nav className="desktop-nav">
+      <nav className="desktop-nav" aria-label="Main navigation">
         <Link 
           href="/" 
           className={activeSection === 'home' ? 'active' : ''}
@@ -92,13 +103,15 @@ export function Header() {
           className="nav-dropdown-wrapper" 
           onMouseEnter={() => setDropdownOpen('about')}
           onMouseLeave={() => setDropdownOpen('')}
+          onFocus={() => setDropdownOpen('about')}
+          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropdownOpen('') }}
         >
           <Link 
             href="/about" 
-            className={['leadership', 'company', 'vision', 'mission', 'msme'].includes(activeSection) || activeSection === 'about' ? 'active' : ''}
+            className={['leadership', 'company', 'vision', 'mission'].includes(activeSection) || activeSection === 'about' ? 'active' : ''}
           >
             <span>About <span className="mobile-chevron">▼</span></span>
-            {(['leadership', 'company', 'vision', 'mission', 'msme'].includes(activeSection) || activeSection === 'about') && <motion.div layoutId="nav-indicator" className="nav-indicator" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
+            {(['leadership', 'company', 'vision', 'mission'].includes(activeSection) || activeSection === 'about') && <motion.div layoutId="nav-indicator" className="nav-indicator" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
           </Link>
           {dropdownOpen === 'about' && (
             <div className="nav-dropdown">
@@ -107,7 +120,6 @@ export function Header() {
               <Link href="/about#company" className="dropdown-link about-link">Company</Link>
               <Link href="/about#vision" className="dropdown-link about-link">Vision</Link>
               <Link href="/about#mission" className="dropdown-link about-link">Mission</Link>
-              <Link href="/about#msme" className="dropdown-link about-link">MSME</Link>
             </div>
           )}
         </div>
@@ -116,6 +128,8 @@ export function Header() {
           className="nav-dropdown-wrapper" 
           onMouseEnter={() => setDropdownOpen('services')}
           onMouseLeave={() => setDropdownOpen('')}
+          onFocus={() => setDropdownOpen('services')}
+          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropdownOpen('') }}
         >
           <Link 
             href="/#services" 
@@ -151,6 +165,8 @@ export function Header() {
           className="nav-dropdown-wrapper" 
           onMouseEnter={() => setDropdownOpen('learning')}
           onMouseLeave={() => setDropdownOpen('')}
+          onFocus={() => setDropdownOpen('learning')}
+          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropdownOpen('') }}
         >
           <Link 
             href="/#learning" 
@@ -162,8 +178,8 @@ export function Header() {
           {dropdownOpen === 'learning' && (
             <div className="nav-dropdown">
               <Link href="/#learning" className="dropdown-link">Learning Home</Link>
-              <Link href="/#learning" className="dropdown-link">Courses</Link>
-              <Link href="/#learning" className="dropdown-link">Internships</Link>
+              <Link href="/learning/courses" className="dropdown-link">Courses</Link>
+              <Link href="/learning/internships" className="dropdown-link">Internships</Link>
               <Link href="/certificate" className="dropdown-link">Verify Certificates</Link>
             </div>
           )}
@@ -173,6 +189,8 @@ export function Header() {
           className="portal-menu-wrapper" 
           onMouseEnter={() => setDropdownOpen('portal')}
           onMouseLeave={() => setDropdownOpen('')}
+          onFocus={() => setDropdownOpen('portal')}
+          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropdownOpen('') }}
         >
           <Link 
             href="/portal" 
@@ -191,7 +209,7 @@ export function Header() {
       </nav>
 
       {/* Mobile Menu Toggle button */}
-      <button className="menu-toggle-btn" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+      <button className="menu-toggle-btn" type="button" aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileMenuOpen} aria-controls="csvertex-mobile-menu" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
         {mobileMenuOpen ? <X size={24} color="#fff" /> : <Menu size={24} color="#fff" />}
       </button>
 
@@ -203,6 +221,7 @@ export function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="mobile-menu-overlay"
+            onClick={(event) => { if (event.target === event.currentTarget) setMobileMenuOpen(false) }}
           >
             <motion.div 
               initial={{ x: '100%' }}
@@ -210,6 +229,10 @@ export function Header() {
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
               className="mobile-menu-panel"
+              id="csvertex-mobile-menu"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Website navigation"
             >
               <div className="mobile-menu-header">
                 <Link href="/" onClick={(e) => { setMobileMenuOpen(false); handleHomeClick(e); }}>
@@ -386,7 +409,7 @@ export function Header() {
           white-space: nowrap;
         }
         .dropdown-link:hover {
-          background: rgba(255, 90, 42, 0.1);
+          background: rgba(214,177,106, 0.1);
           color: var(--acid);
           padding-left: 16px;
         }
@@ -421,6 +444,78 @@ export function Header() {
           min-height: 48px;
           z-index: 9998;
           padding: 0;
+        }
+
+        .site-header {
+          background: linear-gradient(180deg, rgba(8,9,11,.97), rgba(8,9,11,.88));
+          border-bottom-color: rgba(214,177,106,.18);
+          box-shadow: 0 12px 36px rgba(0,0,0,.18);
+        }
+        .brand .logo img { filter: drop-shadow(0 4px 18px rgba(214,177,106,.08)); }
+        .desktop-nav { gap: clamp(16px, 2.1vw, 34px); }
+        .desktop-nav > a, .nav-dropdown-wrapper > a {
+          color: #e8e7e4;
+          opacity: .82;
+          font-size: 10px;
+          letter-spacing: .105em;
+        }
+        .nav-dropdown, .portal-dropdown {
+          top: calc(100% + 14px);
+          background: linear-gradient(145deg, #191b20, #0d0f12);
+          border: 1px solid rgba(214,177,106,.24);
+          border-radius: 14px;
+          padding: 10px;
+          box-shadow: 0 24px 70px rgba(0,0,0,.58), inset 0 1px rgba(255,255,255,.035);
+        }
+        .dropdown-link { color: #d8d9dc; padding: 10px 13px; }
+        .dropdown-link:focus-visible, .desktop-nav a:focus-visible,
+        .menu-toggle-btn:focus-visible, .mobile-link:focus-visible,
+        .close-btn:focus-visible, .mobile-portal-btn:focus-visible {
+          outline: 2px solid var(--acid-hover);
+          outline-offset: 4px;
+        }
+        .portal-btn-desktop {
+          min-height: 42px;
+          padding: 0 18px !important;
+          border: 1px solid rgba(255,235,195,.55);
+          box-shadow: 0 7px 22px rgba(214,177,106,.12);
+        }
+        .menu-toggle-btn {
+          border: 1px solid rgba(214,177,106,.28);
+          border-radius: 12px;
+          background: rgba(214,177,106,.07);
+          transition: background .2s ease, border-color .2s ease, transform .2s ease;
+        }
+        .menu-toggle-btn:hover { background: rgba(214,177,106,.14); border-color: rgba(214,177,106,.55); }
+        .mobile-menu-overlay {
+          background: rgba(3,4,6,.72) !important;
+          backdrop-filter: blur(14px) !important;
+          -webkit-backdrop-filter: blur(14px) !important;
+        }
+        .mobile-menu-panel {
+          background: radial-gradient(ellipse at 100% 0%, rgba(214,177,106,.09), transparent 42%), #101216 !important;
+          border-left: 1px solid rgba(214,177,106,.25) !important;
+        }
+        .mobile-menu-header { border-bottom-color: rgba(214,177,106,.18) !important; }
+        .mobile-menu-links { gap: 12px !important; }
+        .mobile-link {
+          min-height: 48px;
+          padding: 10px 13px;
+          border: 1px solid transparent;
+          border-radius: 10px;
+          color: #e7e7e8 !important;
+          transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease !important;
+        }
+        .mobile-link:hover { background: rgba(214,177,106,.075); border-color: rgba(214,177,106,.16); transform: translateX(4px) !important; }
+        .mobile-icon { color: var(--acid-hover) !important; }
+        .mobile-bottom-actions { background: rgba(0,0,0,.28) !important; border-top-color: rgba(214,177,106,.18) !important; }
+        .mobile-portal-btn { border-radius: 9px !important; box-shadow: 0 10px 26px rgba(214,177,106,.13); }
+        @media (max-width: 900px) {
+          .site-header { height: 72px; min-height: 72px; padding-inline: 5vw; }
+          .mobile-menu-panel { width: min(88vw, 430px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .mobile-link, .menu-toggle-btn, .dropdown-link { transition: none !important; }
         }
 
         @keyframes dropdownFade {

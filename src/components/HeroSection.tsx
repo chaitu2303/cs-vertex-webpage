@@ -1,7 +1,7 @@
 "use client"
 
-import React, { useRef, useState, useEffect } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import React, { useRef, useState } from 'react'
+import { motion } from 'framer-motion'
 import Image from 'next/image'
 
 export function HeroSection() {
@@ -19,15 +19,22 @@ export function HeroSection() {
     setMousePosition({ x, y })
   }
 
-  // Generate particles for the background
-  const particles = Array.from({ length: 40 }).map((_, i) => ({
-    id: i,
-    size: Math.random() * 4 + 1,
-    left: Math.random() * 100,
-    top: Math.random() * 100,
-    duration: Math.random() * 20 + 10,
-    delay: Math.random() * 5
-  }))
+  // Deterministic particle configuration for consistent SSR/CSR rendering
+  const particles = React.useMemo(() => {
+    const seeded = (n: number) => {
+      const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453
+      return x - Math.floor(x)
+    }
+    return Array.from({ length: 40 }).map((_, i) => ({
+      id: i,
+      size: seeded(i * 6 + 1) * 4 + 1,
+      left: seeded(i * 6 + 2) * 100,
+      top: seeded(i * 6 + 3) * 100,
+      duration: seeded(i * 6 + 4) * 20 + 10,
+      delay: seeded(i * 6 + 5) * 5,
+      driftX: seeded(i * 6 + 6) * 50 - 25,
+    }))
+  }, [])
 
   return (
     <section 
@@ -51,7 +58,7 @@ export function HeroSection() {
             key={p.id}
             animate={{
               y: [0, -100, 0],
-              x: [0, Math.random() * 50 - 25, 0],
+              x: [0, p.driftX, 0],
               opacity: [0, 0.5, 0]
             }}
             transition={{
@@ -66,7 +73,7 @@ export function HeroSection() {
               top: `${p.top}%`,
               width: p.size,
               height: p.size,
-              background: 'rgba(255, 90, 42, 0.4)',
+              background: 'rgba(214,177,106, 0.4)',
               borderRadius: '50%',
               boxShadow: 'var(--glow-acid)',
               pointerEvents: 'none'
@@ -271,7 +278,7 @@ export function HeroSection() {
           left: 50%;
           width: 800px;
           height: 800px;
-          background: radial-gradient(circle, rgba(255, 90, 42, 0.12) 0%, transparent 60%);
+          background: radial-gradient(circle, rgba(214,177,106, 0.12) 0%, transparent 60%);
           border-radius: 50%;
           transform: translate(-50%, -50%);
           filter: blur(80px);
@@ -313,9 +320,9 @@ export function HeroSection() {
         }
 
         @keyframes pulse-dot {
-          0% { box-shadow: 0 0 0 0 rgba(255, 90, 42, 0.7); }
-          70% { box-shadow: 0 0 0 6px rgba(255, 90, 42, 0); }
-          100% { box-shadow: 0 0 0 0 rgba(255, 90, 42, 0); }
+          0% { box-shadow: 0 0 0 0 rgba(214,177,106, 0.7); }
+          70% { box-shadow: 0 0 0 6px rgba(214,177,106, 0); }
+          100% { box-shadow: 0 0 0 0 rgba(214,177,106, 0); }
         }
 
         .status-text {
@@ -512,7 +519,7 @@ export function HeroSection() {
           bottom: 15%;
           right: -15%;
           width: 180px;
-          background: rgba(255, 90, 42, 0.9);
+          background: rgba(214,177,106, 0.9);
           border-color: rgba(255, 255, 255, 0.2);
           box-shadow: var(--glow-acid);
           display: flex;

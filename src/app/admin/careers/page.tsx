@@ -3,11 +3,11 @@
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Briefcase, Plus, Edit2, Trash2 } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+
+import type { CareerPosition } from '@prisma/client'
 
 export default function CareersAdminPage() {
-  const [careers, setCareers] = useState<any[]>([])
-  const router = useRouter()
+  const [careers, setCareers] = useState<CareerPosition[]>([])
 
   useEffect(() => {
     fetch('/api/admin/careers')

@@ -4,17 +4,18 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import LeadResponseActions from './LeadResponseActions'
 
-export default async function LeadDetail({ params }: { params: { id: string } }) {
+export default async function LeadDetail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
   const lead = await prisma.formSubmission.findUnique({
-    where: { id: params.id }
+    where: { id }
   })
 
   if (!lead) return redirect('/admin/leads')
 
-  let parsedData: any = {}
+  let parsedData: Record<string, unknown> = {}
   try {
-    if (lead.data) parsedData = JSON.parse(lead.data)
-  } catch (e) {}
+    if (lead.data) parsedData = JSON.parse(lead.data) as Record<string, unknown>
+  } catch {}
 
   return (
     <div>

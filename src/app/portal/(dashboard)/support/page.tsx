@@ -58,7 +58,7 @@ export default async function SupportPage() {
               }} />
             </div>
             <button type="submit" style={{
-              padding: '11px 20px', background: '#FF5A2A', color: '#fff', border: 'none',
+              padding: '11px 20px', background: '#D6B16A', color: '#08090B', border: 'none',
               borderRadius: '8px', fontSize: '13px', fontWeight: 600, cursor: 'pointer',
               alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: '6px'
             }}>

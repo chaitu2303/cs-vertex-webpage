@@ -54,13 +54,14 @@ export function PortalShell({ children, userEmail, initialUnreadCount }: PortalS
   const [unreadCount, setUnreadCount] = useState(initialUnreadCount)
 
   useEffect(() => {
-    setUnreadCount(initialUnreadCount)
+    const raf = requestAnimationFrame(() => setUnreadCount(initialUnreadCount))
+    return () => cancelAnimationFrame(raf)
   }, [initialUnreadCount])
 
   useEffect(() => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js')
-        .then((reg) => {})
+        .then(() => {})
         .catch((err) => console.error('Service Worker registration failed:', err))
     }
 
@@ -111,7 +112,7 @@ export function PortalShell({ children, userEmail, initialUnreadCount }: PortalS
             </div>
             <div>
               <div style={{ fontSize: '13px', fontWeight: 700, color: '#fff', letterSpacing: '-0.01em', lineHeight: 1.2 }}>CS Vertex</div>
-              <div style={{ fontSize: '10px', color: '#FF5A2A', fontFamily: 'monospace', letterSpacing: '0.08em', textTransform: 'uppercase' }}>Client Portal</div>
+              <div style={{ fontSize: '10px', color: '#D6B16A', fontFamily: 'monospace', letterSpacing: '0.08em', textTransform: 'uppercase' }}>Client Portal</div>
             </div>
           </Link>
           <button
@@ -149,8 +150,8 @@ export function PortalShell({ children, userEmail, initialUnreadCount }: PortalS
                         fontSize: '13px',
                         fontWeight: isActive ? 600 : 400,
                         color: isActive ? '#fff' : '#555',
-                        background: isActive ? 'rgba(255,90,42,0.08)' : 'transparent',
-                        borderLeft: isActive ? '2px solid #FF5A2A' : '2px solid transparent',
+                        background: isActive ? 'rgba(214,177,106,0.08)' : 'transparent',
+                        borderLeft: isActive ? '2px solid #D6B16A' : '2px solid transparent',
                         textDecoration: 'none',
                         transition: 'all 0.16s ease',
                         cursor: 'pointer',
@@ -160,7 +161,7 @@ export function PortalShell({ children, userEmail, initialUnreadCount }: PortalS
                     >
                       <item.icon
                         size={15}
-                        style={{ color: isActive ? '#FF5A2A' : '#3a3a3a', flexShrink: 0 }}
+                        style={{ color: isActive ? '#D6B16A' : '#3a3a3a', flexShrink: 0 }}
                       />
                       {item.label}
                     </Link>
@@ -252,7 +253,7 @@ export function PortalShell({ children, userEmail, initialUnreadCount }: PortalS
                   transition: 'all 0.2s ease',
                   cursor: 'text',
                 }} 
-                onFocus={(e) => { e.currentTarget.style.width = '220px'; e.currentTarget.style.borderColor = '#FF5A2A'; e.currentTarget.style.background = '#0a0a0a' }}
+                onFocus={(e) => { e.currentTarget.style.width = '220px'; e.currentTarget.style.borderColor = '#D6B16A'; e.currentTarget.style.background = '#0a0a0a' }}
                 onBlur={(e) => { e.currentTarget.style.width = '160px'; e.currentTarget.style.borderColor = '#1a1a1a'; e.currentTarget.style.background = 'rgba(255,255,255,0.03)' }}
               />
             </div>
@@ -260,7 +261,7 @@ export function PortalShell({ children, userEmail, initialUnreadCount }: PortalS
             <Link href="/portal/notifications" style={{ position: 'relative', color: '#555', textDecoration: 'none', display: 'flex', cursor: 'pointer', pointerEvents: 'auto' }}>
               <Bell size={18} />
               {unreadCount > 0 && (
-                <span style={{ position: 'absolute', top: '-4px', right: '-4px', width: '14px', height: '14px', borderRadius: '50%', background: '#FF5A2A', fontSize: '8px', fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <span style={{ position: 'absolute', top: '-4px', right: '-4px', width: '14px', height: '14px', borderRadius: '50%', background: '#D6B16A', fontSize: '8px', fontWeight: 700, color: '#08090B', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   {unreadCount}
                 </span>
               )}
@@ -293,7 +294,7 @@ export function PortalShell({ children, userEmail, initialUnreadCount }: PortalS
           .portal-main { margin-left: 0 !important; }
         }
         .portal-nav-link:hover {
-          background: rgba(255,90,42,0.04) !important;
+          background: rgba(214,177,106,0.04) !important;
           color: #aaa !important;
         }
         .portal-logout-btn:hover {

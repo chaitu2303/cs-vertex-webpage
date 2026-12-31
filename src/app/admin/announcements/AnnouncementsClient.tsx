@@ -1,10 +1,10 @@
 "use client"
 
 import React, { useState, useRef } from 'react'
+import Image from 'next/image'
 import { 
-  Trash2, Edit2, X, Plus, Eye, EyeOff, Archive, 
-  Copy, Image as ImageIcon, Upload, Star, Flame, 
-  Calendar, Tag, ExternalLink, GripVertical
+  Trash2, Edit2, X, Plus, Eye, EyeOff, 
+  Copy, Image as ImageIcon, Upload
 } from 'lucide-react'
 import { addAnnouncementAction, deleteAnnouncementAction, updateAnnouncementAction, toggleAnnouncementAction, duplicateAnnouncementAction } from './actions'
 
@@ -48,8 +48,34 @@ const EMPTY_FORM: AnnFormData = {
   startDate: '', endDate: ''
 }
 
-export default function AnnouncementsClient({ initialAnnouncements }: { initialAnnouncements: any[] }) {
-  const [announcements, setAnnouncements] = useState(initialAnnouncements)
+interface AnnouncementRecord {
+  id: string
+  title?: string | null
+  subtitle?: string | null
+  category: string
+  content?: string | null
+  offerTag?: string | null
+  buttonText?: string | null
+  buttonUrl?: string | null
+  fileUrl?: string | null
+  isPinned: boolean
+  isFeatured: boolean
+  published: boolean
+  status: string
+  priority: number
+  order: number
+  startDate?: string | Date | null
+  endDate?: string | Date | null
+}
+
+function toDateInputValue(val?: string | Date | null): string {
+  if (!val) return ''
+  const d = new Date(val)
+  return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10)
+}
+
+export default function AnnouncementsClient({ initialAnnouncements }: { initialAnnouncements: AnnouncementRecord[] }) {
+  const [announcements, setAnnouncements] = useState<AnnouncementRecord[]>(initialAnnouncements)
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -59,12 +85,12 @@ export default function AnnouncementsClient({ initialAnnouncements }: { initialA
   const [filterStatus, setFilterStatus] = useState('all')
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const f = (k: keyof AnnFormData, v: any) => setForm(p => ({ ...p, [k]: v }))
+  const f = <K extends keyof AnnFormData>(k: K, v: AnnFormData[K]) => setForm(p => ({ ...p, [k]: v }))
 
   // Upload image
   const handleImageUpload = async (file: File) => {
     if (!file) return
-    if (file.size > 20 * 1024 * 1024) { alert('File too large. Max 20MB.'); return }
+    if (file.size > 10 * 1024 * 1024) { alert('File too large. Max 10MB.'); return }
     setUploading(true)
     const fd = new FormData()
     fd.append('file', file)
@@ -99,7 +125,7 @@ export default function AnnouncementsClient({ initialAnnouncements }: { initialA
       }
     } else {
       const res = await addAnnouncementAction(fd)
-      if (res.success) setAnnouncements(prev => [res.data, ...prev])
+      if (res.success && res.data) setAnnouncements(prev => [res.data as AnnouncementRecord, ...prev])
     }
     closeForm()
     setLoading(false)
@@ -122,10 +148,10 @@ export default function AnnouncementsClient({ initialAnnouncements }: { initialA
   const handleDuplicate = async (id: string) => {
     const fd = new FormData(); fd.append('id', id)
     const res = await duplicateAnnouncementAction(fd)
-    if (res.success) setAnnouncements(prev => [res.data, ...prev])
+    if (res.success && res.data) setAnnouncements(prev => [res.data as AnnouncementRecord, ...prev])
   }
 
-  const handleEdit = (ann: any) => {
+  const handleEdit = (ann: AnnouncementRecord) => {
     setForm({
       title: ann.title || '', subtitle: ann.subtitle || '',
       category: ann.category || 'Company Update', content: ann.content || '',
@@ -134,8 +160,8 @@ export default function AnnouncementsClient({ initialAnnouncements }: { initialA
       isPinned: ann.isPinned || false, isFeatured: ann.isFeatured || false,
       published: ann.published ?? true, status: ann.status || 'Active',
       priority: ann.priority || 0, order: ann.order || 0,
-      startDate: ann.startDate ? ann.startDate.substring(0, 10) : '',
-      endDate: ann.endDate ? ann.endDate.substring(0, 10) : ''
+      startDate: toDateInputValue(ann.startDate),
+      endDate: toDateInputValue(ann.endDate)
     })
     setPreview(ann.fileUrl || null)
     setEditingId(ann.id)
@@ -165,7 +191,7 @@ export default function AnnouncementsClient({ initialAnnouncements }: { initialA
         </div>
         <button
           onClick={() => { setShowForm(true); setEditingId(null); setForm(EMPTY_FORM); setPreview(null) }}
-          style={{ background: '#FF6B2C', color: '#000', padding: '10px 20px', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px' }}
+          style={{ background: '#D6B16A', color: '#000', padding: '10px 20px', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px' }}
         >
           <Plus size={16} /> Add Notice
         </button>
@@ -176,8 +202,8 @@ export default function AnnouncementsClient({ initialAnnouncements }: { initialA
         {[['all', 'All'], ['active', 'Active'], ['hidden', 'Hidden'], ['Archived', 'Archived']].map(([v, l]) => (
           <button key={v} onClick={() => setFilterStatus(v)}
             style={{ padding: '6px 16px', borderRadius: '20px', border: '1px solid', fontSize: '12px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s',
-              background: filterStatus === v ? '#FF6B2C' : 'transparent',
-              borderColor: filterStatus === v ? '#FF6B2C' : 'rgba(255,255,255,0.1)',
+              background: filterStatus === v ? '#D6B16A' : 'transparent',
+              borderColor: filterStatus === v ? '#D6B16A' : 'rgba(255,255,255,0.1)',
               color: filterStatus === v ? '#000' : '#888'
             }}
           >{l}</button>
@@ -204,11 +230,11 @@ export default function AnnouncementsClient({ initialAnnouncements }: { initialA
                   onDrop={handleDrop}
                   onDragOver={e => e.preventDefault()}
                   onClick={() => fileRef.current?.click()}
-                  style={{ border: '2px dashed rgba(255,107,44,0.3)', borderRadius: '12px', padding: '20px', cursor: 'pointer', background: 'rgba(255,107,44,0.03)', transition: 'all 0.2s', textAlign: 'center', minHeight: '100px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '8px', position: 'relative' }}
+                  style={{ border: '2px dashed rgba(214,177,106,0.3)', borderRadius: '12px', padding: '20px', cursor: 'pointer', background: 'rgba(214,177,106,0.03)', transition: 'all 0.2s', textAlign: 'center', minHeight: '100px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '8px', position: 'relative' }}
                 >
                   {preview ? (
                     <div style={{ position: 'relative', width: '100%' }}>
-                      <img src={preview} alt="Preview" style={{ maxHeight: '220px', objectFit: 'contain', borderRadius: '8px', display: 'block', margin: '0 auto' }} />
+                      <Image src={preview} alt="Preview" width={400} height={220} unoptimized style={{ maxHeight: '220px', width: 'auto', height: 'auto', objectFit: 'contain', borderRadius: '8px', display: 'block', margin: '0 auto' }} />
                       <button type="button" onClick={e => { e.stopPropagation(); f('fileUrl', ''); setPreview(null) }}
                         style={{ position: 'absolute', top: '8px', right: '8px', background: 'rgba(0,0,0,0.7)', border: 'none', color: '#fff', borderRadius: '50%', width: '28px', height: '28px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <X size={14} />
@@ -216,10 +242,10 @@ export default function AnnouncementsClient({ initialAnnouncements }: { initialA
                     </div>
                   ) : (
                     <>
-                      {uploading ? <div style={{ color: '#FF6B2C' }}>Uploading...</div> : (
+                      {uploading ? <div style={{ color: '#D6B16A' }}>Uploading...</div> : (
                         <>
-                          <Upload size={28} color="#FF6B2C" opacity={0.6} />
-                          <p style={{ color: '#666', fontSize: '13px', margin: 0 }}>Drag &amp; drop or click to upload (JPG, PNG, WEBP — Max 20MB)</p>
+                          <Upload size={28} color="#D6B16A" opacity={0.6} />
+                          <p style={{ color: '#666', fontSize: '13px', margin: 0 }}>Drag &amp; drop or click to upload (JPG, PNG, WEBP — Max 10MB)</p>
                         </>
                       )}
                     </>
@@ -273,7 +299,7 @@ export default function AnnouncementsClient({ initialAnnouncements }: { initialA
                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '6px' }}>
                     {BUTTON_PRESETS.slice(0, 6).map(p => (
                       <button key={p} type="button" onClick={() => f('buttonText', p)}
-                        style={{ fontSize: '10px', padding: '3px 8px', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '4px', background: form.buttonText === p ? '#FF6B2C' : 'transparent', color: form.buttonText === p ? '#000' : '#888', cursor: 'pointer' }}>
+                        style={{ fontSize: '10px', padding: '3px 8px', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '4px', background: form.buttonText === p ? '#D6B16A' : 'transparent', color: form.buttonText === p ? '#000' : '#888', cursor: 'pointer' }}>
                         {p}
                       </button>
                     ))}
@@ -282,7 +308,7 @@ export default function AnnouncementsClient({ initialAnnouncements }: { initialA
                 </div>
                 <div>
                   <label style={labelStyle}>Button URL</label>
-                  <input type="url" value={form.buttonUrl} onChange={e => f('buttonUrl', e.target.value)} style={inputStyle} placeholder="https://..." />
+                  <input type="text" value={form.buttonUrl} onChange={e => f('buttonUrl', e.target.value)} style={inputStyle} placeholder="https://... or /careers" />
                 </div>
               </div>
 
@@ -306,7 +332,7 @@ export default function AnnouncementsClient({ initialAnnouncements }: { initialA
                   ['isFeatured', 'Featured ⭐'],
                 ] as [keyof AnnFormData, string][]).map(([k, label]) => (
                   <label key={k} style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', color: '#ccc' }}>
-                    <input type="checkbox" checked={Boolean(form[k])} onChange={e => f(k, e.target.checked)} style={{ width: '15px', height: '15px', accentColor: '#FF6B2C' }} />
+                    <input type="checkbox" checked={Boolean(form[k])} onChange={e => f(k, e.target.checked)} style={{ width: '15px', height: '15px', accentColor: '#D6B16A' }} />
                     {label}
                   </label>
                 ))}
@@ -323,7 +349,7 @@ export default function AnnouncementsClient({ initialAnnouncements }: { initialA
               {/* Actions */}
               <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
                 <button type="button" onClick={closeForm} style={{ padding: '11px 24px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: '#888', cursor: 'pointer', fontWeight: 600 }}>Cancel</button>
-                <button type="submit" disabled={loading} style={{ padding: '11px 28px', borderRadius: '10px', border: 'none', background: '#FF6B2C', color: '#000', cursor: loading ? 'wait' : 'pointer', fontWeight: 700, fontSize: '14px' }}>
+                <button type="submit" disabled={loading} style={{ padding: '11px 28px', borderRadius: '10px', border: 'none', background: '#D6B16A', color: '#000', cursor: loading ? 'wait' : 'pointer', fontWeight: 700, fontSize: '14px' }}>
                   {loading ? 'Saving...' : editingId ? 'Update Notice' : 'Save Notice'}
                 </button>
               </div>
@@ -346,14 +372,14 @@ export default function AnnouncementsClient({ initialAnnouncements }: { initialA
             {/* Thumb */}
             {ann.fileUrl && (
               <div style={{ width: '100px', flexShrink: 0, background: '#080808', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                <img src={ann.fileUrl} alt={ann.title} style={{ width: '100px', height: '80px', objectFit: 'contain', objectPosition: 'center', display: 'block', padding: '4px' }} />
+                <Image src={ann.fileUrl} alt={ann.title || ann.category} width={100} height={80} unoptimized style={{ width: '100px', height: '80px', objectFit: 'contain', objectPosition: 'center', display: 'block', padding: '4px' }} />
               </div>
             )}
             <div style={{ flex: 1, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', minWidth: 0 }}>
               {/* Info */}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '10px', fontWeight: 700, color: '#FF6B2C', textTransform: 'uppercase', letterSpacing: '0.08em', background: 'rgba(255,107,44,0.1)', padding: '2px 8px', borderRadius: '4px' }}>{ann.category}</span>
+                  <span style={{ fontSize: '10px', fontWeight: 700, color: '#D6B16A', textTransform: 'uppercase', letterSpacing: '0.08em', background: 'rgba(214,177,106,0.1)', padding: '2px 8px', borderRadius: '4px' }}>{ann.category}</span>
                   {ann.isFeatured && <span style={{ fontSize: '10px', color: '#F59E0B' }}>⭐ Featured</span>}
                   {ann.isPinned && <span style={{ fontSize: '10px', color: '#60A5FA' }}>📌 Pinned</span>}
                   {ann.offerTag && <span style={{ fontSize: '10px', color: '#FBBF24', background: 'rgba(251,191,36,0.1)', padding: '2px 8px', borderRadius: '4px' }}>{ann.offerTag}</span>}

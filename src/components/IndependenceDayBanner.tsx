@@ -32,7 +32,7 @@ function remaining() {
 const IndianFlag = memo(({ size = 16, className = '' }: { size?: number; className?: string }) => {
   return (
     <svg viewBox="0 0 900 600" width={size} height={(size * 2) / 3} className={className} style={{ borderRadius: '2px' }}>
-      <rect width="900" height="200" fill="#FF9933" />
+      <rect width="900" height="200" fill="#D6B16A" />
       <rect y="200" width="900" height="200" fill="#FFFFFF" />
       <rect y="400" width="900" height="200" fill="#138808" />
       <g transform="translate(450, 300)">
@@ -116,20 +116,32 @@ export function IndependenceDayBanner() {
   const [mounted,   setMounted]   = useState(false)
   const networkRef                = useRef<HTMLCanvasElement>(null)
 
+  /* ── instant revert ── */
+  const revertTheme = () => {
+    document.documentElement.classList.remove('theme-independence')
+    document.body.style.paddingTop = ''
+    document.documentElement.style.removeProperty('--ind-offset')
+    setActive(false)
+    setDismissed(true)
+  }
+
   /* ── bootstrap & real-time check ── */
   useEffect(() => {
-    setMounted(true)
-    if (localStorage.getItem(STORAGE_KEY)) { setDismissed(true); return }
+    const raf = requestAnimationFrame(() => {
+      setMounted(true)
+      if (localStorage.getItem(STORAGE_KEY)) { setDismissed(true); return }
 
-    const t = remaining()
-    if (!t) return
+      const t = remaining()
+      if (!t) return
 
-    setTime(t)
-    setActive(true)
+      setTime(t)
+      setActive(true)
 
-    document.documentElement.classList.add('theme-independence')
-    document.body.style.paddingTop = `${BANNER_H_PX}px`
-    document.documentElement.style.setProperty('--ind-offset', `${BANNER_H_PX}px`)
+      document.documentElement.classList.add('theme-independence')
+      document.body.style.paddingTop = `${BANNER_H_PX}px`
+      document.documentElement.style.setProperty('--ind-offset', `${BANNER_H_PX}px`)
+    })
+    return () => cancelAnimationFrame(raf)
   }, [])
 
   /* ── auto-expiry tick ── */
@@ -145,15 +157,6 @@ export function IndependenceDayBanner() {
     }, 1000)
     return () => clearInterval(id)
   }, [active])
-
-  /* ── instant revert ── */
-  function revertTheme() {
-    document.documentElement.classList.remove('theme-independence')
-    document.body.style.paddingTop = ''
-    document.documentElement.style.removeProperty('--ind-offset')
-    setActive(false)
-    setDismissed(true)
-  }
 
   function dismiss() {
     localStorage.setItem(STORAGE_KEY, '1')
@@ -286,7 +289,7 @@ export function IndependenceDayBanner() {
             <div className="csv-v9-identity-content">
               <span className="csv-v9-tagline">
                 <IndianFlag size={14} className="csv-v9-inline-flag" />
-                Building India's Digital Future
+                Building India&apos;s Digital Future
               </span>
               <h2 className="csv-v9-title">
                 80th Independence Day

@@ -2,11 +2,24 @@
 
 import React, { useState, useRef, useEffect } from 'react'
 import Image from 'next/image'
-import { X, ZoomIn, Plus, Minus, RotateCcw, Maximize, Share2, Download } from 'lucide-react'
+import { X, ZoomIn, Plus, Minus, RotateCcw, Maximize } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 
-export function PosterGallery({ posters }: { posters: any[] }) {
-  const [selectedPoster, setSelectedPoster] = useState<any>(null)
+export interface PosterItem {
+  id: string
+  title: string
+  subtitle?: string | null
+  description?: string | null
+  image: string
+  thumbnail?: string | null
+  buttonText?: string | null
+  buttonUrl?: string | null
+  category?: string | null
+  openInModal?: boolean
+}
+
+export function PosterGallery({ posters }: { posters: PosterItem[] }) {
+  const [selectedPoster, setSelectedPoster] = useState<PosterItem | null>(null)
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState({ x: 0, y: 0 })
   const [isDragging, setIsDragging] = useState(false)
@@ -14,14 +27,18 @@ export function PosterGallery({ posters }: { posters: any[] }) {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    let raf: number | undefined
     if (selectedPoster) {
       document.body.style.overflow = 'hidden'
-      setZoom(1)
-      setPan({ x: 0, y: 0 })
+      raf = requestAnimationFrame(() => {
+        setZoom(1)
+        setPan({ x: 0, y: 0 })
+      })
     } else {
       document.body.style.overflow = ''
     }
     return () => {
+      if (raf !== undefined) cancelAnimationFrame(raf)
       document.body.style.overflow = ''
     }
   }, [selectedPoster])
@@ -239,7 +256,7 @@ export function PosterGallery({ posters }: { posters: any[] }) {
         }
         .poster-category {
           display: inline-block;
-          background: #FF5A2A;
+          background: #D6B16A;
           color: #000;
           font-size: 12px;
           font-weight: 700;
@@ -264,13 +281,13 @@ export function PosterGallery({ posters }: { posters: any[] }) {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          color: #FF5A2A;
+          color: #D6B16A;
           font-weight: 600;
           text-decoration: none;
           transition: color 0.2s;
         }
         .poster-btn:hover {
-          color: #ff7a52;
+          color: #E8CB91;
         }
         
         .poster-lightbox {
@@ -328,8 +345,8 @@ export function PosterGallery({ posters }: { posters: any[] }) {
           transition: all 0.2s ease;
         }
         .action-fab:hover {
-          background: rgba(255,90,42,0.2);
-          border-color: #FF5A2A;
+          background: rgba(214,177,106,0.2);
+          border-color: #D6B16A;
           transform: scale(1.1);
         }
 

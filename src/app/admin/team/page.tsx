@@ -38,7 +38,7 @@ export default function TeamAdminPage() {
       const res = await fetch('/api/admin/team')
       const data = await res.json()
       setTeam(data)
-    } catch (e) {
+    } catch {
       toast.error('Failed to load team')
     } finally {
       setLoading(false)
@@ -46,7 +46,8 @@ export default function TeamAdminPage() {
   }
 
   useEffect(() => {
-    fetchTeam()
+    const raf = requestAnimationFrame(() => { void fetchTeam() })
+    return () => cancelAnimationFrame(raf)
   }, [])
 
   const handleEdit = (member: TeamMember) => {
@@ -76,7 +77,7 @@ export default function TeamAdminPage() {
         const err = await res.json().catch(() => ({}))
         toast.error(err.error || 'Failed to delete')
       }
-    } catch (e) {
+    } catch {
       toast.error('Failed to delete')
     }
   }
@@ -102,7 +103,7 @@ export default function TeamAdminPage() {
         const errorData = await res.json()
         toast.error(errorData.error || 'Failed to save')
       }
-    } catch (e) {
+    } catch {
       toast.error('Network error while saving')
     } finally {
       setSaving(false)
@@ -123,7 +124,7 @@ export default function TeamAdminPage() {
         const err = await res.json().catch(() => ({}))
         toast.error(err.error || 'Failed to update status')
       }
-    } catch (e) {
+    } catch {
       toast.error('Failed to update status')
     }
   }
@@ -161,7 +162,7 @@ export default function TeamAdminPage() {
             ) : team.length === 0 ? (
               <tr><td colSpan={5} style={{ padding: '40px', textAlign: 'center', color: '#666' }}>No team members found.</td></tr>
             ) : (
-              team.map((member, index) => (
+              team.map((member) => (
                 <tr key={member.id} style={{ borderBottom: '1px solid #222' }}>
                   <td style={{ padding: '16px', color: '#666' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -172,7 +173,7 @@ export default function TeamAdminPage() {
                   <td style={{ padding: '16px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                       {member.image ? (
-                        <img src={member.image} alt={member.name} style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover' }} />
+                        <Image src={member.image} alt={member.name} width={40} height={40} unoptimized style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover' }} />
                       ) : (
                         <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#222', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           {member.name.charAt(0)}
@@ -244,7 +245,7 @@ export default function TeamAdminPage() {
 
               <div>
                 <label style={{ display: 'block', marginBottom: '8px', color: '#aaa', fontSize: '13px' }}>Image URL</label>
-                <input value={formData.image || ''} onChange={e => setFormData({...formData, image: e.target.value})} placeholder="/assets/team/photo.jpg" style={{ width: '100%', padding: '10px 12px', background: '#0a0a0a', border: '1px solid #333', color: '#fff', borderRadius: '6px', outline: 'none' }} />
+                <input value={formData.image || ''} onChange={e => setFormData({...formData, image: e.target.value})} placeholder="/assets/team/founder_chaitanya.jpg" style={{ width: '100%', padding: '10px 12px', background: '#0a0a0a', border: '1px solid #333', color: '#fff', borderRadius: '6px', outline: 'none' }} />
               </div>
 
               <div>
@@ -261,13 +262,9 @@ export default function TeamAdminPage() {
                   <label style={{ display: 'block', marginBottom: '8px', color: '#aaa', fontSize: '13px' }}>LinkedIn URL</label>
                   <input type="url" value={formData.linkedinUrl || ''} onChange={e => setFormData({...formData, linkedinUrl: e.target.value})} style={{ width: '100%', padding: '10px 12px', background: '#0a0a0a', border: '1px solid #333', color: '#fff', borderRadius: '6px', outline: 'none' }} />
                 </div>
-                <div>
+                <div style={{ gridColumn: '1 / -1' }}>
                   <label style={{ display: 'block', marginBottom: '8px', color: '#aaa', fontSize: '13px' }}>GitHub URL</label>
                   <input type="url" value={formData.githubUrl || ''} onChange={e => setFormData({...formData, githubUrl: e.target.value})} style={{ width: '100%', padding: '10px 12px', background: '#0a0a0a', border: '1px solid #333', color: '#fff', borderRadius: '6px', outline: 'none' }} />
-                </div>
-                <div>
-                  <label style={{ display: 'block', marginBottom: '8px', color: '#aaa', fontSize: '13px' }}>Expertise (Tags)</label>
-                  <input value={formData.expertise || ''} onChange={e => setFormData({...formData, expertise: e.target.value})} placeholder="e.g. AI, React, Embedded" style={{ width: '100%', padding: '10px 12px', background: '#0a0a0a', border: '1px solid #333', color: '#fff', borderRadius: '6px', outline: 'none' }} />
                 </div>
               </div>
 

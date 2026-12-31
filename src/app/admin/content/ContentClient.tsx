@@ -5,7 +5,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Trash2, Edit2, X } from 'lucide-react'
 import { addFAQAction, deleteFAQAction, updateFAQAction } from './actions'
 
-export default function ContentClient({ initialFaqs }: { initialFaqs: any[] }) {
+import type { FAQ } from '@prisma/client'
+
+export default function ContentClient({ initialFaqs }: { initialFaqs: FAQ[] }) {
   const [faqs, setFaqs] = useState(initialFaqs)
   const [isAdding, setIsAdding] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -29,8 +31,8 @@ export default function ContentClient({ initialFaqs }: { initialFaqs: any[] }) {
       }
     } else {
       const res = await addFAQAction(fd)
-      if (res.success) {
-        setFaqs([res.data, ...faqs])
+      if (res.success && res.data) {
+        setFaqs([res.data as FAQ, ...faqs])
       }
     }
     
@@ -50,7 +52,7 @@ export default function ContentClient({ initialFaqs }: { initialFaqs: any[] }) {
     }
   }
 
-  const handleEdit = (faq: any) => {
+  const handleEdit = (faq: FAQ) => {
     setFormData({ question: faq.question, answer: faq.answer, published: faq.published })
     setEditingId(faq.id)
     setIsAdding(true)

@@ -2,7 +2,7 @@
 
 
 import React, { useState, useEffect } from 'react'
-import { Plus, Edit, Trash2, X, Check, Save, Star, GripVertical } from 'lucide-react'
+import { Plus, Edit, Trash2, X, Save, Star, GripVertical } from 'lucide-react'
 import { reorderTestimonialsAction } from './actions'
 
 interface Testimonial {
@@ -13,6 +13,7 @@ interface Testimonial {
   feedback: string
   rating: number
   published: boolean
+  order?: number
 }
 
 export default function TestimonialsAdminPage() {
@@ -28,9 +29,9 @@ export default function TestimonialsAdminPage() {
     setLoading(true)
     try {
       const res = await fetch('/api/admin/testimonials')
-      const data = await res.json()
+      const data = (await res.json()) as Testimonial[]
       // sort by order if available
-      data.sort((a: any, b: any) => (a.order || 0) - (b.order || 0))
+      data.sort((a, b) => (a.order || 0) - (b.order || 0))
       setTestimonials(data)
     } catch (e) {
       console.error(e)
@@ -40,7 +41,8 @@ export default function TestimonialsAdminPage() {
   }
 
   useEffect(() => {
-    fetchTestimonials()
+    const raf = requestAnimationFrame(() => { void fetchTestimonials() })
+    return () => cancelAnimationFrame(raf)
   }, [])
 
   const handleEdit = (p: Testimonial) => {
@@ -96,7 +98,7 @@ export default function TestimonialsAdminPage() {
     if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
   }
 
-  const handleDragOver = (e: React.DragEvent, index: number) => {
+  const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault()
     if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
   }
@@ -136,7 +138,7 @@ export default function TestimonialsAdminPage() {
               key={p.id} 
               draggable
               onDragStart={(e) => handleDragStart(e, index)}
-              onDragOver={(e) => handleDragOver(e, index)}
+              onDragOver={(e) => handleDragOver(e)}
               onDrop={(e) => handleDrop(e, index)}
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', background: '#111', border: '1px solid #222', borderRadius: '8px', opacity: draggedIndex === index ? 0.5 : 1 }}
             >

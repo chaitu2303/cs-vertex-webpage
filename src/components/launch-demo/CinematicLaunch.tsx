@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef, useState, useCallback } from 'react'
+import Image from 'next/image'
 import gsap from 'gsap'
 import dynamic from 'next/dynamic'
 import styles from './cinematic.module.css'
@@ -89,7 +90,7 @@ function isWebGLSupported(): boolean {
   try {
     const canvas = document.createElement('canvas')
     return !!(window.WebGLRenderingContext && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')))
-  } catch (e) {
+  } catch {
     return false
   }
 }
@@ -98,7 +99,7 @@ class WebGLErrorBoundary extends React.Component<
   { children: React.ReactNode; fallback: () => void },
   { hasError: boolean }
 > {
-  constructor(props: any) {
+  constructor(props: { children: React.ReactNode; fallback: () => void }) {
     super(props)
     this.state = { hasError: false }
   }
@@ -107,7 +108,7 @@ class WebGLErrorBoundary extends React.Component<
     return { hasError: true }
   }
 
-  componentDidCatch(error: any, errorInfo: any) {
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error("WebGL error caught by boundary:", error, errorInfo)
     this.props.fallback()
   }
@@ -121,13 +122,15 @@ class WebGLErrorBoundary extends React.Component<
 /* ═══════════════════════════════════════════════════════════
    MAIN COMPONENT
    ═══════════════════════════════════════════════════════════ */
+import type { Service, Project, TeamMember, Announcement, Testimonial } from '@prisma/client'
+
 interface CinematicLaunchProps {
   initialData: {
-    services: any[]
-    projects: any[]
-    team: any[]
-    announcements: any[]
-    testimonials: any[]
+    services: Service[]
+    projects: Project[]
+    team: TeamMember[]
+    announcements: Announcement[]
+    testimonials: Testimonial[]
   }
 }
 
@@ -147,18 +150,16 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
 
   /* Error and Watchdog tracking states */
   const [watchdogError, setWatchdogError] = useState<string | null>(null)
-  const [stageError, setStageError] = useState<string | null>(null)
+  const [stageError] = useState<string | null>(null)
   const [mountError, setMountError] = useState<string | null>(null)
 
   /* Subscription form and access badge states */
   const [email, setEmail] = useState('')
-  const [submitted, setSubmitted] = useState(false)
   const [showBadgeModal, setShowBadgeModal] = useState(false)
   const [badgeId, setBadgeId] = useState('')
 
   /* WebGL Readiness & Fallback states */
   const [webglSupported, setWebglSupported] = useState(true)
-  const [canvasReady, setCanvasReady] = useState(false)
   const [canvasFallbackActive, setCanvasFallbackActive] = useState(false)
 
   const canvasReadyRef = useRef(false)
@@ -173,14 +174,19 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
   /* Three.js transition uniforms driven by GSAP */
   const [logoProgress, setLogoProgress] = useState(0)
   const [logoEmissive, setLogoEmissive] = useState(0)
-  const [logoWireframe, setLogoWireframe] = useState(0)
+  const logoEmissiveRef = useRef(0)
+  const [logoWireframe] = useState(0)
   const [logoMetal, setLogoMetal] = useState(0)
-  const [cameraOrbit, setCameraOrbit] = useState(0)
+  const [cameraOrbit] = useState(0)
   const [cameraTravel, setCameraTravel] = useState(0)
-  const [coreScale, setCoreScale] = useState(0)
-  const [gateOpen, setGateOpen] = useState(0)
+  const [coreScale] = useState(0)
+  const [gateOpen] = useState(0)
   const [countdownValue, setCountdownValue] = useState(10)
-  const [logoElevate, setLogoElevate] = useState(0)
+  const [logoElevate] = useState(0)
+
+  useEffect(() => {
+    logoEmissiveRef.current = logoEmissive
+  }, [logoEmissive])
 
   /* Logo Revival Experience state variables */
   const [clothProgress, setClothProgress] = useState(0)
@@ -228,8 +234,8 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
   useEffect(() => {
     try {
       // Stage 1 Log removed
-    } catch (err: any) {
-      setMountError(err?.message || String(err))
+    } catch (err: unknown) {
+      setMountError(err instanceof Error ? err.message : String(err))
     }
   }, [])
 
@@ -247,8 +253,8 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
   // ── Watchdog Timer ──
   useEffect(() => {
     if (phase === 'P0' || phase === 'SILENCE' || phase === 'ENERGY' || phase === 'DONE') {
-      setWatchdogError(null)
-      return
+      const raf = requestAnimationFrame(() => setWatchdogError(null))
+      return () => cancelAnimationFrame(raf)
     }
 
     let timeoutMs = 4000
@@ -321,7 +327,6 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
   /* DOM refs */
   const rootRef = useRef<HTMLDivElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
-  const shockRef = useRef<HTMLDivElement>(null)
   const flashRef = useRef<HTMLDivElement>(null)
   const brandRef = useRef<HTMLDivElement>(null)
   const websiteRef = useRef<HTMLDivElement>(null)
@@ -333,10 +338,6 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
   const hudPanelLeftRef = useRef<HTMLDivElement>(null)
   const hudPanelRightRef = useRef<HTMLDivElement>(null)
   const hudDialRef = useRef<HTMLDivElement>(null)
-
-  /* Curtains refs */
-  const curtainLeftRef = useRef<HTMLDivElement>(null)
-  const curtainRightRef = useRef<HTMLDivElement>(null)
 
   /* Terminal lines typing animation state */
   const [terminalLines, setTerminalLines] = useState<string[]>([])
@@ -356,7 +357,7 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
     ]
     let currentLineIdx = 0
     let currentCharIdx = 0
-    let tempLines: string[] = []
+    const tempLines: string[] = []
 
     const interval = setInterval(() => {
       if (currentLineIdx >= lines.length) {
@@ -485,7 +486,7 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
 
     if (phase === 'FINAL_COUNTDOWN') {
       let count = 10
-      setCountdownValue(count)
+      const startRaf = requestAnimationFrame(() => setCountdownValue(count))
       
       const interval = setInterval(() => {
         count--
@@ -518,7 +519,10 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
         }
       }, 1000)
 
-      return () => clearInterval(interval)
+      return () => {
+        cancelAnimationFrame(startRaf)
+        clearInterval(interval)
+      }
     }
 
     if (phase === 'MYSTERY') {
@@ -526,14 +530,17 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
       if (overlayRef.current) gsap.set(overlayRef.current, { opacity: 0.85 })
       if (!mutedRef.current) audio.beat(45, 3.5, 0.6)
 
-      // Reset uniforms
-      setClothProgress(0)
-      setLightLeak(0)
-      setRingProgress(0)
-      setLogoProgress(0)
-      setLogoMetal(0)
-      setLogoEmissive(0)
-      setCameraTravel(0)
+      // Reset uniforms inside animation frame to avoid synchronous setState in effect
+      const resetRaf = requestAnimationFrame(() => {
+        setClothProgress(0)
+        setLightLeak(0)
+        setRingProgress(0)
+        setLogoProgress(0)
+        setLogoMetal(0)
+        setLogoEmissive(0)
+        setCameraTravel(0)
+      })
+      void resetRaf
 
       const spotObj = { val: 0 }
       gsap.to(spotObj, {
@@ -692,7 +699,7 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
 
     if (phase === 'ENTRY') {
       // Glow fades, smooth transition to homepage. No black screen.
-      const entryObj = { emissive: logoEmissive }
+      const entryObj = { emissive: logoEmissiveRef.current }
       gsap.to(entryObj, {
         emissive: 0,
         duration: 1.5,
@@ -790,7 +797,6 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
 
   const handleCanvasReady = useCallback(() => {
     canvasReadyRef.current = true
-    setCanvasReady(true)
     if (countdownEndedRef.current && canvasTimeoutRef.current) {
       canvasTimeoutRef.current.clear()
       canvasTimeoutRef.current.start()
@@ -809,7 +815,10 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
       console.warn("localStorage block:", e)
     }
     // Only bypass if not in testMode
-    if (seen && !testMode) { setPhase('DONE'); return }
+    if (seen && !testMode) {
+      const raf = requestAnimationFrame(() => setPhase('DONE'))
+      return () => cancelAnimationFrame(raf)
+    }
 
     // Official Target: 24 June 2026 at 2:00 PM IST
     // Month is 0-indexed (5 = June), 2:00 PM IST is 8:30 AM UTC.
@@ -818,7 +827,7 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
       : Date.UTC(2026, 5, 24, 8, 30, 0)
 
     launchTs.current = launchTargetTs
-    setPhase('SILENCE')
+    const phaseRaf = requestAnimationFrame(() => setPhase('SILENCE'))
     prevPhase.current = 'SILENCE'
     launchedRef.current = false
     countdownEndedRef.current = false
@@ -870,7 +879,10 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
       }
     }, 100)
 
-    return () => clearInterval(id)
+    return () => {
+      cancelAnimationFrame(phaseRaf)
+      clearInterval(id)
+    }
   }, [testMode, triggerLaunchFlow])
 
   /* ─────────────────────────────────────────────────────────
@@ -888,14 +900,12 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
       })
 
       if (response.ok) {
-        setSubmitted(true)
         const randomNum = Math.floor(Math.random() * 9000) + 1000
         setBadgeId(`CSV-2026-${randomNum}`)
         setShowBadgeModal(true)
         
         setTimeout(() => {
           setEmail('')
-          setSubmitted(false)
         }, 3000)
       } else {
         alert('Subscription failed. Please check details.')
@@ -938,7 +948,7 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
           onChange={(e) => {
             try {
               localStorage.removeItem('csv_launch_seen')
-            } catch (err) {}
+            } catch {}
             setTestMode(e.target.checked)
           }}
           style={{ accentColor: '#E8440A', cursor: 'pointer' }}
@@ -984,7 +994,7 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
         onClick={() => {
           try {
             localStorage.removeItem('csv_launch_seen')
-          } catch (err) {}
+          } catch {}
           location.reload()
         }}
         style={{
@@ -1029,7 +1039,7 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
         SYSTEM DIAGNOSTIC DISPLAY
       </div>
       <div style={{ fontSize: '12px', margin: '4px 0', textTransform: 'uppercase' }}>
-        STAGE: <span style={{ color: '#FF7A30', fontWeight: 'bold' }}>{getStageLabel()}</span>
+        STAGE: <span style={{ color: '#D6B16A', fontWeight: 'bold' }}>{getStageLabel()}</span>
       </div>
       <div style={{ fontSize: '10px', color: '#888' }}>
         PHASE ID: <span style={{ color: '#aaa' }}>{phase}</span> | TEST MODE: <span style={{ color: testMode ? '#33ff33' : '#ff3333' }}>{testMode ? 'ON (15s)' : 'OFF'}</span>
@@ -1083,7 +1093,7 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
       {/* City Skyline Background (Phase 1) */}
       {isCounting && (
         <div className={styles.cityBgContainer}>
-          <img src="/assets/city-skyline-bg.png" alt="" className={styles.cityBg} />
+          <Image src="/assets/city-skyline-bg.png" alt="" fill unoptimized className={styles.cityBg} />
           <div className={styles.cityBgDarkOverlay} />
         </div>
       )}
@@ -1137,9 +1147,12 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
             pointerEvents: 'none'
           }}
         >
-          <img
+          <Image
             src="/assets/logo/csvertex-logo.png"
             alt="CS Vertex Logo"
+            width={320}
+            height={320}
+            unoptimized
             className="launch-fallback-logo"
             style={{
               height: 'clamp(140px, 25vw, 320px)',
@@ -1169,7 +1182,7 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
           <div ref={hudHeaderRef} className={styles.hudHeader}>
             <div className={styles.hudTechLeft}>
               <span>SYS.STATUS: NOMINAL</span>
-              <span>// SECURE LINK ACTIVE</span>
+              <span>{'// SECURE LINK ACTIVE'}</span>
             </div>
             <div>COORD: 17.6868° N, 83.2185° E</div>
           </div>
@@ -1217,7 +1230,7 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
               <defs>
                 <linearGradient id="hudGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#E8440A" />
-                  <stop offset="100%" stopColor="#FF7A30" />
+                  <stop offset="100%" stopColor="#D6B16A" />
                 </linearGradient>
               </defs>
               <circle className={styles.hudTrack} cx="110" cy="110" r="100" />
@@ -1229,9 +1242,9 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
                 style={{
                   strokeDasharray: 628,
                   strokeDashoffset: 628 * (1 - (
-                    ((launchTs.current - Date.now()) > 60_000)
-                      ? ((launchTs.current - Date.now()) % 60_000) / 60_000
-                      : Math.max(0, (launchTs.current - Date.now()) / 60_000)
+                    (dhms.d * 86400 + dhms.h * 3600 + dhms.m * 60 + dhms.s) > 60
+                      ? dhms.s / 60
+                      : Math.max(0, dhms.s / 60)
                   ))
                 }}
               />
@@ -1297,7 +1310,7 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
       {phase === 'HERO' && (
         <div className={styles.brandReveal} style={{ opacity: 1, bottom: '22%', transition: 'all 0.5s ease' }}>
           <h1 className={styles.bLogo} style={{ opacity: 1, margin: '0 0 10px', fontSize: 'clamp(36px, 5vw, 64px)', letterSpacing: '0.25em', color: '#fff', textShadow: '0 0 40px rgba(255,106,0,0.6)', animation: 'fadeSlide 1.2s ease forwards' }}>CS VERTEX</h1>
-          <span className={styles.bLine1} style={{ opacity: 1, fontSize: 'clamp(9px, 1.2vw, 14px)', letterSpacing: '0.45em', color: '#FF6A00', animation: 'fadeIn 1.5s ease forwards 0.4s' }}>INNOVATIVE DIGITAL SOLUTIONS</span>
+          <span className={styles.bLine1} style={{ opacity: 1, fontSize: 'clamp(9px, 1.2vw, 14px)', letterSpacing: '0.45em', color: '#D6B16A', animation: 'fadeIn 1.5s ease forwards 0.4s' }}>INNOVATIVE DIGITAL SOLUTIONS</span>
         </div>
       )}
 
@@ -1328,7 +1341,7 @@ export function CinematicLaunch({ initialData }: CinematicLaunchProps) {
                 
                 <div className="badgeHeader">
                   <div className="badgeLogo">
-                    <img src="/logo-nav.png" alt="CS Vertex" />
+                    <Image src="/logo-nav.png" alt="CS Vertex" width={80} height={28} unoptimized />
                     <span className="badgeTitle" style={{ fontSize: '8px', letterSpacing: '0.12em', color: 'rgba(255,255,255,0.7)' }}>CS VERTEX</span>
                   </div>
                   <div className="badgeHoloChip"></div>

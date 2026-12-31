@@ -19,7 +19,8 @@ function ResetPasswordForm() {
 
   useEffect(() => {
     if (!token) {
-      setError('Invalid or missing reset token.')
+      const raf = requestAnimationFrame(() => setError('Invalid or missing reset token.'))
+      return () => cancelAnimationFrame(raf)
     }
   }, [token])
 
@@ -52,7 +53,7 @@ function ResetPasswordForm() {
       } else {
         setError(data.error || 'Failed to reset password.')
       }
-    } catch (err: any) {
+    } catch {
       setError('Network error. Please check your connection and try again.')
     } finally {
       setLoading(false)

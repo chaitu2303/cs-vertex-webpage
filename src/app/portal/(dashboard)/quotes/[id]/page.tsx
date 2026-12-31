@@ -5,13 +5,14 @@ import { revalidatePath } from 'next/cache'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 
-export default async function CustomerQuoteDetailsPage({ params }: { params: { id: string } }) {
+export default async function CustomerQuoteDetailsPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
   const user = await getCachedUser()
 
   if (!user) redirect('/portal/login')
 
   const quote = await prisma.quote.findUnique({
-    where: { id: params.id, customerId: user.id },
+    where: { id, customerId: user.id },
     include: { messages: { orderBy: { createdAt: 'asc' } } }
   })
 
@@ -24,7 +25,7 @@ export default async function CustomerQuoteDetailsPage({ params }: { params: { i
 
     await prisma.quoteMessage.create({
       data: {
-        quoteId: params.id,
+        quoteId: id,
         sender: 'Customer',
         text
       }
@@ -39,8 +40,8 @@ export default async function CustomerQuoteDetailsPage({ params }: { params: { i
       }
     })
 
-    revalidatePath(`/portal/quotes/${params.id}`)
-    revalidatePath(`/admin/quotes/${params.id}`)
+    revalidatePath(`/portal/quotes/${id}`)
+    revalidatePath(`/admin/quotes/${id}`)
   }
 
   return (
@@ -115,7 +116,7 @@ export default async function CustomerQuoteDetailsPage({ params }: { params: { i
               {quote.messages.map(msg => (
                 <div key={msg.id} className={`flex flex-col ${msg.sender === 'Customer' ? 'items-end' : 'items-start'}`}>
                   <span className="text-xs text-gray-500 mb-1">{msg.sender === 'Customer' ? 'You' : 'CS Vertex'} • {msg.createdAt.toLocaleDateString()}</span>
-                  <div className={`px-4 py-3 rounded-lg max-w-[80%] ${msg.sender === 'Customer' ? 'bg-[#ff5c2a] text-black' : 'bg-[#222] text-white border border-[#333]'}`}>
+                  <div className={`px-4 py-3 rounded-lg max-w-[80%] ${msg.sender === 'Customer' ? 'bg-[#D6B16A] text-black' : 'bg-[#222] text-white border border-[#333]'}`}>
                     {msg.text}
                   </div>
                 </div>
@@ -125,7 +126,7 @@ export default async function CustomerQuoteDetailsPage({ params }: { params: { i
 
             <form action={addMessage} className="flex gap-2 mt-auto">
               <input name="text" required placeholder="Type your message..." className="flex-1 p-3 bg-black border border-[#333] text-white rounded-md" />
-              <button type="submit" className="px-6 py-3 bg-[#ff5c2a] text-black font-bold rounded-md">Send</button>
+              <button type="submit" className="px-6 py-3 bg-[#D6B16A] text-black font-bold rounded-md">Send</button>
             </form>
           </div>
         </div>

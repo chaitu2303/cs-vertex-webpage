@@ -2,11 +2,11 @@
 
 /* ═══════════════════════════════════════════════════════
    CS VERTEX — ULTRA-PREMIUM LAUNCHING SOON PAGE
-   Theme: Futuristic Dark Luxury · Black + Orange (#FF6A00)
+   Theme: Futuristic Dark Luxury · Black + Orange (#D6B16A)
    ═══════════════════════════════════════════════════════ */
 
 :root {
-  --launch-orange: #FF6A00;
+  --launch-orange: #D6B16A;
   --launch-orange-dim: rgba(255, 106, 0, 0.35);
   --launch-orange-glow: rgba(255, 106, 0, 0.6);
   --launch-bg: #000000;
@@ -347,7 +347,7 @@
   font-weight: 600;
   letter-spacing: 0.2em;
   color: var(--launch-text);
-  background: linear-gradient(135deg, var(--launch-orange), #ff4500);
+  background: linear-gradient(135deg, var(--launch-orange), #D6B16A);
   border: none;
   border-radius: 40px;
   cursor: pointer;
@@ -508,7 +508,7 @@
 .launch-progress-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, var(--launch-orange), #ff9500);
+  background: linear-gradient(90deg, var(--launch-orange), #D6B16A);
   border-radius: 3px;
   box-shadow: 0 0 12px var(--launch-orange-dim);
   transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1427,7 +1427,7 @@
   30%  { opacity: 1; transform: translate(-40px, -20px)  scale(1.8);
          box-shadow: 0 0 12px 6px rgba(255,220,150,0.9), 0 0 40px 20px rgba(255,150,60,0.35); }
   50%  { opacity: 0.9; transform: translate(0px, 0px)   scale(1.2);
-         box-shadow: 0 0 8px 4px rgba(255,255,200,0.8), 0 0 30px 15px rgba(255,120,40,0.3); }
+         box-shadow: 0 0 8px 4px rgba(255,255,200,0.8), 0 0 30px 15px rgba(214,177,106,0.3); }
   70%  { opacity: 0.7; transform: translate(40px, 20px)  scale(1.5);
          box-shadow: 0 0 10px 5px rgba(255,200,120,0.7), 0 0 35px 18px rgba(255,100,30,0.25); }
   100% { opacity: 0; transform: translate(120px, 60px)  scale(0.5); box-shadow: none; }
@@ -2030,7 +2030,7 @@
 .launch-cta-btn--ghost:hover {
   background: rgba(255, 106, 0, 0.08) !important;
   border-color: rgba(255, 106, 0, 0.7) !important;
-  color: #FF6A00 !important;
+  color: #D6B16A !important;
   transform: translateY(-2px) !important;
   box-shadow: 0 6px 20px rgba(255, 106, 0, 0.15) !important;
 }

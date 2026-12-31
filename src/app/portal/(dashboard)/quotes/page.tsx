@@ -79,7 +79,7 @@ export default async function QuotesPage() {
               }} />
             </div>
             <button type="submit" style={{
-              padding: '11px 20px', background: '#FF5A2A', color: '#fff', border: 'none',
+              padding: '11px 20px', background: '#D6B16A', color: '#08090B', border: 'none',
               borderRadius: '8px', fontSize: '13px', fontWeight: 600, cursor: 'pointer',
               alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: '6px'
             }}>
@@ -104,13 +104,13 @@ export default async function QuotesPage() {
                 const sc = statusColor(q.status)
                 return (
                   <Link key={q.id} href={`/portal/quotes/${q.id}`} style={{ textDecoration: 'none' }}>
-                    <div style={{
-                      padding: '14px 24px', borderBottom: idx < quotes.length - 1 ? '1px solid #0d0d0d' : 'none',
-                      display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px',
-                      cursor: 'pointer', transition: 'background 0.15s'
-                    }}
-                      onMouseOver={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.02)')}
-                      onMouseOut={e => (e.currentTarget.style.background = 'transparent')}
+                    <div
+                      className="portal-quote-row"
+                      style={{
+                        padding: '14px 24px', borderBottom: idx < quotes.length - 1 ? '1px solid #0d0d0d' : 'none',
+                        display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px',
+                        cursor: 'pointer', transition: 'background 0.15s'
+                      }}
                     >
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <p style={{ fontSize: '13px', color: '#ededed', fontWeight: 500, margin: '0 0 3px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{q.service}</p>
@@ -131,6 +131,9 @@ export default async function QuotesPage() {
         </div>
 
       </div>
+      <style>{`
+        .portal-quote-row:hover { background: rgba(255,255,255,0.02); }
+      `}</style>
     </div>
   )
 }

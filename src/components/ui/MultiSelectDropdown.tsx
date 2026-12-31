@@ -166,7 +166,7 @@ export function MultiSelectDropdown({ options = PREDEFINED_CATEGORIES, value, on
         .ms-actions button {
           background: transparent;
           border: none;
-          color: #FF6B2C;
+          color: #D6B16A;
           font-size: 12px;
           font-weight: 600;
           cursor: pointer;
@@ -206,7 +206,7 @@ export function MultiSelectDropdown({ options = PREDEFINED_CATEGORIES, value, on
         }
         .ms-option.selected {
           color: #fff;
-          background: rgba(255,107,44,0.05);
+          background: rgba(214,177,106,0.05);
         }
         .ms-checkbox {
           width: 16px;
@@ -216,11 +216,11 @@ export function MultiSelectDropdown({ options = PREDEFINED_CATEGORIES, value, on
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #FF6B2C;
+          color: #D6B16A;
         }
         .ms-option.selected .ms-checkbox {
-          border-color: #FF6B2C;
-          background: rgba(255,107,44,0.1);
+          border-color: #D6B16A;
+          background: rgba(214,177,106,0.1);
         }
         .ms-no-results {
           padding: 10px;
@@ -256,7 +256,7 @@ export function MultiSelectDropdown({ options = PREDEFINED_CATEGORIES, value, on
           justify-content: center;
         }
         .ms-chip button:hover {
-          color: #FF6B2C;
+          color: #D6B16A;
         }
       `}</style>
     </div>

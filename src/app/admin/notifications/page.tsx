@@ -34,9 +34,9 @@ export default async function AdminNotificationsPage() {
           font-size: 14px;
         }
         .btn-mark-read:hover {
-          background: #FF6B35;
+          background: #D6B16A;
           color: #FFFFFF;
-          border-color: #FF6B35;
+          border-color: #D6B16A;
         }
       `}</style>
       <div className="flex justify-between items-center mb-8">
@@ -48,10 +48,10 @@ export default async function AdminNotificationsPage() {
 
       <div className="space-y-4 max-w-4xl">
         {notifications.map(n => (
-          <div key={n.id} className={`p-4 rounded-xl border ${n.isRead ? 'bg-[#111] border-[#222]' : 'bg-[#1a1a1a] border-[#ff5c2a]'}`}>
+          <div key={n.id} className={`p-4 rounded-xl border ${n.isRead ? 'bg-[#111] border-[#222]' : 'bg-[#1a1a1a] border-[#D6B16A]'}`}>
             <div className="flex justify-between items-start mb-2">
               <h3 className="font-bold text-white flex items-center gap-2">
-                {!n.isRead && <span className="w-2 h-2 rounded-full bg-[#ff5c2a]"></span>}
+                {!n.isRead && <span className="w-2 h-2 rounded-full bg-[#D6B16A]"></span>}
                 {n.title}
               </h3>
               <span className="text-xs text-gray-400">{n.createdAt.toLocaleString()}</span>

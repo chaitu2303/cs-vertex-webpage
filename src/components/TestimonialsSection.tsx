@@ -125,7 +125,7 @@ export function TestimonialsSection() {
       setMessage('')
 
       setTimeout(() => setStatus('idle'), 5000)
-    } catch (err) {
+    } catch {
       setStatus('error')
     }
   }
@@ -159,7 +159,7 @@ export function TestimonialsSection() {
                     />
                   ))}
                 </div>
-                <p className="feedback-text">"{testimonials[currentIndex].feedback}"</p>
+                <p className="feedback-text">&ldquo;{testimonials[currentIndex].feedback}&rdquo;</p>
                 <div className="client-info">
                   <h4 className="client-name">{testimonials[currentIndex].clientName}</h4>
                   {testimonials[currentIndex].company && <span className="client-company">{testimonials[currentIndex].company}</span>}
@@ -356,12 +356,12 @@ export function TestimonialsSection() {
           border: 1px solid rgba(255, 255, 255, 0.08);
           border-radius: 16px;
           padding: 30px 24px;
-          box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 30px rgba(255,92,42,0.04);
+          box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 30px rgba(214,177,106,0.04);
           transition: all 0.3s ease;
         }
         .feedback-form-wrapper:hover {
-          border-color: rgba(255, 92, 42, 0.3);
-          box-shadow: 0 25px 50px rgba(0,0,0,0.7), 0 0 30px rgba(255,92,42,0.08);
+          border-color: rgba(214,177,106, 0.3);
+          box-shadow: 0 25px 50px rgba(0,0,0,0.7), 0 0 30px rgba(214,177,106,0.08);
         }
 
         .feedback-form-wrapper h3 {
@@ -393,7 +393,7 @@ export function TestimonialsSection() {
 
         .feedback-form input:focus, .feedback-form textarea:focus {
           border-color: var(--acid);
-          box-shadow: 0 0 15px rgba(255, 92, 42, 0.25), inset 0 2px 4px rgba(0,0,0,0.3);
+          box-shadow: 0 0 15px rgba(214,177,106, 0.25), inset 0 2px 4px rgba(0,0,0,0.3);
           background: rgba(255, 255, 255, 0.04);
         }
 
@@ -452,8 +452,8 @@ export function TestimonialsSection() {
 
         .submit-btn:hover:not(:disabled) {
           transform: translateY(-2px);
-          box-shadow: 0 8px 25px rgba(255, 92, 42, 0.35);
-          background: #ff7547;
+          box-shadow: 0 8px 25px rgba(214,177,106, 0.35);
+          background: #E8CB91;
         }
 
         .submit-btn:disabled {

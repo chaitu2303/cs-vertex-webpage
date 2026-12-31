@@ -2,7 +2,7 @@
 
 
 import React, { useState, useEffect } from 'react'
-import { Plus, Edit, Trash2, X, Check, Save } from 'lucide-react'
+import { Plus, Edit, Trash2, X, Save } from 'lucide-react'
 
 interface Internship {
   id: string
@@ -41,7 +41,8 @@ export default function InternshipsAdminPage() {
   }
 
   useEffect(() => {
-    fetchInternships()
+    const raf = requestAnimationFrame(() => { void fetchInternships() })
+    return () => cancelAnimationFrame(raf)
   }, [])
 
   const handleEdit = (p: Internship) => {

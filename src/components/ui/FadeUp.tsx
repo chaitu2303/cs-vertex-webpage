@@ -7,21 +7,22 @@ export function FadeUp({ children, delay = 0, duration = 0.6, yOffset = 40 }: { 
   const domRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    const el = domRef.current
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           setIsVisible(true)
-          if (domRef.current) observer.unobserve(domRef.current)
+          if (el) observer.unobserve(el)
         }
       })
     }, { rootMargin: '0px 0px -50px 0px' })
     
-    if (domRef.current) {
-      observer.observe(domRef.current)
+    if (el) {
+      observer.observe(el)
     }
     
     return () => {
-      if (domRef.current) observer.unobserve(domRef.current)
+      if (el) observer.unobserve(el)
     }
   }, [])
 

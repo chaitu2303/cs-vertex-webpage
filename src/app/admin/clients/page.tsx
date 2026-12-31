@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
+import Image from 'next/image'
 import { Plus, Edit, Trash2, X, Save } from 'lucide-react'
 import { ImageUploader } from '@/components/admin/ImageUploader'
 
@@ -37,7 +38,8 @@ export default function ClientsAdminPage() {
   }
 
   useEffect(() => {
-    fetchClients()
+    const raf = requestAnimationFrame(() => { void fetchClients() })
+    return () => cancelAnimationFrame(raf)
   }, [])
 
   const handleEdit = (p: ClientLogo) => {
@@ -105,7 +107,7 @@ export default function ClientsAdminPage() {
             <div key={p.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', background: '#111', border: '1px solid #222', borderRadius: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                 {p.logoUrl ? (
-                  <img src={p.logoUrl} alt={p.altText || p.companyName} style={{ width: '60px', height: '60px', borderRadius: '4px', objectFit: 'contain', background: '#fff' }} />
+                  <Image src={p.logoUrl} alt={p.altText || p.companyName} width={60} height={60} unoptimized style={{ width: '60px', height: '60px', borderRadius: '4px', objectFit: 'contain', background: '#fff' }} />
                 ) : (
                   <div style={{ width: '60px', height: '60px', borderRadius: '4px', background: '#333' }} />
                 )}

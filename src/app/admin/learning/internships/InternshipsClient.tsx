@@ -5,7 +5,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Trash2, Edit2, X } from 'lucide-react'
 import { addInternshipAction, deleteInternshipAction, updateInternshipAction } from '../actions'
 
-export default function InternshipsClient({ initialInternships }: { initialInternships: any[] }) {
+import type { Internship } from '@prisma/client'
+
+export default function InternshipsClient({ initialInternships }: { initialInternships: Internship[] }) {
   const [internships, setInternships] = useState(initialInternships)
   const [isAdding, setIsAdding] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -22,14 +24,14 @@ export default function InternshipsClient({ initialInternships }: { initialInter
       fd.append(key, typeof value === 'boolean' ? (value ? 'true' : 'false') : value as string)
     })
     
-    if (editingId) {
-      fd.append('id', editingId)
-      const res = await updateInternshipAction(fd)
-      if (res.success) setInternships(internships.map(i => i.id === editingId ? { ...i, ...formData } : i))
-    } else {
-      const res = await addInternshipAction(fd)
-      if (res.success) setInternships([res.data, ...internships])
-    }
+      if (editingId) {
+        fd.append('id', editingId)
+        const res = await updateInternshipAction(fd)
+        if (res.success) setInternships(internships.map(i => i.id === editingId ? { ...i, ...formData, seats: formData.seats ? Number(formData.seats) : null, lastDate: formData.lastDate ? new Date(formData.lastDate) : null } : i))
+      } else {
+        const res = await addInternshipAction(fd)
+        if (res.success && res.data) setInternships([res.data as Internship, ...internships])
+      }
     
     setIsAdding(false)
     setEditingId(null)
@@ -45,17 +47,17 @@ export default function InternshipsClient({ initialInternships }: { initialInter
     if (res.success) setInternships(internships.filter(i => i.id !== id))
   }
 
-  const handleEdit = (item: any) => {
+  const handleEdit = (item: Internship) => {
     setFormData({ 
-      title: item.title, 
-      description: item.description,
+      title: item.title || '', 
+      description: item.description || '',
       duration: item.duration, 
-      mode: item.mode,
-      location: item.location,
-      requirements: item.requirements,
+      mode: item.mode || '',
+      location: item.location || '',
+      requirements: item.requirements || '',
       benefits: item.benefits,
       lastDate: item.lastDate ? new Date(item.lastDate).toISOString().split('T')[0] : '',
-      seats: item.seats.toString(),
+      seats: item.seats != null ? item.seats.toString() : '',
       status: item.status,
       published: item.published 
     })

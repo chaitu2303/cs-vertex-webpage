@@ -4,11 +4,23 @@ import React, { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { Quote, Star } from 'lucide-react'
 
-export function ClientReviews({ testimonials = [] }: { testimonials?: any[] }) {
+export interface ReviewItem {
+  id: string
+  name: string
+  role?: string | null
+  image?: string | null
+  companyLogo?: string | null
+  rating?: number
+  message: string
+  createdAt?: string | Date | null
+}
+
+export function ClientReviews({ testimonials = [] }: { testimonials?: ReviewItem[] }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
   }, []);
 
   if (testimonials.length === 0) return null;
@@ -27,7 +39,7 @@ export function ClientReviews({ testimonials = [] }: { testimonials?: any[] }) {
 
       <div className="reviews-marquee-container">
         <div className={`reviews-track ${mounted ? 'animate' : ''}`}>
-          {sliderItems.map((review: any, i: number) => (
+          {sliderItems.map((review, i: number) => (
             <div key={`${review.id}-${i}`} className="review-card">
               <div className="review-header">
                 <div className="client-info">
@@ -48,15 +60,15 @@ export function ClientReviews({ testimonials = [] }: { testimonials?: any[] }) {
               
               <div className="review-stars">
                 {[...Array(5)].map((_, idx) => (
-                  <Star key={idx} size={14} fill={idx < (review.rating || 5) ? "#FF6B2C" : "transparent"} color={idx < (review.rating || 5) ? "#FF6B2C" : "#333"} />
+                  <Star key={idx} size={14} fill={idx < (review.rating || 5) ? "#D6B16A" : "transparent"} color={idx < (review.rating || 5) ? "#D6B16A" : "#333"} />
                 ))}
               </div>
 
-              <p className="review-text">"{review.message}"</p>
+              <p className="review-text">&ldquo;{review.message}&rdquo;</p>
               
               <div className="review-footer">
                 <span className="review-date">{review.createdAt ? new Date(review.createdAt).toLocaleDateString() : 'Recent'}</span>
-                <Quote size={24} color="rgba(255, 107, 44, 0.2)" />
+                <Quote size={24} color="rgba(214,177,106, 0.2)" />
               </div>
             </div>
           ))}
@@ -154,7 +166,7 @@ export function ClientReviews({ testimonials = [] }: { testimonials?: any[] }) {
           height: 50px;
           border-radius: 50%;
           background: #222;
-          color: #FF6B2C;
+          color: #D6B16A;
           display: flex;
           align-items: center;
           justify-content: center;

@@ -2,7 +2,7 @@
 
 import { Rocket, ArrowUpRight } from 'lucide-react'
 
-export function AnnouncementBanner({ announcement }: { announcement?: any }) {
+export function AnnouncementBanner({ announcement }: { announcement?: { title?: string | null; category?: string | null; content?: string | null; fileUrl?: string | null; buttonUrl?: string | null; buttonText?: string | null } }) {
   if (!announcement) {
     return (
       <div style={{ background: '#111', borderRadius: '16px', border: '1px solid #333', display: 'flex', overflow: 'hidden' }}>

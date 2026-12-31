@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useEffect, useState } from 'react'
+import Image from 'next/image'
 import { motion } from 'framer-motion'
 
 interface ComingSoonProps {
@@ -15,7 +16,8 @@ export default function ComingSoon({
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    setMounted(true)
+    const id = requestAnimationFrame(() => setMounted(true))
+    return () => cancelAnimationFrame(id)
   }, [])
 
   if (!mounted) return null
@@ -37,12 +39,12 @@ export default function ComingSoon({
         transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
         style={{ marginBottom: '40px' }}
       >
-        <img 
-          src="/assets/robot_typing.png" 
-          alt="3D Robot Typing" 
+        <Image
+          src="/assets/robot_typing.png"
+          alt="3D Robot Typing"
+          width={300}
+          height={300}
           style={{
-            width: '300px',
-            height: '300px',
             objectFit: 'cover',
             borderRadius: '20px',
             boxShadow: '0 0 40px rgba(var(--acid-rgb, 170, 255, 0), 0.2)',

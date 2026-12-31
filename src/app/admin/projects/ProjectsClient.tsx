@@ -1,12 +1,39 @@
 "use client"
 
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Trash2, Edit2, X, Search, GripVertical } from 'lucide-react'
 import { addProjectAction, deleteProjectAction, updateProjectAction, updateProjectOrderAction } from './actions'
 import { MultiSelectDropdown } from '@/components/ui/MultiSelectDropdown'
 
-export default function ProjectsClient({ initialProjects }: { initialProjects: any[] }) {
+import type { Project } from '@prisma/client'
+
+interface ProjectFormData {
+  title: string
+  slug: string
+  category: string
+  shortSummary: string
+  technologies: string
+  challenge: string
+  solution: string
+  impact: string
+  objectives: string
+  features: string
+  outcomes: string
+  useCase: string
+  image: string
+  galleryImages: string
+  timeline: string
+  github: string
+  liveDemo: string
+  documentation: string
+  status: string
+  isFeatured: boolean
+  published: boolean
+  order: number
+}
+
+export default function ProjectsClient({ initialProjects }: { initialProjects: Project[] }) {
   const [projects, setProjects] = useState(initialProjects.sort((a, b) => a.order - b.order))
   const [isAdding, setIsAdding] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -25,7 +52,7 @@ export default function ProjectsClient({ initialProjects }: { initialProjects: a
     image: '', galleryImages: '', timeline: '', github: '', liveDemo: '', documentation: '', 
     status: 'Active', isFeatured: false, published: true, order: projects.length 
   }
-  const [formData, setFormData] = useState<any>(defaultForm)
+  const [formData, setFormData] = useState<ProjectFormData>(defaultForm)
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -41,8 +68,8 @@ export default function ProjectsClient({ initialProjects }: { initialProjects: a
       }
     } else {
       const res = await addProjectAction(fd)
-      if (res.success) {
-        setProjects([...projects, res.data])
+      if (res.success && res.data) {
+        setProjects([...projects, res.data as Project])
       }
     }
     
@@ -62,7 +89,7 @@ export default function ProjectsClient({ initialProjects }: { initialProjects: a
     }
   }
 
-  const handleEdit = (proj: any) => {
+  const handleEdit = (proj: Project) => {
     setFormData({ 
       title: proj.title || '', slug: proj.slug || '', category: proj.category || '', 
       shortSummary: proj.shortSummary || '', technologies: proj.technologies || '', 
@@ -83,7 +110,7 @@ export default function ProjectsClient({ initialProjects }: { initialProjects: a
     if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
   }
 
-  const handleDragOver = (e: React.DragEvent, index: number) => {
+  const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault()
     if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
   }
@@ -236,7 +263,7 @@ export default function ProjectsClient({ initialProjects }: { initialProjects: a
                   key={proj.id} 
                   draggable={!searchTerm}
                   onDragStart={(e) => handleDragStart(e, index)}
-                  onDragOver={(e) => handleDragOver(e, index)}
+                  onDragOver={(e) => handleDragOver(e)}
                   onDrop={(e) => handleDrop(e, index)}
                   style={{ 
                     borderBottom: '1px solid rgba(255,255,255,0.05)', 

@@ -1,7 +1,8 @@
 "use client"
 
 import React, { useState, useEffect, useRef } from 'react'
-import { Plus, Edit, Trash2, X, Check, Save, Copy, Archive, Search, GripVertical } from 'lucide-react'
+import Image from 'next/image'
+import { Plus, Edit, Trash2, X, Save, Copy, Archive, Search, GripVertical } from 'lucide-react'
 import { ImageUploader } from '@/components/admin/ImageUploader'
 
 interface Project {
@@ -56,7 +57,8 @@ export default function ProjectsAdminPage() {
   }
 
   useEffect(() => {
-    fetchProjects()
+    const raf = requestAnimationFrame(() => { void fetchProjects() })
+    return () => cancelAnimationFrame(raf)
   }, [])
 
   const handleEdit = (p: Project) => {
@@ -82,8 +84,8 @@ export default function ProjectsAdminPage() {
       })
       const saved = await res.json()
       setProjects([...projects, saved].sort((a, b) => a.order - b.order))
-    } catch (e) {
-      console.error(e)
+    } catch (err) {
+      console.error(err)
     }
   }
 
@@ -97,8 +99,8 @@ export default function ProjectsAdminPage() {
       })
       const saved = await res.json()
       setProjects(projects.map(pr => pr.id === p.id ? saved : pr))
-    } catch (e) {
-      console.error(e)
+    } catch (err) {
+      console.error(err)
     }
   }
 
@@ -107,8 +109,8 @@ export default function ProjectsAdminPage() {
     try {
       await fetch(`/api/admin/projects/${id}`, { method: 'DELETE' })
       setProjects(projects.filter(p => p.id !== id))
-    } catch (e) {
-      console.error(e)
+    } catch (err) {
+      console.error(err)
     }
   }
 
@@ -222,7 +224,7 @@ export default function ProjectsAdminPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                 <GripVertical size={20} color="#444" />
                 {p.image ? (
-                  <img src={p.image} alt={p.title} style={{ width: '60px', height: '40px', borderRadius: '4px', objectFit: 'cover' }} />
+                  <Image src={p.image} alt={p.title} width={60} height={40} unoptimized style={{ width: '60px', height: '40px', borderRadius: '4px', objectFit: 'cover' }} />
                 ) : (
                   <div style={{ width: '60px', height: '40px', borderRadius: '4px', background: '#333' }} />
                 )}

@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
-import { Briefcase, X, CheckCircle, Upload } from 'lucide-react'
+import { Briefcase, X, CheckCircle } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 
 type ModalType = 'job' | 'internship'
@@ -13,35 +13,47 @@ interface RecruitmentModalProps {
 }
 
 export function RecruitmentModal({ isOpen, onClose, type }: RecruitmentModalProps) {
-  const [openings, setOpenings] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
+  const [openings, setOpenings] = useState<Array<{ id: string; title?: string | null; department?: string | null; location?: string | null; type?: string | null; duration?: string | null; mode?: string | null }>>([])
   const [view, setView] = useState<'loading' | 'no-openings' | 'form' | 'success'>('loading')
-  const [formData, setFormData] = useState<any>({})
+  const [formData, setFormData] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
   const [notifyStatus, setNotifyStatus] = useState<'idle'|'loading'|'success'>('idle')
 
   useEffect(() => {
-    if (isOpen) {
-      setLoading(true)
-      setView('loading')
-      setFormData({})
-      // Fetch open positions
-      const endpoint = type === 'job' ? '/api/recruitment/jobs' : '/api/recruitment/internships'
-      fetch(endpoint)
-        .then(res => res.json())
-        .then(data => {
-          if (Array.isArray(data) && data.length > 0) {
-            setOpenings(data)
-            setView('form')
-            // Pre-select first option if needed, but let's let them select
-          } else {
-            setView('no-openings')
-          }
-        })
-        .catch(() => setView('no-openings'))
-        .finally(() => setLoading(false))
-    }
+    if (!isOpen) return
+    let cancelled = false
+    const endpoint = type === 'job' ? '/api/recruitment/jobs' : '/api/recruitment/internships'
+    Promise.resolve()
+      .then(() => {
+        if (cancelled) return
+        setView('loading')
+        setFormData({})
+        return fetch(endpoint)
+      })
+      .then(res => (res ? res.json() : null))
+      .then(data => {
+        if (cancelled || data === null) return
+        if (Array.isArray(data) && data.length > 0) {
+          setOpenings(data)
+          setView('form')
+        } else {
+          setView('no-openings')
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setView('no-openings')
+      })
+    return () => { cancelled = true }
   }, [isOpen, type])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isOpen, onClose])
 
   if (!isOpen) return null
 
@@ -84,22 +96,35 @@ export function RecruitmentModal({ isOpen, onClose, type }: RecruitmentModalProp
     setSubmitting(true)
     const endpoint = type === 'job' ? '/api/recruitment/jobs' : '/api/recruitment/internships'
     try {
-      await fetch(endpoint, {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)
       })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        toast.error(data.error || 'Failed to submit application. Please check all required fields.')
+        setSubmitting(false)
+        return
+      }
       setView('success')
     } catch (error) {
       console.error(error)
+      toast.error('Network error. Please try again.')
     }
     setSubmitting(false)
   }
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content">
-        <button className="close-btn" onClick={onClose}><X size={24} /></button>
+    <div className="modal-overlay" onClick={onClose}>
+      <div
+        className="modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-label={type === 'job' ? 'Job Application' : 'Internship Application'}
+        onClick={e => e.stopPropagation()}
+      >
+        <button type="button" className="close-btn" onClick={onClose} aria-label="Close application modal"><X size={24} /></button>
 
         {view === 'loading' && (
           <div className="loading-state">
@@ -110,7 +135,7 @@ export function RecruitmentModal({ isOpen, onClose, type }: RecruitmentModalProp
 
         {view === 'success' && (
           <div className="success-state">
-            <CheckCircle size={64} color="#FF6A2A" style={{ marginBottom: '20px' }} />
+            <CheckCircle size={64} color="#D6B16A" style={{ marginBottom: '20px' }} />
             <h2>Application Submitted Successfully</h2>
             <p>Thank you for your interest in CS Vertex. Our recruitment team will review your application and contact you if shortlisted.</p>
             <button className="btn-primary" onClick={onClose}>Done</button>
@@ -119,7 +144,7 @@ export function RecruitmentModal({ isOpen, onClose, type }: RecruitmentModalProp
 
         {view === 'no-openings' && (
           <div className="no-openings-state">
-            <Briefcase size={48} color="#FF6A2A" style={{ marginBottom: '20px' }} />
+            <Briefcase size={48} color="#D6B16A" style={{ marginBottom: '20px' }} />
             <h2>{type === 'job' ? 'No Current Openings' : 'Internship Applications Closed'}</h2>
             <p>
               {type === 'job' 
@@ -129,12 +154,12 @@ export function RecruitmentModal({ isOpen, onClose, type }: RecruitmentModalProp
             
             <form onSubmit={handleNotifySubmit} className="notify-form">
               <h3>Notify Me</h3>
-              <p className="sub-text">Leave your details and we'll let you know when roles open up.</p>
+              <p className="sub-text">Leave your details and we&apos;ll let you know when roles open up.</p>
               <input required type="text" placeholder="Full Name" value={formData.name || ''} onChange={e => setFormData({...formData, name: e.target.value})} />
               <input required type="email" placeholder="Email Address" value={formData.email || ''} onChange={e => setFormData({...formData, email: e.target.value})} />
               <input type="tel" placeholder="Phone Number (Optional)" value={formData.phone || ''} onChange={e => setFormData({...formData, phone: e.target.value})} />
               <input required type="text" placeholder="Interested Role (e.g. Frontend Developer)" value={formData.interestedRole || ''} onChange={e => setFormData({...formData, interestedRole: e.target.value})} />
-              <button type="submit" disabled={notifyStatus === 'loading' || notifyStatus === 'success'} className="btn-primary" style={{ background: notifyStatus === 'success' ? '#333' : '#FF6A2A', color: notifyStatus === 'success' ? '#fff' : '#fff' }}>
+              <button type="submit" disabled={notifyStatus === 'loading' || notifyStatus === 'success'} className="btn-primary" style={{ background: notifyStatus === 'success' ? '#333' : '#D6B16A', color: notifyStatus === 'success' ? '#fff' : '#08090b' }}>
                 {notifyStatus === 'loading' ? 'Subscribing...' : notifyStatus === 'success' ? '✓ Subscribed' : 'Notify Me'}
               </button>
             </form>
@@ -214,7 +239,7 @@ export function RecruitmentModal({ isOpen, onClose, type }: RecruitmentModalProp
           top: 0; left: 0; right: 0; bottom: 0;
           background: rgba(0,0,0,0.85);
           backdrop-filter: blur(10px);
-          z-index: 1000;
+          z-index: 10000;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -223,7 +248,7 @@ export function RecruitmentModal({ isOpen, onClose, type }: RecruitmentModalProp
         }
         .modal-content {
           background: #111;
-          border: 1px solid rgba(255,106,42,0.2);
+          border: 1px solid rgba(214,177,106,0.2);
           border-radius: 20px;
           width: 100%;
           max-width: 600px;
@@ -231,12 +256,13 @@ export function RecruitmentModal({ isOpen, onClose, type }: RecruitmentModalProp
           overflow-y: auto;
           position: relative;
           padding: 40px;
-          box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(255,106,42,0.1);
+          box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(214,177,106,0.1);
         }
         .close-btn {
           position: absolute;
           top: 20px; right: 20px;
           background: none; border: none;
+          width: 48px !important;
           color: #888;
           cursor: pointer;
           transition: color 0.2s;
@@ -251,6 +277,7 @@ export function RecruitmentModal({ isOpen, onClose, type }: RecruitmentModalProp
         }
         
         .modal-content h2 {
+          padding: 0 40px;
           color: #fff;
           font-size: 28px;
           margin-bottom: 15px;
@@ -283,12 +310,12 @@ export function RecruitmentModal({ isOpen, onClose, type }: RecruitmentModalProp
         }
         input:focus, select:focus, textarea:focus {
           outline: none;
-          border-color: #FF6A2A;
+          border-color: #D6B16A;
         }
         
         .btn-primary {
-          background: #FF6A2A;
-          color: #fff;
+          background: #D6B16A;
+          color: #08090b;
           border: none;
           padding: 14px 24px;
           border-radius: 8px;
@@ -297,7 +324,7 @@ export function RecruitmentModal({ isOpen, onClose, type }: RecruitmentModalProp
           transition: background 0.2s;
         }
         .btn-primary:hover {
-          background: #e64a19;
+          background: #E8CB91;
         }
         .btn-primary:disabled {
           opacity: 0.7;
@@ -318,8 +345,8 @@ export function RecruitmentModal({ isOpen, onClose, type }: RecruitmentModalProp
 
         .spinner {
           width: 40px; height: 40px;
-          border: 3px solid rgba(255,106,42,0.2);
-          border-top-color: #FF6A2A;
+          border: 3px solid rgba(214,177,106,0.2);
+          border-top-color: #D6B16A;
           border-radius: 50%;
           animation: spin 1s linear infinite;
           margin-bottom: 20px;

@@ -4,12 +4,23 @@ import React, { useState } from 'react'
 import { Check, X as RejectIcon } from 'lucide-react'
 import { updateApplicationStatus } from '../actions' // I will create this
 
-export default function ApplicationsClient({ internships, courses, workshops }: { internships: any[], courses: any[], workshops: any[] }) {
-  const [activeTab, setActiveTab] = useState('Internships')
+interface ApplicationRow {
+  id: string
+  fullName: string
+  email: string
+  status: string
+  createdAt: string | Date
+  internship?: { title?: string | null } | null
+  course?: { title?: string | null } | null
+  workshop?: { title?: string | null } | null
+}
+
+export default function ApplicationsClient({ internships, courses, workshops }: { internships: ApplicationRow[], courses: ApplicationRow[], workshops: ApplicationRow[] }) {
+  const [activeTab, setActiveTab] = useState<'Internships' | 'Courses' | 'Workshops'>('Internships')
   const [data, setData] = useState({ Internships: internships, Courses: courses, Workshops: workshops })
   const [loading, setLoading] = useState<string | null>(null)
 
-  const handleStatusChange = async (id: string, type: string, status: string) => {
+  const handleStatusChange = async (id: string, type: 'Internships' | 'Courses' | 'Workshops', status: string) => {
     if (!confirm(`Are you sure you want to ${status.toLowerCase()} this application?`)) return
     
     setLoading(id)
@@ -17,7 +28,7 @@ export default function ApplicationsClient({ internships, courses, workshops }: 
     if (res.success) {
       setData(prev => ({
         ...prev,
-        [type]: prev[type as keyof typeof prev].map((item: any) => item.id === id ? { ...item, status } : item)
+        [type]: prev[type].map((item) => item.id === id ? { ...item, status } : item)
       }))
     } else {
       alert('Failed to update status.')
@@ -25,7 +36,7 @@ export default function ApplicationsClient({ internships, courses, workshops }: 
     setLoading(null)
   }
 
-  const renderTable = (items: any[], type: string) => (
+  const renderTable = (items: ApplicationRow[], type: 'Internships' | 'Courses' | 'Workshops') => (
     <div className="premium-glass-panel" style={{ padding: 0, overflow: 'hidden' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
         <thead style={{ background: 'rgba(0,0,0,0.4)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
@@ -81,7 +92,7 @@ export default function ApplicationsClient({ internships, courses, workshops }: 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
         <h2 style={{ fontSize: '24px', fontWeight: 600, color: '#fff' }}>Review Applications</h2>
         <div style={{ display: 'flex', gap: '10px' }}>
-          {['Internships', 'Courses', 'Workshops'].map(tab => (
+          {(['Internships', 'Courses', 'Workshops'] as const).map(tab => (
             <button 
               key={tab}
               onClick={() => setActiveTab(tab)}

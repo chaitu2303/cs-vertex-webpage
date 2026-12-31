@@ -1,24 +1,35 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useParams } from 'next/navigation'
 
-export default function EditCareerPage({ params }: { params: { id: string } }) {
+interface CareerForm {
+  id: string
+  title: string
+  department: string
+  location: string
+  type: string
+  status: string
+  requirements: string
+}
+
+export default function EditCareerPage() {
   const router = useRouter()
-  const [formData, setFormData] = useState<any>(null)
+  const { id } = useParams<{ id: string }>()
+  const [formData, setFormData] = useState<CareerForm | null>(null)
 
   useEffect(() => {
     fetch('/api/admin/careers')
       .then(res => res.json())
-      .then(data => {
-        const career = data.find((c: any) => c.id === params.id)
+      .then((data: CareerForm[]) => {
+        const career = data.find((c) => c.id === id)
         if (career) setFormData(career)
       })
-  }, [params.id])
+  }, [id])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    await fetch(`/api/admin/careers/${params.id}`, {
+    await fetch(`/api/admin/careers/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(formData)

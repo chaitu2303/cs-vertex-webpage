@@ -58,7 +58,7 @@ export default async function PortalSettingsPage() {
               <input value={user.email || ''} disabled style={{ width: '100%', padding: '10px 14px', background: '#060606', border: '1px solid #1e1e1e', borderRadius: '8px', color: '#444', fontSize: '13px', boxSizing: 'border-box', cursor: 'not-allowed' }} />
               <p style={{ fontSize: '11px', color: '#333', margin: '4px 0 0' }}>Email cannot be changed. Contact support if needed.</p>
             </div>
-            <button type="submit" style={{ padding: '11px 20px', background: '#FF5A2A', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', alignSelf: 'flex-start' }}>
+            <button type="submit" style={{ padding: '11px 20px', background: '#D6B16A', color: '#08090B', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', alignSelf: 'flex-start' }}>
               Save Changes
             </button>
           </form>
@@ -76,7 +76,7 @@ export default async function PortalSettingsPage() {
                 <p style={{ fontSize: '13px', color: '#ededed', fontWeight: 500, margin: '0 0 2px' }}>Password</p>
                 <p style={{ fontSize: '12px', color: '#444', margin: 0 }}>Last changed: Not available</p>
               </div>
-              <a href="/portal/forgot-password" style={{ fontSize: '12px', color: '#FF5A2A', textDecoration: 'none', fontWeight: 600 }}>Change →</a>
+              <a href="/portal/forgot-password" style={{ fontSize: '12px', color: '#D6B16A', textDecoration: 'none', fontWeight: 600 }}>Change →</a>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', background: '#060606', border: '1px solid #111', borderRadius: '8px' }}>
               <div>

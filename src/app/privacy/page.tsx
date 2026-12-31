@@ -35,7 +35,7 @@ export default function PrivacyPolicyPage() {
       <section id="how-we-use">
         <h2><span>03</span>How We Use Information</h2>
         <p>The primary purpose of collecting your information is to provide, manage, and improve our enterprise software development and technology services. We use your personal data to process quote requests, facilitate onboarding, and deliver ongoing project updates and support.</p>
-        <p>Your information is crucial for administrative purposes, including managing your account in the Client Portal, processing payments, and sending important notices regarding service changes or technical issues. We also analyze aggregated usage data to refine our platform's user experience and develop new features.</p>
+        <p>Your information is crucial for administrative purposes, including managing your account in the Client Portal, processing payments, and sending important notices regarding service changes or technical issues. We also analyze aggregated usage data to refine our platform&apos;s user experience and develop new features.</p>
         <p>Furthermore, we may use your information to comply with applicable legal obligations, resolve disputes, and enforce our agreements. As stated, we strictly use your data for operational and service delivery purposes and do not engage in selling data to external marketing agencies.</p>
       </section>
 
@@ -75,7 +75,7 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section id="children">
-        <h2><span>09</span>Children's Privacy</h2>
+        <h2><span>09</span>Children&apos;s Privacy</h2>
         <p>Our website, platform, and enterprise engineering services are intended for a general professional audience and are not directed at children under the age of 13. We do not design our services to attract minors.</p>
         <p>We do not knowingly collect, maintain, or process personal data from children under 13. If we become aware that we have inadvertently collected information from a minor, we will take immediate steps to securely delete that data from our systems.</p>
         <p>If you are a parent or guardian and believe your child has provided us with personal information without consent, please contact us immediately so we can take appropriate action.</p>
@@ -84,7 +84,7 @@ export default function PrivacyPolicyPage() {
       <section id="policy-updates">
         <h2><span>10</span>Policy Updates</h2>
         <p>We may periodically update this Privacy Policy to reflect changes in our operational practices, new technologies, or evolving legal and regulatory requirements. We reserve the right to modify this policy at any time.</p>
-        <p>When material changes are made, we will notify you by updating the "Last Updated" date at the top of this page, and for significant alterations, we may provide a more prominent notice on our website or send an email notification to registered users.</p>
+        <p>When material changes are made, we will notify you by updating the &ldquo;Last Updated&rdquo; date at the top of this page, and for significant alterations, we may provide a more prominent notice on our website or send an email notification to registered users.</p>
         <p>We encourage you to review this Privacy Policy regularly. Your continued use of the CS Vertex platform after any modifications indicates your acknowledgment of the changes and your agreement to abide by the updated policy.</p>
       </section>
 

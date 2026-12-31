@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { X } from 'lucide-react'
+import s from '../learning.module.css'
 
 export function ApplyButton({ type, itemId, isLoggedIn }: { type: 'Internships' | 'Courses' | 'Workshops', itemId: string, isLoggedIn: boolean }) {
   const router = useRouter()
@@ -69,68 +70,65 @@ export function ApplyButton({ type, itemId, isLoggedIn }: { type: 'Internships' 
 
   return (
     <>
-      <button 
-        onClick={handleInitialClick}
-        style={{ width: '100%', padding: '12px', background: 'var(--acid)', color: '#000', border: 'none', borderRadius: '8px', fontWeight: 600, cursor: 'pointer' }}
-      >
+      <button type="button" onClick={handleInitialClick} className={s.apply}>
         {isLoggedIn ? 'Apply Now' : 'Log in to Apply'}
       </button>
 
       {showModal && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(5px)', padding: '20px' }}>
-          <div style={{ background: '#111', border: '1px solid #333', borderRadius: '16px', padding: '30px', width: '100%', maxWidth: '500px', maxHeight: '90vh', overflowY: 'auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-              <h3 style={{ color: '#fff', fontSize: '20px', margin: 0 }}>Apply for {type}</h3>
-              <button onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div className={s.overlay}>
+          <div className={s.dialog} role="dialog" aria-modal="true" aria-label={`Apply for ${type}`}>
+            <div className={s.dialogHead}>
+              <h3>Apply for {type}</h3>
+              <button type="button" onClick={() => setShowModal(false)} className={s.close} aria-label="Close">
                 <X size={18} strokeWidth={1.5} />
               </button>
             </div>
             
-            {errorMsg && <div style={{ color: '#ff4444', marginBottom: '15px', fontSize: '13px', background: 'rgba(255,0,0,0.1)', padding: '10px', borderRadius: '6px' }}>{errorMsg}</div>}
+            {errorMsg && <div className={s.error} role="alert">{errorMsg}</div>}
             
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-              <input type="text" name="fullName" placeholder="Full Name" required style={inputStyle} />
-              <input type="email" name="email" placeholder="Email Address" required style={inputStyle} />
-              <input type="tel" name="phone" placeholder="Phone Number" required style={inputStyle} />
+            <form onSubmit={handleSubmit} className={s.form}>
+              <input type="text" name="fullName" placeholder="Full Name" required />
+              <input type="email" name="email" placeholder="Email Address" required />
+              <input type="tel" name="phone" placeholder="Phone Number" required />
               
               {(type === 'Internships' || type === 'Courses') && (
-                <input type="text" name="college" placeholder="College / University" required style={inputStyle} />
+                <input type="text" name="college" placeholder="College / University" required />
               )}
               
               {type === 'Internships' && (
                 <>
-                  <input type="text" name="branch" placeholder="Branch / Department" required style={inputStyle} />
-                  <input type="text" name="year" placeholder="Year of Study" required style={inputStyle} />
-                  <input type="text" name="skills" placeholder="Top Skills (comma separated)" required style={inputStyle} />
-                  <input type="url" name="linkedin" placeholder="LinkedIn URL" style={inputStyle} />
-                  <input type="url" name="github" placeholder="GitHub URL" style={inputStyle} />
+                  <input type="text" name="branch" placeholder="Branch / Department" required />
+                  <input type="text" name="year" placeholder="Year of Study" required />
+                  <input type="text" name="skills" placeholder="Top Skills (comma separated)" required />
+                  <input type="url" name="linkedin" placeholder="LinkedIn URL" />
+                  <input type="url" name="github" placeholder="GitHub URL" />
                   <div>
-                    <label style={{ color: '#aaa', fontSize: '12px', marginBottom: '5px', display: 'block' }}>Resume (PDF/DOCX, Max 5MB)</label>
-                    <input type="file" name="resume" accept=".pdf,.doc,.docx" required style={{ ...inputStyle, padding: '10px' }} />
+                    <label>Resume (PDF/DOCX, Max 5MB)</label>
+                    <input type="file" name="resume" accept=".pdf,.doc,.docx" required />
                   </div>
-                  <textarea name="coverLetter" placeholder="Cover Letter (Optional)" rows={3} style={{ ...inputStyle, resize: 'vertical' }}></textarea>
+                  <textarea name="coverLetter" placeholder="Cover Letter (Optional)" rows={3}></textarea>
                 </>
               )}
 
               {type === 'Courses' && (
                 <>
-                  <input type="text" name="qualification" placeholder="Highest Qualification" required style={inputStyle} />
-                  <input type="url" name="linkedin" placeholder="LinkedIn URL (Optional)" style={inputStyle} />
+                  <input type="text" name="qualification" placeholder="Highest Qualification" required />
+                  <input type="url" name="linkedin" placeholder="LinkedIn URL (Optional)" />
                 </>
               )}
 
               {type === 'Workshops' && (
                 <>
-                  <input type="text" name="organization" placeholder="Organization (Optional)" style={inputStyle} />
-                  <input type="text" name="college" placeholder="College (Optional)" style={inputStyle} />
-                  <input type="url" name="linkedin" placeholder="LinkedIn URL (Optional)" style={inputStyle} />
+                  <input type="text" name="organization" placeholder="Organization (Optional)" />
+                  <input type="text" name="college" placeholder="College (Optional)" />
+                  <input type="url" name="linkedin" placeholder="LinkedIn URL (Optional)" />
                 </>
               )}
 
               <button 
                 type="submit" 
                 disabled={loading}
-                style={{ width: '100%', padding: '14px', background: 'var(--acid)', color: '#000', border: 'none', borderRadius: '8px', fontWeight: 600, cursor: loading ? 'wait' : 'pointer', marginTop: '10px' }}
+                className={s.submit}
               >
                 {loading ? 'Submitting Application...' : 'Submit Application'}
               </button>
@@ -140,15 +138,4 @@ export function ApplyButton({ type, itemId, isLoggedIn }: { type: 'Internships' 
       )}
     </>
   )
-}
-
-const inputStyle = {
-  width: '100%',
-  padding: '12px 16px',
-  background: 'rgba(255,255,255,0.03)',
-  border: '1px solid rgba(255,255,255,0.1)',
-  color: '#fff',
-  borderRadius: '8px',
-  fontSize: '14px',
-  outline: 'none'
 }

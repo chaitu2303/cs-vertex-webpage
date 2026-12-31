@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import { X, CheckCircle } from 'lucide-react'
 import { toast } from 'react-hot-toast'
+import s from './consultation.module.css'
 
 export function ConsultationModal() {
   const [isOpen, setIsOpen] = useState(false)
@@ -23,6 +24,8 @@ export function ConsultationModal() {
   useEffect(() => {
     const handleOpen = () => setIsOpen(true)
     window.addEventListener('open-consultation-modal', handleOpen)
+    const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsOpen(false) }
+    window.addEventListener('keydown', handleKey)
     
     // Hash trigger if needed
     const checkHash = () => {
@@ -37,6 +40,7 @@ export function ConsultationModal() {
     return () => {
       window.removeEventListener('open-consultation-modal', handleOpen)
       window.removeEventListener('hashchange', checkHash)
+      window.removeEventListener('keydown', handleKey)
     }
   }, [])
 
@@ -84,14 +88,14 @@ export function ConsultationModal() {
   if (!isOpen) return null
 
   return (
-    <div className="modal-overlay" onClick={() => setIsOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.9)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-      <div className="modal-content fade-in" onClick={e => e.stopPropagation()} style={{ background: '#0B0B0B', borderRadius: '16px', border: '1px solid #333', width: '100%', maxWidth: '600px', position: 'relative', overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', maxHeight: '90vh' }}>
+    <div className={s.overlay} onClick={() => setIsOpen(false)}>
+      <div className={s.dialog} role="dialog" aria-modal="true" aria-label="Request consultation" onClick={e => e.stopPropagation()}>
         
-        <button onClick={() => setIsOpen(false)} style={{ position: 'absolute', top: 20, right: 20, background: 'rgba(255,255,255,0.1)', border: 'none', color: '#fff', cursor: 'pointer', width: '30px', height: '30px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10 }}>
+        <button type="button" onClick={() => setIsOpen(false)} className={s.close} aria-label="Close">
           <X size={16} strokeWidth={1.5} />
         </button>
 
-        <div style={{ padding: '30px 40px', overflowY: 'auto' }}>
+        <div className={s.body}>
           {status === 'success' ? (
             <div style={{ textAlign: 'center', padding: '40px 0' }} className="fade-in">
               <div style={{ display: 'flex', justifyContent: 'center', color: 'var(--acid)', marginBottom: '20px' }}>
@@ -108,20 +112,20 @@ export function ConsultationModal() {
               <h2 style={{ fontSize: '24px', marginBottom: '10px', color: '#fff' }}>Request Consultation</h2>
               <p style={{ color: '#888', marginBottom: '30px', fontSize: '14px' }}>Fill out the details below and our team will get in touch.</p>
               
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
-                  <input name="name" required placeholder="Full Name *" value={formData.name} onChange={updateForm} style={inputStyle} />
-                  <input name="company" placeholder="Company Name" value={formData.company} onChange={updateForm} style={inputStyle} />
+              <form onSubmit={handleSubmit} className={s.form}>
+                <div className={s.row}>
+                  <input name="name" required placeholder="Full Name *" aria-label="Full Name" value={formData.name} onChange={updateForm} className={s.field} />
+                  <input name="company" placeholder="Company Name" aria-label="Company Name" value={formData.company} onChange={updateForm} className={s.field} />
                 </div>
                 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
-                  <input type="email" name="email" required placeholder="Email Address *" value={formData.email} onChange={updateForm} style={inputStyle} />
-                  <input type="tel" name="phone" required placeholder="Phone Number *" value={formData.phone} onChange={updateForm} style={inputStyle} />
+                <div className={s.row}>
+                  <input type="email" name="email" required placeholder="Email Address *" aria-label="Email Address" value={formData.email} onChange={updateForm} className={s.field} />
+                  <input type="tel" name="phone" required placeholder="Phone Number *" aria-label="Phone Number" value={formData.phone} onChange={updateForm} className={s.field} />
                 </div>
                 
-                <input name="country" placeholder="Country" value={formData.country} onChange={updateForm} style={inputStyle} />
+                <input name="country" placeholder="Country" aria-label="Country" value={formData.country} onChange={updateForm} className={s.field} />
                 
-                <select name="service" required value={formData.service} onChange={updateForm} style={inputStyle}>
+                <select aria-label="Service required" name="service" required value={formData.service} onChange={updateForm} className={s.field}>
                   <option value="" disabled>Service Required *</option>
                   <option value="Software Engineering">Software Engineering</option>
                   <option value="AI Solutions">AI Solutions</option>
@@ -131,8 +135,8 @@ export function ConsultationModal() {
                   <option value="Other">Other</option>
                 </select>
                 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
-                  <select name="budget" value={formData.budget} onChange={updateForm} style={inputStyle}>
+                <div className={s.row}>
+                  <select aria-label="Estimated budget" name="budget" value={formData.budget} onChange={updateForm} className={s.field}>
                     <option value="" disabled>Estimated Budget</option>
                     <option value="Under $5k">Under $5k</option>
                     <option value="$5k - $15k">$5k - $15k</option>
@@ -140,12 +144,12 @@ export function ConsultationModal() {
                     <option value="$50k+">$50k+</option>
                     <option value="Not Sure">Not Sure</option>
                   </select>
-                  <input name="timeline" placeholder="Timeline (e.g., 3 months)" value={formData.timeline} onChange={updateForm} style={inputStyle} />
+                  <input name="timeline" placeholder="Timeline (e.g., 3 months)" aria-label="Timeline (e.g., 3 months)" value={formData.timeline} onChange={updateForm} className={s.field} />
                 </div>
 
-                <textarea name="description" required placeholder="Project Description *" rows={4} value={formData.description} onChange={updateForm} style={{ ...inputStyle, resize: 'vertical' }} />
+                <textarea name="description" required placeholder="Project Description *" aria-label="Project Description" rows={4} value={formData.description} onChange={updateForm} className={s.field} />
                 
-                <button type="submit" disabled={status === 'loading'} style={{ padding: '16px', background: 'var(--acid)', color: '#000', fontWeight: 'bold', border: 'none', borderRadius: '6px', cursor: 'pointer', marginTop: '10px', opacity: status === 'loading' ? 0.7 : 1 }}>
+                <button type="submit" disabled={status === 'loading'} className={s.submit}>
                   {status === 'loading' ? 'Submitting...' : 'Submit Request'}
                 </button>
               </form>
@@ -153,22 +157,6 @@ export function ConsultationModal() {
           )}
         </div>
       </div>
-      <style>{`
-        .fade-in { animation: fadeIn 0.3s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-      `}</style>
     </div>
   )
-}
-
-const inputStyle = {
-  width: '100%',
-  padding: '14px',
-  background: '#111',
-  border: '1px solid #333',
-  color: '#fff',
-  borderRadius: '6px',
-  fontSize: '14px',
-  outline: 'none',
-  fontFamily: 'inherit'
 }

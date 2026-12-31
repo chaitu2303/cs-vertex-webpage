@@ -1,0 +1,29 @@
+.section{background:#f5f2eb;color:#111317;padding:clamp(64px,8vw,120px) 0;scroll-margin-top:80px}
+.grid{width:min(1280px,100%);margin:0 auto;padding:0 clamp(20px,5vw,64px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,6vw,88px);align-items:start}
+.side{position:sticky;top:120px}
+.kicker{margin:0 0 20px;font:11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#765a22}
+.title{margin:0;font-size:clamp(34px,4.2vw,56px);line-height:1.06;letter-spacing:-.045em;font-weight:600}
+.title em{display:block;font-family:Georgia,'Times New Roman',serif;font-weight:400;color:#8a6a2c}
+.lede{margin:18px 0 28px;line-height:1.75;color:#50545b}
+.search{position:relative}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#765a22}
+.search input{width:100%;padding:16px 16px 16px 46px;border:1px solid #c9bfae;border-radius:6px;background:#fff;color:#111317;font:inherit}
+.search input:focus-visible{outline:2px solid #8a6a2c;outline-offset:1px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{width:auto!important;min-height:44px;padding:8px 16px;border:1px solid #c9bfae;border-radius:40px;background:transparent;color:#3f4248;font-size:13px;cursor:pointer}
+.chip[aria-pressed="true"]{background:#111317;border-color:#111317;color:#f5f2eb}
+.list{border-top:1px solid #111317}
+.item{border-bottom:1px solid rgba(17,19,23,.18);transition:background .3s}
+.open{background:#111317;color:#f5f2eb}
+.q{margin:0;font-size:inherit}
+.q button{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;padding:24px 20px;border:0;background:none;color:inherit;text-align:left;font-size:clamp(16px,1.4vw,19px);font-weight:600;cursor:pointer}
+.tag{display:inline-block;margin-right:10px;font:10px var(--mono);letter-spacing:.14em;color:#765a22;vertical-align:middle}
+.open .tag{color:#e8cb91}
+.plus{flex:none;font-size:28px;font-weight:300;line-height:1;color:#a17c42;transition:transform .3s}
+.open .plus{transform:rotate(45deg);color:#e8cb91}
+.answer{overflow:hidden}
+.answer p{margin:0;padding:0 20px 28px;max-width:640px;line-height:1.8;color:#c3c6cc;white-space:pre-line}
+.section mark{background:rgba(214,177,106,.35);color:inherit}
+.empty{padding:40px 20px;color:#50545b}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(prefers-reduced-motion:reduce){.item,.plus{transition:none}}

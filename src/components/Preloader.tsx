@@ -59,24 +59,30 @@ export function Preloader({ onComplete, children }: PreloaderProps) {
 
   /* ─── 1. Skip on return visits or protected routes ─────────────────── */
   useEffect(() => {
+    let raf: number | undefined
     // Always skip inside admin / portal / auth
     if (skipPreloader) {
       doneRef.current       = true
       animDoneRef.current   = true
       assetsDoneRef.current = true
-      setLoading(false)
-      onComplete?.()
-      return
+      raf = requestAnimationFrame(() => {
+        setLoading(false)
+        onComplete?.()
+      })
+      return () => { if (raf !== undefined) cancelAnimationFrame(raf) }
     }
     try {
       if (sessionStorage.getItem('csvertex_preloader_done') === 'true') {
         doneRef.current    = true
         animDoneRef.current = true
         assetsDoneRef.current = true
-        setLoading(false)
-        onComplete?.()
+        raf = requestAnimationFrame(() => {
+          setLoading(false)
+          onComplete?.()
+        })
       }
     } catch {}
+    return () => { if (raf !== undefined) cancelAnimationFrame(raf) }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skipPreloader]) // onComplete is intentionally excluded
 
@@ -170,14 +176,14 @@ export function Preloader({ onComplete, children }: PreloaderProps) {
 
       // Radial glow behind logo area
       const rg = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.min(w, h) * 0.48)
-      rg.addColorStop(0,   'rgba(255,90,42,0.08)')
-      rg.addColorStop(0.5, 'rgba(255,90,42,0.025)')
+      rg.addColorStop(0,   'rgba(214,177,106,0.08)')
+      rg.addColorStop(0.5, 'rgba(214,177,106,0.025)')
       rg.addColorStop(1,   'transparent')
       ctx.fillStyle = rg
       ctx.fillRect(0, 0, w, h)
 
       // Grid
-      ctx.strokeStyle = 'rgba(255,90,42,0.022)'
+      ctx.strokeStyle = 'rgba(214,177,106,0.022)'
       ctx.lineWidth   = 1
       const gs = 58
       for (let x = 0; x < w; x += gs) {
@@ -191,7 +197,7 @@ export function Preloader({ onComplete, children }: PreloaderProps) {
       scanY = (scanY + 1.4) % h
       const sg = ctx.createLinearGradient(0, scanY - 70, 0, scanY + 70)
       sg.addColorStop(0,   'transparent')
-      sg.addColorStop(0.5, 'rgba(255,90,42,0.032)')
+      sg.addColorStop(0.5, 'rgba(214,177,106,0.032)')
       sg.addColorStop(1,   'transparent')
       ctx.fillStyle = sg
       ctx.fillRect(0, scanY - 70, w, 140)
@@ -203,8 +209,8 @@ export function Preloader({ onComplete, children }: PreloaderProps) {
         if (p.y < -5) { p.y = h + 5; p.x = Math.random() * w }
         if (Math.abs(p.x - w / 2) > w / 2 + 5) p.vx *= -1
 
-        ctx.fillStyle = `rgba(255,90,42,${p.alpha})`
-        if (p.glow) { ctx.shadowBlur = 10; ctx.shadowColor = 'rgba(255,90,42,0.9)' }
+        ctx.fillStyle = `rgba(214,177,106,${p.alpha})`
+        if (p.glow) { ctx.shadowBlur = 10; ctx.shadowColor = 'rgba(214,177,106,0.9)' }
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
         ctx.fill()
@@ -226,9 +232,9 @@ export function Preloader({ onComplete, children }: PreloaderProps) {
   // Logo filter: silhouette → orange glow → colour flood → full
   const logoFilter =
     phase === 0 ? 'brightness(0.15) sepia(1) saturate(6) hue-rotate(-5deg)' :
-    phase === 1 ? 'brightness(0.4) sepia(1) saturate(10) hue-rotate(-5deg) drop-shadow(0 0 18px rgba(255,90,42,0.85))' :
-    phase === 2 ? 'brightness(0.82) saturate(1.3) drop-shadow(0 0 22px rgba(255,90,42,0.75))' :
-                  'brightness(1) saturate(1) drop-shadow(0 0 28px rgba(255,90,42,0.45))'
+    phase === 1 ? 'brightness(0.4) sepia(1) saturate(10) hue-rotate(-5deg) drop-shadow(0 0 18px rgba(214,177,106,0.85))' :
+    phase === 2 ? 'brightness(0.82) saturate(1.3) drop-shadow(0 0 22px rgba(214,177,106,0.75))' :
+                  'brightness(1) saturate(1) drop-shadow(0 0 28px rgba(214,177,106,0.45))'
 
   const logoScale   = phase === 0 ? 0.85 : phase === 1 ? 0.94 : 1.0
   const logoOpacity = phase === 0 ? 0.55 : phase === 1 ? 0.75 : 1.0
@@ -297,7 +303,7 @@ export function Preloader({ onComplete, children }: PreloaderProps) {
                   animate={{ rotate: 360 }}
                   transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
                 >
-                  <circle cx="77" cy="77" r="70" fill="none" stroke="rgba(255,90,42,0.14)" strokeWidth="1" strokeDasharray="5 12" />
+                  <circle cx="77" cy="77" r="70" fill="none" stroke="rgba(214,177,106,0.14)" strokeWidth="1" strokeDasharray="5 12" />
                 </motion.svg>
 
                 {/* Inner solid ring pulse */}
@@ -307,7 +313,7 @@ export function Preloader({ onComplete, children }: PreloaderProps) {
                   animate={{ scale: [1, 1.055, 1] }}
                   transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
                 >
-                  <circle cx="77" cy="77" r="55" fill="none" stroke="rgba(255,90,42,0.09)" strokeWidth="1" />
+                  <circle cx="77" cy="77" r="55" fill="none" stroke="rgba(214,177,106,0.09)" strokeWidth="1" />
                 </motion.svg>
 
                 {/* Counter-rotating dotted ring */}
@@ -355,8 +361,8 @@ export function Preloader({ onComplete, children }: PreloaderProps) {
                           width:         '10px',
                           height:        '10px',
                           borderRadius: '50%',
-                          background:   '#FF5A2A',
-                          boxShadow:    '0 0 0 3px rgba(255,90,42,0.25), 0 0 18px 4px rgba(255,90,42,0.7)',
+                          background:   '#D6B16A',
+                          boxShadow:    '0 0 0 3px rgba(214,177,106,0.25), 0 0 18px 4px rgba(214,177,106,0.7)',
                           transform:    'translate(-50%, -50%)',
                         }}
                         animate={{
@@ -383,7 +389,7 @@ export function Preloader({ onComplete, children }: PreloaderProps) {
                       position:     'absolute',
                       inset:        '0',
                       borderRadius: '50%',
-                      background:   'radial-gradient(circle, rgba(255,90,42,0.4) 0%, transparent 70%)',
+                      background:   'radial-gradient(circle, rgba(214,177,106,0.4) 0%, transparent 70%)',
                       zIndex:       0,
                       pointerEvents: 'none',
                     }}
@@ -405,10 +411,10 @@ export function Preloader({ onComplete, children }: PreloaderProps) {
                   x1="10" y1="10"
                   animate={{ x2: dotCX }}
                   transition={{ duration: 0.75, ease: 'easeOut' }}
-                  stroke="#FF5A2A"
+                  stroke="#D6B16A"
                   strokeWidth="2"
                   strokeLinecap="round"
-                  style={{ filter: 'drop-shadow(0 0 8px rgba(255,90,42,0.75))' }}
+                  style={{ filter: 'drop-shadow(0 0 8px rgba(214,177,106,0.75))' }}
                 />
 
                 {/* ── SVG Pen nib at tip of drawn line ── */}
@@ -419,18 +425,18 @@ export function Preloader({ onComplete, children }: PreloaderProps) {
                 >
                   <g transform="rotate(-45)">
                     {/* Pen cap (top, orange) */}
-                    <rect x="-4" y="-30" width="8" height="8" rx="2.5" fill="#FF5A2A" opacity="0.95"/>
+                    <rect x="-4" y="-30" width="8" height="8" rx="2.5" fill="#D6B16A" opacity="0.95"/>
                     {/* Pen clip */}
                     <rect x="2.5" y="-28" width="1.5" height="14" rx="1" fill="rgba(255,255,255,0.3)"/>
                     {/* Pen barrel */}
                     <rect x="-4" y="-22" width="8" height="16" rx="2" fill="#D8D8D8"/>
                     {/* Metal band at bottom of barrel */}
-                    <rect x="-4" y="-7" width="8" height="3.5" rx="0" fill="#FF5A2A" opacity="0.9"/>
+                    <rect x="-4" y="-7" width="8" height="3.5" rx="0" fill="#D6B16A" opacity="0.9"/>
                     {/* Nib / tip triangle */}
                     <polygon points="-3,-3.5 3,-3.5 0,0" fill="#B0B0B0"/>
                     {/* Ink-drop at very tip */}
-                    <circle cx="0" cy="0" r="1.5" fill="#FF5A2A"
-                      style={{ filter: 'drop-shadow(0 0 4px rgba(255,90,42,1))' }}
+                    <circle cx="0" cy="0" r="1.5" fill="#D6B16A"
+                      style={{ filter: 'drop-shadow(0 0 4px rgba(214,177,106,1))' }}
                     />
                   </g>
                 </motion.g>
@@ -468,7 +474,7 @@ export function Preloader({ onComplete, children }: PreloaderProps) {
                 font:          '9px var(--mono)',
                 letterSpacing: '0.25em',
                 textTransform: 'uppercase',
-                color:         '#FF5A2A',
+                color:         '#D6B16A',
                 zIndex:         10,
               }}
             >

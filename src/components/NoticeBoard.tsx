@@ -4,11 +4,24 @@ import React, { useState, useEffect } from 'react'
 import { Pin, Download, ArrowRight, Search } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 
-export function NoticeBoard({ announcements }: { announcements: any[] }) {
+export interface NoticeItem {
+  id: string
+  title: string
+  content: string
+  category: string
+  isPinned?: boolean
+  createdAt: string | Date
+  fileUrl?: string | null
+}
+
+export function NoticeBoard({ announcements }: { announcements: NoticeItem[] }) {
   const [mounted, setMounted] = useState(false)
   const [search, setSearch] = useState('')
   
-  useEffect(() => setMounted(true), [])
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMounted(true))
+    return () => cancelAnimationFrame(id)
+  }, [])
 
   const filteredAnnouncements = announcements.filter(a => 
     a.title.toLowerCase().includes(search.toLowerCase()) || 
@@ -36,7 +49,7 @@ export function NoticeBoard({ announcements }: { announcements: any[] }) {
             color: '#fff', fontSize: '15px', outline: 'none',
             transition: 'border-color 0.3s ease'
           }}
-          onFocus={(e) => e.target.style.borderColor = '#FF5C2A'}
+          onFocus={(e) => e.target.style.borderColor = '#D6B16A'}
           onBlur={(e) => e.target.style.borderColor = '#333'}
         />
       </div>
@@ -52,15 +65,15 @@ export function NoticeBoard({ announcements }: { announcements: any[] }) {
               transition={{ delay: i * 0.05, type: 'spring', stiffness: 200, damping: 20 }}
               className="notice-card pinned group" 
               style={{ 
-                background: 'rgba(255, 92, 42, 0.03)', border: '1px solid var(--acid)', 
+                background: 'rgba(214,177,106, 0.03)', border: '1px solid var(--acid)', 
                 padding: '24px', borderRadius: '12px', position: 'relative',
                 overflow: 'hidden'
               }}
-              whileHover={{ y: -5, boxShadow: '0 10px 30px rgba(255, 92, 42, 0.1)' }}
+              whileHover={{ y: -5, boxShadow: '0 10px 30px rgba(214,177,106, 0.1)' }}
             >
               <div style={{ position: 'absolute', top: 0, left: 0, width: '4px', height: '100%', background: 'var(--acid)' }}></div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-                <span style={{ font: '10px var(--mono)', color: 'var(--acid)', textTransform: 'uppercase', letterSpacing: '0.1em', background: 'rgba(255,92,42,0.1)', padding: '4px 8px', borderRadius: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ font: '10px var(--mono)', color: 'var(--acid)', textTransform: 'uppercase', letterSpacing: '0.1em', background: 'rgba(214,177,106,0.1)', padding: '4px 8px', borderRadius: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <Pin size={12} strokeWidth={2} /> Pinned • {notice.category}
                 </span>
                 <span style={{ fontSize: '12px', color: '#888' }}>
@@ -71,7 +84,7 @@ export function NoticeBoard({ announcements }: { announcements: any[] }) {
               <p style={{ color: '#aaa', fontSize: '14px', lineHeight: 1.6 }}>{notice.content}</p>
               {notice.fileUrl && (
                 <a href={notice.fileUrl} download className="download-btn" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginTop: '20px', padding: '10px 20px', border: '1px solid #333', color: '#fff', textDecoration: 'none', fontSize: '13px', borderRadius: '8px', transition: '0.2s', background: '#1a1a1a' }}>
-                  <Download size={14} strokeWidth={1.5} className="group-hover:text-[#FF5C2A]" /> Download Attachment
+                  <Download size={14} strokeWidth={1.5} className="group-hover:text-[#D6B16A]" /> Download Attachment
                 </a>
               )}
             </motion.div>
@@ -109,7 +122,7 @@ export function NoticeBoard({ announcements }: { announcements: any[] }) {
         
         {filteredAnnouncements.length === 0 && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '40px', color: '#666' }}>
-            No announcements found matching "{search}"
+            No announcements found matching &ldquo;{search}&rdquo;
           </motion.div>
         )}
       </div>

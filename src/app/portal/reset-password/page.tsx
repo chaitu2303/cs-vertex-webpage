@@ -10,11 +10,11 @@ export default function ResetPassword() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
-  const [message, setMessage] = useState('')
   const router = useRouter()
   const supabase = createClient()
 
   useEffect(() => {
+    const client = createClient()
     // Handle implicit flow hash manually since SSR client may ignore it
     const hash = window.location.hash
     if (hash && hash.includes('access_token=')) {
@@ -23,7 +23,7 @@ export default function ResetPassword() {
       const refresh_token = params.get('refresh_token')
       
       if (access_token && refresh_token) {
-        supabase.auth.setSession({ access_token, refresh_token }).then(({ error }) => {
+        client.auth.setSession({ access_token, refresh_token }).then(({ error }) => {
           if (!error) {
             window.history.replaceState(null, '', window.location.pathname)
             setStatus('idle')
@@ -32,14 +32,14 @@ export default function ResetPassword() {
       }
     }
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY') {
         setStatus('idle')
       } else if (session) {
         setStatus('idle')
       } else {
         const timer = setTimeout(() => {
-          supabase.auth.getSession().then(({ data }) => {
+          client.auth.getSession().then(({ data }) => {
             if (!data.session) {
               toast.error('Invalid or expired reset link. Please try again.')
               setStatus('error')
@@ -97,6 +97,7 @@ export default function ResetPassword() {
               />
               <button
                 type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPassword(!showPassword)}
                 style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#888', cursor: 'pointer', padding: 0, display: 'flex' }}
               >

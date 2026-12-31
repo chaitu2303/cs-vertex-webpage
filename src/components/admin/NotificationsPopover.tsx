@@ -1,31 +1,45 @@
 "use client"
 import React, { useState, useEffect } from 'react'
-import { Bell, Check, Trash2 } from 'lucide-react'
+import { Bell } from 'lucide-react'
+
+interface NotificationItem {
+  id: string
+  title: string
+  message: string
+  isRead: boolean
+  createdAt: string
+}
 
 export function NotificationsPopover() {
   const [open, setOpen] = useState(false)
-  const [notifications, setNotifications] = useState<any[]>([])
+  const [notifications, setNotifications] = useState<NotificationItem[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
-
-  useEffect(() => {
-    fetchNotifications()
-    // Poll every minute
-    const interval = setInterval(fetchNotifications, 60000)
-    return () => clearInterval(interval)
-  }, [])
 
   const fetchNotifications = async () => {
     try {
       const res = await fetch('/api/admin/notifications')
-      const data = await res.json()
+      const data: unknown = await res.json()
       if (Array.isArray(data)) {
-        setNotifications(data)
-        setUnreadCount(data.filter(n => !n.isRead).length)
+        const items = data as NotificationItem[]
+        setNotifications(items)
+        setUnreadCount(items.filter(n => !n.isRead).length)
       }
     } catch (error) {
       console.error('Failed to fetch notifications', error)
     }
   }
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      void fetchNotifications()
+    })
+    // Poll every minute
+    const interval = setInterval(() => { void fetchNotifications() }, 60000)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearInterval(interval)
+    }
+  }, [])
 
   const markAsRead = async (id: string) => {
     try {
@@ -55,7 +69,7 @@ export function NotificationsPopover() {
       >
         <Bell size={18} />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex items-center justify-center w-3 h-3 bg-[#FF6B2C] text-black rounded-full text-[8px] font-bold">
+          <span className="absolute -top-1 -right-1 flex items-center justify-center w-3 h-3 bg-[#D6B16A] text-black rounded-full text-[8px] font-bold">
             {unreadCount}
           </span>
         )}
@@ -66,7 +80,7 @@ export function NotificationsPopover() {
           <div className="p-3 border-b border-[#222] flex justify-between items-center bg-[#0a0a0a]">
             <h3 className="text-sm font-semibold text-white">Notifications</h3>
             {unreadCount > 0 && (
-              <button onClick={markAllAsRead} className="text-xs text-[#FF6B2C] hover:underline">
+              <button onClick={markAllAsRead} className="text-xs text-[#D6B16A] hover:underline">
                 Mark all read
               </button>
             )}
@@ -82,7 +96,7 @@ export function NotificationsPopover() {
                   className={`p-3 border-b border-[#222] flex gap-3 ${n.isRead ? 'opacity-60' : 'bg-[#1a1a1a]'}`}
                   onClick={() => !n.isRead && markAsRead(n.id)}
                 >
-                  <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.isRead ? 'bg-transparent' : 'bg-[#FF6B2C]'}`} />
+                  <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.isRead ? 'bg-transparent' : 'bg-[#D6B16A]'}`} />
                   <div>
                     <p className="text-sm font-medium text-white">{n.title}</p>
                     <p className="text-xs text-gray-400 mt-1 line-clamp-2">{n.message}</p>

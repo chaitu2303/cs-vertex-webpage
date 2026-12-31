@@ -27,83 +27,13 @@ interface R3FProps {
 
 
 /* ─────────────────────────────────────────────────────────
-   OFFICIAL CS VERTEX LOGO GEOMETRY DEFINITIONS
-   ───────────────────────────────────────────────────────── */
-const createCLogoShape = () => {
-  const shape = new THREE.Shape()
-  shape.moveTo(0.85, 0.65)
-  shape.lineTo(-0.7, 0.65)
-  shape.quadraticCurveTo(-1.8, 0.65, -1.8, 0)
-  shape.quadraticCurveTo(-1.8, -0.65, -0.7, -0.65)
-  shape.lineTo(0.5, -0.65)
-  shape.lineTo(0.5, -0.2)
-  shape.lineTo(-0.7, -0.2)
-  shape.quadraticCurveTo(-1.25, -0.2, -1.25, 0)
-  shape.quadraticCurveTo(-1.25, 0.2, -0.7, 0.2)
-  shape.lineTo(0.85, 0.2)
-  shape.closePath()
-  return shape
-}
-
-const createSLogoShape = () => {
-  const shape = new THREE.Shape()
-  shape.moveTo(0.8, 0.12)
-  shape.lineTo(0.2, 0.12)
-  shape.bezierCurveTo(-0.15, 0.12, -0.15, -0.02, 0.2, -0.02)
-  shape.lineTo(0.5, -0.02)
-  shape.bezierCurveTo(0.85, -0.02, 0.85, -0.16, 0.5, -0.16)
-  shape.lineTo(-0.1, -0.16)
-  shape.lineTo(-0.1, -0.08)
-  shape.lineTo(0.5, -0.08)
-  shape.bezierCurveTo(0.62, -0.08, 0.62, -0.06, 0.5, -0.06)
-  shape.lineTo(0.2, -0.06)
-  shape.bezierCurveTo(0.08, -0.06, 0.08, 0.04, 0.2, 0.04)
-  shape.lineTo(0.8, 0.04)
-  shape.closePath()
-  return shape
-}
-
-const extrudeSettings = {
-  depth: 0.35,
-  bevelEnabled: true,
-  bevelSegments: 4,
-  steps: 1,
-  bevelSize: 0.04,
-  bevelThickness: 0.04,
-}
-
-const targetCubeOffsets = [
-  new THREE.Vector3(0.95, 0.16, 0),
-  new THREE.Vector3(1.15, 0.16, 0),
-  new THREE.Vector3(1.05, 0.26, 0),
-  new THREE.Vector3(1.25, 0.06, 0)
-]
-
-const startPositions = {
-  C: new THREE.Vector3(-14, 6, -16),
-  S: new THREE.Vector3(14, -5, -8),
-  cubes: [
-    new THREE.Vector3(-6, -8, -12),
-    new THREE.Vector3(8, 9, -15),
-    new THREE.Vector3(-4, 10, -6),
-    new THREE.Vector3(11, 3, -13)
-  ]
-}
-
-const startRotations = {
-  C: new THREE.Euler(1.5, -0.9, 0.4),
-  S: new THREE.Euler(-0.8, 1.2, -0.5),
-  cubes: [
-    new THREE.Euler(1, 2, 3),
-    new THREE.Euler(3, 1, 2),
-    new THREE.Euler(2, 3, 1),
-    new THREE.Euler(1, 1, 1)
-  ]
-}
-
-/* ─────────────────────────────────────────────────────────
    STAGE 1 — BACKGROUND wait elements
    ───────────────────────────────────────────────────────── */
+function seededRandom(seed: number): number {
+  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453
+  return x - Math.floor(x)
+}
+
 function ParticleField({ tension }: { tension: number }) {
   const ref = useRef<THREE.Points>(null!)
   const N = 1800
@@ -114,20 +44,20 @@ function ParticleField({ tension }: { tension: number }) {
     const col = new Float32Array(N * 3)
     const orange = new THREE.Color('#E8440A')
     const white  = new THREE.Color('#ffffff')
-    const gold   = new THREE.Color('#FF9800')
+    const gold   = new THREE.Color('#D6B16A')
 
     for (let i = 0; i < N; i++) {
-      const r = 5 + Math.random() * 14
-      const θ = Math.random() * Math.PI * 2
-      const φ = Math.acos(Math.random() * 2 - 1)
+      const r = 5 + seededRandom(i * 7 + 1) * 14
+      const θ = seededRandom(i * 7 + 2) * Math.PI * 2
+      const φ = Math.acos(seededRandom(i * 7 + 3) * 2 - 1)
       pos[i*3]   = r * Math.sin(φ) * Math.cos(θ)
       pos[i*3+1] = r * Math.sin(φ) * Math.sin(θ)
       pos[i*3+2] = r * Math.cos(φ)
-      vel[i*3]   = (Math.random() - 0.5) * 0.004
-      vel[i*3+1] = (Math.random() - 0.5) * 0.004
-      vel[i*3+2] = (Math.random() - 0.5) * 0.002
+      vel[i*3]   = (seededRandom(i * 7 + 4) - 0.5) * 0.004
+      vel[i*3+1] = (seededRandom(i * 7 + 5) - 0.5) * 0.004
+      vel[i*3+2] = (seededRandom(i * 7 + 6) - 0.5) * 0.002
 
-      const t = Math.random()
+      const t = seededRandom(i * 7 + 7)
       const c = t < 0.42 ? orange : t < 0.72 ? gold : white
       col[i*3] = c.r; col[i*3+1] = c.g; col[i*3+2] = c.b
     }
@@ -308,34 +238,6 @@ function PulseSphere({ tension }: { tension: number }) {
 }
 
 /* ─────────────────────────────────────────────────────────
-   ACT 4 — ENERGY CORE
-   ───────────────────────────────────────────────────────── */
-function EnergyCore({ coreScale }: { coreScale: number }) {
-  const ref = useRef<THREE.Mesh>(null!)
-
-  useFrame((state) => {
-    if (!ref.current) return
-    const time = state.clock.getElapsedTime()
-    const pulse = 1.0 + Math.sin(time * 18.0) * 0.12
-    ref.current.scale.setScalar(coreScale * 2.8 * pulse)
-    
-    const mat = ref.current.material as THREE.MeshBasicMaterial
-    mat.opacity = coreScale * (0.6 + Math.random() * 0.4)
-  })
-
-  return (
-    <mesh ref={ref}>
-      <sphereGeometry args={[0.5, 32, 32]}/>
-      <meshBasicMaterial
-        color="#E8440A"
-        transparent
-        depthWrite={false}
-      />
-    </mesh>
-  )
-}
-
-/* ─────────────────────────────────────────────────────────
    ACT 4 — CORE EXPLOSION PARTICLES
    ───────────────────────────────────────────────────────── */
 function ExplosionParticles({ phase }: { phase: string }) {
@@ -346,19 +248,19 @@ function ExplosionParticles({ phase }: { phase: string }) {
     const pos = new Float32Array(N * 3)
     const vel = new Float32Array(N * 3)
     const col = new Float32Array(N * 3)
-    const colorsList = [new THREE.Color('#E8440A'), new THREE.Color('#FF9800'), new THREE.Color('#ffffff')]
+    const colorsList = [new THREE.Color('#E8440A'), new THREE.Color('#D6B16A'), new THREE.Color('#ffffff')]
     
     for (let i = 0; i < N; i++) {
       pos[i*3] = 0; pos[i*3+1] = 0; pos[i*3+2] = 0
       
-      const theta = Math.random() * Math.PI * 2
-      const phi = Math.acos(Math.random() * 2 - 1)
-      const speed = 0.15 + Math.random() * 0.45
+      const theta = seededRandom(i * 4 + 201) * Math.PI * 2
+      const phi = Math.acos(seededRandom(i * 4 + 202) * 2 - 1)
+      const speed = 0.15 + seededRandom(i * 4 + 203) * 0.45
       vel[i*3]   = speed * Math.sin(phi) * Math.cos(theta)
       vel[i*3+1] = speed * Math.sin(phi) * Math.sin(theta)
       vel[i*3+2] = speed * Math.cos(phi)
 
-      const c = colorsList[Math.floor(Math.random() * colorsList.length)]
+      const c = colorsList[Math.floor(seededRandom(i * 4 + 204) * colorsList.length)]
       col[i*3] = c.r; col[i*3+1] = c.g; col[i*3+2] = c.b
     }
     return { positions: pos, velocities: vel, colors: col }
@@ -414,134 +316,19 @@ function ExplosionParticles({ phase }: { phase: string }) {
   ) : null
 }
 
-/* ─────────────────────────────────────────────────────────
-   ACT 5 — DIGITAL ENERGY GATES
-   ───────────────────────────────────────────────────────── */
-function GateParticles({ gateOpen }: { gateOpen: number }) {
-  const ref = useRef<THREE.Points>(null!)
-  const N = 160
-  
-  const { positions, velocities } = useMemo(() => {
-    const pos = new Float32Array(N * 3)
-    const vel = new Float32Array(N * 3)
-    for (let i = 0; i < N; i++) {
-      const side = Math.random() < 0.5 ? -1 : 1
-      pos[i*3] = side * 0.55
-      pos[i*3+1] = (Math.random() - 0.5) * 8
-      pos[i*3+2] = (Math.random() - 0.5) * 1.5
-      
-      vel[i*3] = side
-      vel[i*3+1] = 0.6 + Math.random() * 1.8
-      vel[i*3+2] = (Math.random() - 0.5) * 0.2
-    }
-    return { positions: pos, velocities: vel }
-  }, [])
-
-  useFrame((_, dt) => {
-    if (!ref.current) return
-    const posAttr = ref.current.geometry.attributes.position as THREE.BufferAttribute
-    const arr = posAttr.array as Float32Array
-    
-    for (let i = 0; i < N; i++) {
-      const side = velocities[i*3]
-      arr[i*3] = side * (0.55 + gateOpen * 6.5) + (Math.random() - 0.5) * 0.3
-      arr[i*3+1] += velocities[i*3+1] * dt
-      if (arr[i*3+1] > 4.5) arr[i*3+1] = -4.5
-    }
-    posAttr.needsUpdate = true
-  })
-
-  return (
-    <points ref={ref}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]}/>
-      </bufferGeometry>
-      <pointsMaterial
-        size={0.09}
-        color="#FF6B35"
-        transparent
-        opacity={0.7 * (1 - gateOpen)}
-        sizeAttenuation
-      />
-    </points>
-  )
-}
-
-function EnergyGates({ gateOpen, phase }: { gateOpen: number; phase: string }) {
-  const leftRef  = useRef<THREE.Mesh>(null!)
-  const rightRef = useRef<THREE.Mesh>(null!)
-  const show = ['MYSTERY', 'AWAKENING', 'RELEASE', 'LOGO_REVEAL'].includes(phase) && gateOpen < 0.995
-
-  useFrame((state) => {
-    if (!show) return
-    const t = state.clock.getElapsedTime()
-    const leftX = -0.55 - gateOpen * 6.5
-    const rightX = 0.55 + gateOpen * 6.5
-    
-    if (leftRef.current) {
-      leftRef.current.position.x = leftX
-      leftRef.current.position.y = Math.sin(t * 2) * 0.1
-      leftRef.current.scale.set(0.18, 10 + Math.sin(t * 12) * 0.4, 0.18)
-    }
-    if (rightRef.current) {
-      rightRef.current.position.x = rightX
-      rightRef.current.position.y = Math.sin(t * 2 + Math.PI) * 0.1
-      rightRef.current.scale.set(0.18, 10 + Math.sin(t * 12 + Math.PI) * 0.4, 0.18)
-    }
-  })
-
-  if (!show) return null
-
-  return (
-    <group>
-      {/* Left Plasma Column */}
-      <mesh ref={leftRef} position={[-0.55, 0, 0]}>
-        <cylinderGeometry args={[1, 1, 1, 8]}/>
-        <meshBasicMaterial
-          color="#E8440A"
-          transparent
-          opacity={0.8 - gateOpen * 0.7}
-          wireframe
-        />
-      </mesh>
-      {/* Right Plasma Column */}
-      <mesh ref={rightRef} position={[0.55, 0, 0]}>
-        <cylinderGeometry args={[1, 1, 1, 8]}/>
-        <meshBasicMaterial
-          color="#E8440A"
-          transparent
-          opacity={0.8 - gateOpen * 0.7}
-          wireframe
-        />
-      </mesh>
-      <GateParticles gateOpen={gateOpen}/>
-    </group>
-  )
-}
-
-/* ─────────────────────────────────────────────────────────
-   ACT 6 — CS VERTEX LOGO REVEAL
-   ───────────────────────────────────────────────────────── */
-/* ─────────────────────────────────────────────────────────
-   ACT 5.5 — ROTATING CLOTH SPHERE & ENERGY RINGS
-   ───────────────────────────────────────────────────────── */
 function VelvetWrappedCloth({
   phase,
   clothProgress,
   lightLeak,
-  ringProgress
+  ringProgress: _ringProgress
 }: {
   phase: string
   clothProgress: number
   lightLeak: number
   ringProgress: number
 }) {
-  const panelRefs = [
-    useRef<THREE.Mesh>(null!),
-    useRef<THREE.Mesh>(null!),
-    useRef<THREE.Mesh>(null!),
-    useRef<THREE.Mesh>(null!)
-  ]
+  void _ringProgress
+  const panelRefs = useRef<Array<THREE.Mesh | null>>([null, null, null, null])
   const ringsRef = useRef<THREE.Group>(null!)
 
   const show = ['MYSTERY', 'AWAKENING', 'RELEASE'].includes(phase)
@@ -554,8 +341,7 @@ function VelvetWrappedCloth({
     const baseRotationY = t * 0.22
     const baseRotationX = Math.sin(t * 0.3) * 0.08
 
-    panelRefs.forEach((ref, idx) => {
-      const mesh = ref.current
+    panelRefs.current.forEach((mesh, idx) => {
       if (!mesh) return
 
       // Calculate unwrapping offsets based on clothProgress (0 -> 1)
@@ -622,10 +408,10 @@ function VelvetWrappedCloth({
   return (
     <group position={[0, 0, 0]}>
       {/* 4 velvet wrapped cloth panels forming a shell */}
-      {panelRefs.map((ref, idx) => {
+      {[0, 1, 2, 3].map((idx) => {
         const phiStart = (idx * Math.PI) / 2
         return (
-          <mesh key={idx} ref={ref}>
+          <mesh key={idx} ref={(el) => { panelRefs.current[idx] = el }}>
             <sphereGeometry args={[1.7, 24, 24, phiStart, Math.PI / 2, 0, Math.PI]} />
             <meshStandardMaterial
               color="#540007"
@@ -633,7 +419,7 @@ function VelvetWrappedCloth({
               metalness={0.08}
               transparent
               side={THREE.DoubleSide}
-              emissive="#FF4500"
+              emissive="#D6B16A"
               emissiveIntensity={0}
               depthWrite={true}
             />
@@ -645,7 +431,7 @@ function VelvetWrappedCloth({
       <group ref={ringsRef}>
         <mesh rotation={[0.4, 0.4, 0]}>
           <torusGeometry args={[2.1, 0.02, 8, 48]} />
-          <meshBasicMaterial color="#FF6A00" transparent opacity={0} />
+          <meshBasicMaterial color="#D6B16A" transparent opacity={0} />
         </mesh>
         <mesh rotation={[-0.6, 1.0, 0.4]}>
           <torusGeometry args={[2.3, 0.02, 8, 48]} />
@@ -660,7 +446,7 @@ function LogoResurrection({
   phase,
   logoProgress,
   logoEmissive,
-  logoWireframe,
+  logoWireframe: _logoWireframe,
   logoMetal,
   logoElevate
 }: {
@@ -671,6 +457,7 @@ function LogoResurrection({
   logoMetal: number
   logoElevate: number
 }) {
+  void _logoWireframe
   const groupRef = useRef<THREE.Group>(null!)
   const particlesRef = useRef<THREE.Points>(null!)
   const lightRef = useRef<THREE.SpotLight>(null!)
@@ -755,9 +542,9 @@ function LogoResurrection({
   const scatterPositions = useMemo(() => {
     const arr = new Float32Array(1800 * 3)
     for (let i = 0; i < 1800; i++) {
-      arr[i*3] = (Math.random() - 0.5) * 15
-      arr[i*3+1] = (Math.random() - 0.5) * 15
-      arr[i*3+2] = -12 + (Math.random() - 0.5) * 8
+      arr[i*3] = (seededRandom(i * 3 + 401) - 0.5) * 15
+      arr[i*3+1] = (seededRandom(i * 3 + 402) - 0.5) * 15
+      arr[i*3+2] = -12 + (seededRandom(i * 3 + 403) - 0.5) * 8
     }
     return arr
   }, [])
@@ -875,7 +662,7 @@ function LogoResurrection({
         </bufferGeometry>
         <pointsMaterial
           size={0.055}
-          color="#FF7A30"
+          color="#D6B16A"
           transparent={true}
           opacity={0}
           sizeAttenuation={true}
@@ -896,7 +683,7 @@ function LogoResurrection({
       <directionalLight
         ref={sweepLightRef}
         position={[-8, 1, 3]}
-        color="#ff9a5c"
+        color="#E8CB91"
         intensity={0}
       />
       
@@ -922,8 +709,8 @@ function HelixSparks({ phase }: { phase: string }) {
     const ang = new Float32Array(N)
     const spd = new Float32Array(N)
     for (let i = 0; i < N; i++) {
-      ang[i] = Math.random() * Math.PI * 2
-      spd[i] = 0.5 + Math.random() * 1.5
+      ang[i] = seededRandom(i * 2 + 501) * Math.PI * 2
+      spd[i] = 0.5 + seededRandom(i * 2 + 502) * 1.5
       pos[i*3] = 0; pos[i*3+1] = 0; pos[i*3+2] = 0
     }
     return { positions: pos, angles: ang, speeds: spd }
@@ -967,7 +754,7 @@ function HelixSparks({ phase }: { phase: string }) {
     <points ref={ref} geometry={geo}>
       <pointsMaterial
         size={0.06}
-        color="#FF8C00"
+        color="#D6B16A"
         transparent
         opacity={0.65}
         sizeAttenuation
@@ -1035,10 +822,12 @@ function CountdownParticles({ value, phase }: { value: number; phase: string }) 
   const targetPoints = useRef<THREE.Vector3[]>([])
   const lastValue = useRef(value)
   
-  if (currentPoints.current.length === 0) {
-    currentPoints.current = sampleDigitPoints(String(value), count)
-    targetPoints.current = currentPoints.current
-  }
+  useEffect(() => {
+    if (currentPoints.current.length === 0) {
+      currentPoints.current = sampleDigitPoints(String(value), count)
+      targetPoints.current = currentPoints.current
+    }
+  }, [value])
   
   useEffect(() => {
     if (value !== lastValue.current) {
@@ -1107,15 +896,15 @@ function CountdownParticles({ value, phase }: { value: number; phase: string }) 
   const initialColors = useMemo(() => {
     const arr = new Float32Array(count * 3)
     const orange = new THREE.Color('#E8440A')
-    const gold = new THREE.Color('#FF9800')
+    const gold = new THREE.Color('#D6B16A')
     const white = new THREE.Color('#ffffff')
     
     for (let i = 0; i < count; i++) {
       let c = orange
       if (value <= 3) {
-        c = Math.random() < 0.5 ? white : gold
+        c = seededRandom(i + value * 100 + 601) < 0.5 ? white : gold
       } else if (value <= 6) {
-        c = Math.random() < 0.6 ? gold : orange
+        c = seededRandom(i + value * 100 + 602) < 0.6 ? gold : orange
       }
       arr[i*3] = c.r
       arr[i*3+1] = c.g
@@ -1149,10 +938,10 @@ function CountdownParticles({ value, phase }: { value: number; phase: string }) 
    ───────────────────────────────────────────────────────── */
 function CameraController({
   phase,
-  cameraOrbit,
+  cameraOrbit: _cameraOrbit,
   cameraTravel,
   tension,
-  gateOpen,
+  gateOpen: _gateOpen,
   countdownValue
 }: {
   phase: string
@@ -1162,6 +951,8 @@ function CameraController({
   gateOpen: number
   countdownValue: number
 }) {
+  void _cameraOrbit
+  void _gateOpen
   const mouse = useRef({ x: 0, y: 0 })
   const finalCountdownStartTimeRef = useRef<number | null>(null)
 
@@ -1242,7 +1033,7 @@ function Scene({
   logoMetal,
   cameraOrbit,
   cameraTravel,
-  coreScale,
+  coreScale: _coreScale,
   gateOpen,
   logoElevate,
   countdownValue,
@@ -1251,6 +1042,7 @@ function Scene({
   ringProgress = 0,
   spotlightIntensity = 0
 }: R3FProps) {
+  void _coreScale
   const groupRef = useRef<THREE.Group>(null!)
   
   useFrame((state) => {
@@ -1276,7 +1068,7 @@ function Scene({
         // Dark luxury keynote lighting: Single spotlight from above + dim fill
         <>
           <ambientLight intensity={0.02} />
-          <directionalLight position={[0, -2, -6]} intensity={0.5} color="#FF6A00" />
+          <directionalLight position={[0, -2, -6]} intensity={0.5} color="#D6B16A" />
           
           <spotLight
             position={[0, 7.5, 0]}
@@ -1291,7 +1083,7 @@ function Scene({
             <mesh position={[0, 3.5, 0]}>
               <cylinderGeometry args={[0.05, 2.3, 7.0, 32, 1, true]} />
               <meshBasicMaterial
-                color="#ff7a30"
+                color="#D6B16A"
                 transparent
                 opacity={spotlightIntensity * 0.12}
                 side={THREE.DoubleSide}
@@ -1315,7 +1107,7 @@ function Scene({
             <directionalLight
               position={[0, 0, -3]}
               intensity={ringProgress * 15}
-              color="#ff7a30"
+              color="#D6B16A"
             />
           )}
         </>
@@ -1323,9 +1115,9 @@ function Scene({
         // Standard countdown stage lighting
         <>
           <ambientLight intensity={0.15 * intensityMultiplier} />
-          <directionalLight position={[5, 5, 4]} intensity={2.8 * intensityMultiplier} color="#FF7A30" />
+          <directionalLight position={[5, 5, 4]} intensity={2.8 * intensityMultiplier} color="#D6B16A" />
           <directionalLight position={[-5, 5, 2]} intensity={1.2 * intensityMultiplier} color="#ffffff" />
-          <directionalLight position={[0, -2, -6]} intensity={3.5 * intensityMultiplier} color="#FF8C00" />
+          <directionalLight position={[0, -2, -6]} intensity={3.5 * intensityMultiplier} color="#D6B16A" />
           <spotLight position={[0, 8, 4]} angle={0.4} penumbra={1} intensity={2.0 * intensityMultiplier} color="#ffffff" />
         </>
       )}
@@ -1371,7 +1163,7 @@ function Scene({
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -0.6]}>
           <torusGeometry args={[2.0 + ringProgress * 0.5, 0.03, 16, 80]} />
           <meshBasicMaterial
-            color="#FF6A00"
+            color="#D6B16A"
             transparent
             opacity={Math.sin(ringProgress * Math.PI) * 0.85}
             blending={THREE.AdditiveBlending}

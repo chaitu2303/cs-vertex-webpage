@@ -35,7 +35,7 @@ export default function RefundPolicyPage() {
           <li><strong>SSL Certificates:</strong> Once issued, SSL certificate fees are non-refundable.</li>
           <li><strong>SMS Gateway & Communication Services:</strong> Credits purchased for SMS, OTP, or notification services that have been provisioned.</li>
           <li><strong>Payment Gateway Setup:</strong> Integration fees and setup charges for payment processing platforms.</li>
-          <li><strong>Premium API Subscriptions:</strong> Third-party API access charges, licenses, and subscription fees that have been activated on the client's behalf.</li>
+          <li><strong>Premium API Subscriptions:</strong> Third-party API access charges, licenses, and subscription fees that have been activated on the client&apos;s behalf.</li>
           <li><strong>Digital Products:</strong> Once delivered and accessed, digital products including templates, scripts, and downloadable assets are non-refundable.</li>
           <li><strong>Third-Party Software Licenses:</strong> Licenses procured for plugins, tools, libraries, or software platforms on behalf of clients.</li>
         </ul>
@@ -53,16 +53,16 @@ export default function RefundPolicyPage() {
         <h2><span>04</span>Third-Party & Infrastructure Charges</h2>
         <p>Many projects require third-party services, cloud infrastructure, APIs, or licensed software. CS Vertex procures these services on behalf of clients when specified in the project agreement. Once these services have been purchased, activated, or provisioned, their associated costs are non-refundable regardless of whether the project continues.</p>
         <p>Clients are responsible for understanding that third-party services operate under their own terms and pricing policies. CS Vertex cannot guarantee refunds from third-party providers and will not absorb third-party costs in the event of project cancellation after these services have been activated.</p>
-        <p>Where possible, CS Vertex will advise clients before purchasing third-party services and will seek written confirmation before proceeding with any significant third-party expenditure on a client's behalf.</p>
+        <p>Where possible, CS Vertex will advise clients before purchasing third-party services and will seek written confirmation before proceeding with any significant third-party expenditure on a client&apos;s behalf.</p>
       </section>
 
       <section id="learning-platform">
         <h2><span>05</span>Learning Platform Refunds</h2>
-        <p>CS Vertex's Learning Platform offers internships, courses, and workshops designed to provide practical technology education. The following refund terms apply specifically to learning programs:</p>
+        <p>CS Vertex&apos;s Learning Platform offers internships, courses, and workshops designed to provide practical technology education. The following refund terms apply specifically to learning programs:</p>
         <ul>
           <li><strong>Internship Programs:</strong> Registration fees are non-refundable once the internship batch has commenced. Requests submitted at least 7 days before the program start date may be considered for partial refund or transfer to a future batch.</li>
           <li><strong>Online Courses:</strong> Course fees are non-refundable once access has been granted to the course materials, recorded sessions, or live classes.</li>
-          <li><strong>Workshops:</strong> Workshop registration fees are non-refundable after the workshop date. Transfers to future workshop batches may be arranged with at least 48 hours' notice, subject to availability.</li>
+          <li><strong>Workshops:</strong> Workshop registration fees are non-refundable after the workshop date. Transfers to future workshop batches may be arranged with at least 48 hours&apos; notice, subject to availability.</li>
           <li><strong>Bootcamps:</strong> Bootcamp fees follow the milestone payment structure. Fees paid for completed phases are non-refundable.</li>
         </ul>
         <p>Schedules, content, and availability of learning programs may change. CS Vertex will make reasonable efforts to notify registered participants of any changes and provide alternative options where possible.</p>
@@ -87,7 +87,7 @@ export default function RefundPolicyPage() {
         <ul>
           <li>All work completed up to the cancellation date is billable and non-refundable.</li>
           <li>If the advance payment does not cover the work already completed, the client may be invoiced for the outstanding balance.</li>
-          <li>Any third-party services activated or procured before cancellation remain the client's financial responsibility.</li>
+          <li>Any third-party services activated or procured before cancellation remain the client&apos;s financial responsibility.</li>
           <li>CS Vertex will deliver all completed work and assets to the client upon settlement of any outstanding payments.</li>
           <li>Source code and project files will only be transferred after all outstanding dues are cleared in full.</li>
         </ul>

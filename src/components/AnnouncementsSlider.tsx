@@ -3,34 +3,45 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import Image from 'next/image'
-import { ChevronLeft, ChevronRight, Share2, Download, Eye, Maximize2, ZoomIn, ZoomOut, X, Calendar, Clock, Tag, Flame, Star, ExternalLink } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Share2, Download, Maximize2, ZoomIn, ZoomOut, X, Calendar, Tag, Flame, Star, ExternalLink, Pin } from 'lucide-react'
+import Link from 'next/link'
+import { toast } from 'react-hot-toast'
+import { getAnnouncementCategoryColor } from '@/lib/announcementCategories'
 
-const CATEGORIES_COLORS: Record<string, string> = {
-  'Announcement': '#3B82F6',
-  'Offer': '#F59E0B',
-  'Brochure': '#8B5CF6',
-  'Packages': '#10B981',
-  'Recruitment': '#EF4444',
-  'Internship': '#06B6D4',
-  'Webinar': '#EC4899',
-  'Event': '#F97316',
-  'Festival Offer': '#FBBF24',
-  'Product Launch': '#6366F1',
-  'Company Update': '#FF6B2C',
-  'Marketing': '#84CC16',
-  'Others': '#6B7280',
+export interface AnnouncementItem {
+  id: string
+  title?: string | null
+  subtitle?: string | null
+  category: string
+  content?: string | null
+  offerTag?: string | null
+  buttonText?: string | null
+  buttonUrl?: string | null
+  fileUrl?: string | null
+  isPinned?: boolean
+  isFeatured?: boolean
+  published?: boolean
+  status?: string
+  priority?: number
+  order?: number
+  startDate?: string | Date | null
+  endDate?: string | Date | null
+  createdAt?: string | Date | null
 }
 
-function getCategoryColor(cat: string) {
-  return CATEGORIES_COLORS[cat] || '#FF6B2C'
-}
-
-function isExpired(endDate?: string | null) {
+function isExpired(endDate?: string | Date | null) {
   if (!endDate) return false
-  return new Date(endDate) < new Date()
+  const end = new Date(endDate)
+  return !Number.isNaN(end.getTime()) && end < new Date()
 }
 
-export function AnnouncementsSlider({ announcements }: { announcements: any[] }) {
+function hasNotStarted(startDate?: string | Date | null) {
+  if (!startDate) return false
+  const start = new Date(startDate)
+  return !Number.isNaN(start.getTime()) && start > new Date()
+}
+
+export function AnnouncementsSlider({ announcements }: { announcements: AnnouncementItem[] }) {
   const [current, setCurrent] = useState(0)
   const [paused, setPaused] = useState(false)
   const [mounted, setMounted] = useState(false)
@@ -42,17 +53,29 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
   // Progress bar state
   const [progress, setProgress] = useState(0)
 
-  // Filter active, non-expired, published only
-  const active = announcements.filter(a =>
-    a.published !== false &&
-    a.status !== 'Hidden' &&
-    a.status !== 'Archived' &&
-    !isExpired(a.endDate)
-  ).sort((a, b) => (b.priority || 0) - (a.priority || 0) || (a.order || 0) - (b.order || 0))
+  // Filter active, non-expired, started, published only — matching /announcements rules
+  const active = announcements
+    .filter(a =>
+      a.published === true &&
+      a.status === 'Active' &&
+      !hasNotStarted(a.startDate) &&
+      !isExpired(a.endDate)
+    )
+    .sort((a, b) => {
+      if (Boolean(b.isPinned) !== Boolean(a.isPinned)) return b.isPinned ? 1 : -1
+      if (Boolean(b.isFeatured) !== Boolean(a.isFeatured)) return b.isFeatured ? 1 : -1
+      if ((b.priority || 0) !== (a.priority || 0)) return (b.priority || 0) - (a.priority || 0)
+      if ((a.order || 0) !== (b.order || 0)) return (a.order || 0) - (b.order || 0)
+      const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0
+      const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0
+      return timeB - timeA
+    })
 
   const total = active.length
   const totalRef = useRef(total)
-  totalRef.current = total
+  useEffect(() => {
+    totalRef.current = total
+  }, [total])
 
   const goNext = useCallback(() => {
     setCurrent(c => (c + 1) % Math.max(1, totalRef.current))
@@ -64,7 +87,10 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
     setProgress(0)
   }, [])
 
-  useEffect(() => { setMounted(true) }, [])
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setMounted(true))
+    return () => cancelAnimationFrame(raf)
+  }, [])
 
   // Autoplay and Progress Bar
   useEffect(() => {
@@ -96,13 +122,17 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
   }, [goNext, goPrev])
 
   useEffect(() => {
+    let raf: number | undefined
     if (lightboxOpen) {
       document.body.style.overflow = 'hidden'
-      setZoomLevel(1)
+      raf = requestAnimationFrame(() => setZoomLevel(1))
     } else {
       document.body.style.overflow = ''
     }
-    return () => { document.body.style.overflow = '' }
+    return () => {
+      if (raf !== undefined) cancelAnimationFrame(raf)
+      document.body.style.overflow = ''
+    }
   }, [lightboxOpen])
 
   // Swipe
@@ -111,14 +141,21 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
   const onTouchEnd = () => {
     if (!touchStart || !touchEnd) return
     const diff = touchStart - touchEnd
-    if (Math.abs(diff) > 50) { diff > 0 ? goNext() : goPrev() }
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) goNext()
+      else goPrev()
+    }
     setTouchStart(null); setTouchEnd(null)
   }
 
-  const handleCopyLink = () => {
-    const link = typeof window !== 'undefined' ? window.location.href : ''
-    navigator.clipboard.writeText(link)
-    alert('Link copied to clipboard')
+  const handleCopyLink = async () => {
+    const link = typeof window !== 'undefined' ? `${window.location.origin}/announcements` : ''
+    try {
+      await navigator.clipboard.writeText(link)
+      toast.success('Notice Board link copied to clipboard')
+    } catch {
+      toast.error('Unable to copy link')
+    }
   }
 
   if (!mounted || total === 0) return null
@@ -138,20 +175,23 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
               <i></i> <span>09</span> <span>/</span> <span>NOTICE BOARD</span>
             </div>
             <h2 className="nb-title">
-              Company <span style={{ color: '#ffffff' }}>Update</span>
+              Company <span style={{ color: '#F4F1EA' }}>Update</span>
             </h2>
           </div>
-          {total > 1 && (
-            <div className="nb-nav-btns">
-              <button className="nb-nav" onClick={goPrev} aria-label="Previous">
-                <ChevronLeft size={20} />
-              </button>
-              <span className="nb-counter">{current + 1} / {total}</span>
-              <button className="nb-nav" onClick={goNext} aria-label="Next">
-                <ChevronRight size={20} />
-              </button>
-            </div>
-          )}
+          <div className="nb-header-actions">
+            <Link href="/announcements" className="nb-view-all">View all announcements <span aria-hidden="true">→</span></Link>
+            {total > 1 && (
+              <div className="nb-nav-btns">
+                <button className="nb-nav" onClick={goPrev} aria-label="Previous">
+                  <ChevronLeft size={20} />
+                </button>
+                <span className="nb-counter">{current + 1} / {total}</span>
+                <button className="nb-nav" onClick={goNext} aria-label="Next">
+                  <ChevronRight size={20} />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Progress Bar */}
@@ -173,20 +213,20 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
             style={{ transform: `translateX(-${current * 100}%)` }}
           >
             {active.map((ann, i) => {
-              const catColor = getCategoryColor(ann.category)
-              
-              // Mock data for metadata
-              const readTime = ann.content ? Math.max(1, Math.ceil(ann.content.length / 250)) : 2
-              const views = 581 + (i * 42)
-              const downloads = 124 + (i * 15)
+              const catColor = getAnnouncementCategoryColor(ann.category)
 
               return (
                 <div key={ann.id} className="nb-slide" aria-hidden={i !== current}>
                   <div className="nb-card" style={{ '--cat-color': catColor } as React.CSSProperties}>
                     
-                    {/* priority/featured badges */}
+                    {/* pinned/priority/featured badges */}
                     <div className="nb-badges">
-                       {ann.priority >= 5 && (
+                      {ann.isPinned && (
+                        <div className="nb-badge-priority">
+                          <Pin size={12} /> Pinned
+                        </div>
+                      )}
+                      {(ann.priority || 0) >= 5 && (
                         <div className="nb-badge-priority">
                           <Flame size={12} /> Priority
                         </div>
@@ -202,11 +242,13 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
                     {ann.fileUrl && (
                       <div className="nb-img-wrap" onClick={() => setLightboxOpen(true)}>
                         <div className="nb-img-inner">
-                           <img
+                          <Image
                             src={ann.fileUrl}
                             alt={ann.title || 'Announcement'}
+                            width={480}
+                            height={360}
+                            unoptimized
                             className="nb-img"
-                            loading="lazy"
                           />
                           <div className="nb-img-zoom-hint">
                             <Maximize2 size={24} />
@@ -257,11 +299,12 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
                             className="nb-cta-btn secondary"
                           >
                             <span className="cta-icon"><Download size={16} /></span>
-                            <span className="cta-text">Download PDF <span className="cta-sub">({Math.floor((downloads * 0.05) + 1)} MB)</span></span>
+                            <span className="cta-text">Download File</span>
                           </a>
                         )}
 
                         <button
+                          type="button"
                           onClick={handleCopyLink}
                           className="nb-cta-btn secondary"
                         >
@@ -270,15 +313,22 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
                         </button>
                         
                         {ann.buttonText && ann.buttonUrl && (
-                          <a
-                            href={ann.buttonUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="nb-cta-btn external"
-                          >
-                            <span className="cta-icon"><ExternalLink size={16} /></span>
-                            <span className="cta-text">{ann.buttonText}</span>
-                          </a>
+                          ann.buttonUrl.startsWith('http') ? (
+                            <a
+                              href={ann.buttonUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="nb-cta-btn external"
+                            >
+                              <span className="cta-icon"><ExternalLink size={16} /></span>
+                              <span className="cta-text">{ann.buttonText}</span>
+                            </a>
+                          ) : (
+                            <Link href={ann.buttonUrl} className="nb-cta-btn external">
+                              <span className="cta-icon"><ExternalLink size={16} /></span>
+                              <span className="cta-text">{ann.buttonText}</span>
+                            </Link>
+                          )
                         )}
                       </div>
                     </div>
@@ -290,16 +340,16 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
         </div>
       </div>
 
-      {lightboxOpen && createPortal(
+      {lightboxOpen && active[current] && createPortal(
         <div className="nb-lightbox-overlay" onClick={() => setLightboxOpen(false)}>
           {/* Header controls */}
           <div className="nb-lightbox-header" onClick={e => e.stopPropagation()}>
              <div className="lb-controls">
-                <button onClick={() => setZoomLevel(z => Math.min(z + 0.25, 3))} className="lb-btn" title="Zoom In"><ZoomIn size={20} /></button>
-                <button onClick={() => setZoomLevel(z => Math.max(z - 0.25, 0.5))} className="lb-btn" title="Zoom Out"><ZoomOut size={20} /></button>
+                <button type="button" onClick={() => setZoomLevel(z => Math.min(z + 0.25, 3))} className="lb-btn" title="Zoom In" aria-label="Zoom In"><ZoomIn size={20} /></button>
+                <button type="button" onClick={() => setZoomLevel(z => Math.max(z - 0.25, 0.5))} className="lb-btn" title="Zoom Out" aria-label="Zoom Out"><ZoomOut size={20} /></button>
              </div>
              <div className="lb-actions">
-               {active[current].fileUrl && (
+               {active[current]?.fileUrl && (
                  <a href={active[current].fileUrl} download target="_blank" rel="noopener noreferrer" className="lb-btn primary" title="Download">
                    <Download size={18} /> <span>Download</span>
                  </a>
@@ -311,9 +361,9 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
           </div>
           
           <div className="nb-lightbox-content" onClick={e => e.stopPropagation()}>
-            {active[current].fileUrl ? (
+            {active[current]?.fileUrl ? (
               <div className="lb-img-container" style={{ transform: `scale(${zoomLevel})` }}>
-                <Image src={active[current].fileUrl} alt="Preview" fill className="nb-lightbox-img" unoptimized />
+                <Image src={active[current].fileUrl} alt={active[current].title || 'Preview'} fill className="nb-lightbox-img" unoptimized />
               </div>
             ) : (
               <div style={{ color: '#fff' }}>No image available</div>
@@ -336,6 +386,12 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
 
       <style>{`
         /* --- Premium Notice Board Styles --- */
+        .nb-header-actions { display: flex; align-items: center; gap: 22px; }
+        .nb-view-all { color: #d6b16a; font-size: 12px; font-weight: 650; letter-spacing: .02em; text-decoration: none; white-space: nowrap; transition: color .2s ease, transform .2s ease; }
+        .nb-view-all:hover { color: #f0d49a; transform: translateX(2px); }
+        .nb-view-all:focus-visible { outline: 2px solid #d6b16a; outline-offset: 5px; border-radius: 2px; }
+        @media (max-width: 560px) { .nb-header-actions { gap: 12px; flex-direction: column-reverse; align-items: flex-end; } .nb-view-all { font-size: 11px; } }
+
         .nb-section {
           background: #050505;
           padding: 80px 4vw;
@@ -355,7 +411,9 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
         .nb-title {
           font-size: clamp(28px, 3.5vw, 48px);
           font-weight: 700;
-          color: #FF6B2C;
+          color: #D6B16A;
+          opacity: 1;
+          text-shadow: none;
           letter-spacing: -0.04em;
           line-height: 1;
           margin: 0;
@@ -387,7 +445,7 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
           border-radius: 50%;
         }
         .nb-nav:hover {
-          color: #FF6B2C;
+          color: #D6B16A;
           background: rgba(255,255,255,0.1);
         }
 
@@ -402,7 +460,7 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
         }
         .nb-progress-bar {
           height: 100%;
-          background: linear-gradient(90deg, #FF6B2C, #F59E0B);
+          background: linear-gradient(90deg, #D6B16A, #F59E0B);
           border-radius: 4px;
           transition: width 0.1s linear;
         }
@@ -435,12 +493,12 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
           display: flex;
           flex-direction: row;
           min-height: 480px;
-          box-shadow: 0 20px 60px rgba(255,92,42,0.05);
+          box-shadow: 0 20px 60px rgba(214,177,106,0.05);
           transition: box-shadow 0.4s ease, border-color 0.4s ease;
         }
         .nb-card:hover {
-          box-shadow: 0 30px 80px rgba(255,92,42,0.15);
-          border-color: rgba(255,107,44,0.3);
+          box-shadow: 0 30px 80px rgba(214,177,106,0.15);
+          border-color: rgba(214,177,106,0.3);
         }
 
         .nb-badges {
@@ -452,9 +510,9 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
            gap: 10px;
         }
         .nb-badge-priority, .nb-badge-featured {
-          background: rgba(255,107,44,0.15);
-          color: #FF6B2C;
-          border: 1px solid rgba(255,107,44,0.3);
+          background: rgba(214,177,106,0.15);
+          color: #D6B16A;
+          border: 1px solid rgba(214,177,106,0.3);
           backdrop-filter: blur(8px);
           font-size: 11px;
           font-weight: 700;
@@ -484,14 +542,14 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
           height: 100%;
           border-radius: 16px;
           overflow: hidden;
-          border: 1px solid rgba(255,107,44,0.2);
-          box-shadow: 0 0 30px rgba(255,107,44,0.1);
+          border: 1px solid rgba(214,177,106,0.2);
+          box-shadow: 0 0 30px rgba(214,177,106,0.1);
           transition: transform 0.45s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.45s ease;
         }
         .nb-img-wrap:hover .nb-img-inner {
           transform: scale(1.04);
-          box-shadow: 0 0 40px rgba(255,107,44,0.25);
-          border-color: rgba(255,107,44,0.4);
+          box-shadow: 0 0 40px rgba(214,177,106,0.25);
+          border-color: rgba(214,177,106,0.4);
         }
         .nb-img {
           width: 100%;
@@ -556,7 +614,7 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
         }
         .nb-subtitle {
           font-size: 18px;
-          color: #FF6B2C;
+          color: #D6B16A;
           margin: 0 0 12px;
           font-weight: 500;
         }
@@ -613,7 +671,7 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
            border-color: var(--cat-color);
         }
         .nb-cta-btn.external:hover {
-           background: rgba(255,107,44,0.1);
+           background: rgba(214,177,106,0.1);
            transform: translateY(-2px);
         }
         .cta-sub {
@@ -688,8 +746,8 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
            gap: 8px;
            font-size: 14px;
            font-weight: 600;
-           background: #FF6B2C;
-           border-color: #FF6B2C;
+           background: #D6B16A;
+           border-color: #D6B16A;
            color: #000;
            text-decoration: none;
         }
@@ -697,7 +755,7 @@ export function AnnouncementsSlider({ announcements }: { announcements: any[] })
         .lb-btn.close {
            background: transparent; border: none; font-size: 24px;
         }
-        .lb-btn.close:hover { color: #FF6B2C; background: rgba(255,107,44,0.1); }
+        .lb-btn.close:hover { color: #D6B16A; background: rgba(214,177,106,0.1); }
 
         .nb-lightbox-content {
           flex: 1;

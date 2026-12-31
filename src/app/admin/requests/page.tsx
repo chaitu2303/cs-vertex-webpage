@@ -1,9 +1,8 @@
 "use client"
 
-import React, { useState, useEffect } from 'react'
-import { Edit, Trash2, X, Save, MessageSquare, ChevronDown, Calendar, Search, Filter, Mail, History, FileText, CheckCircle, Clock, CheckSquare } from 'lucide-react'
+import React, { useState, useEffect, useCallback } from 'react'
+import { Trash2, X, Search, Mail, History } from 'lucide-react'
 import toast from 'react-hot-toast'
-import Image from 'next/image'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 
 interface Note {
@@ -54,7 +53,13 @@ const statusColors: Record<string, string> = {
 export default function NotifyMeCRMPage() {
   const [requests, setRequests] = useState<NotifyMeRequest[]>([])
   const [summary, setSummary] = useState<SummaryData | null>(null)
-  const [analytics, setAnalytics] = useState<any>(null)
+  const [analytics, setAnalytics] = useState<{
+    leadsByMonth?: Array<{ name: string; value: number }>
+    leadsBySource?: Array<{ name: string; value: number }>
+    statusDist?: Array<{ name: string; value: number }>
+    interestCategories?: Array<{ name: string; value: number }>
+    conversionRate?: string
+  } | null>(null)
   const [loading, setLoading] = useState(true)
   
   const [search, setSearch] = useState('')
@@ -72,7 +77,7 @@ export default function NotifyMeCRMPage() {
   const [emailBody, setEmailBody] = useState('')
   const [sendingEmail, setSendingEmail] = useState(false)
 
-  const fetchRequests = async () => {
+  const fetchRequests = useCallback(async () => {
     setLoading(true)
     try {
       const query = new URLSearchParams({
@@ -92,20 +97,20 @@ export default function NotifyMeCRMPage() {
       } else {
         toast.error(json.error || 'Failed to load data')
       }
-    } catch (e) {
+    } catch {
       toast.error('Network error')
     } finally {
       setLoading(false)
     }
-  }
+  }, [page, search, statusFilter, dateRange])
 
   useEffect(() => {
     // Debounce search
     const delay = setTimeout(() => {
-      fetchRequests()
+      void fetchRequests()
     }, 400)
     return () => clearTimeout(delay)
-  }, [search, statusFilter, dateRange, page])
+  }, [fetchRequests])
 
   const handleStatusChange = async (id: string, newStatus: string) => {
     try {
@@ -121,7 +126,7 @@ export default function NotifyMeCRMPage() {
           setSelectedLead({ ...selectedLead, status: newStatus })
         }
       }
-    } catch (e) {
+    } catch {
       toast.error('Failed to update status')
     }
   }
@@ -137,7 +142,7 @@ export default function NotifyMeCRMPage() {
       toast.success('Lead deleted')
       setSelectedLead(null)
       fetchRequests()
-    } catch (e) {
+    } catch {
       toast.error('Failed to delete')
     }
   }
@@ -157,7 +162,7 @@ export default function NotifyMeCRMPage() {
         setNewNote('')
         fetchRequests()
       }
-    } catch (e) {
+    } catch {
       toast.error('Failed to add note')
     } finally {
       setSavingNote(false)
@@ -180,7 +185,7 @@ export default function NotifyMeCRMPage() {
         setEmailBody('')
         fetchRequests()
       }
-    } catch (e) {
+    } catch {
       toast.error('Failed to send email')
     } finally {
       setSendingEmail(false)
@@ -235,7 +240,7 @@ export default function NotifyMeCRMPage() {
                   <XAxis type="number" stroke="#666" fontSize={11} axisLine={false} tickLine={false} />
                   <YAxis dataKey="name" type="category" stroke="#888" fontSize={12} axisLine={false} tickLine={false} />
                   <Tooltip contentStyle={{ background: '#000', border: '1px solid #333', borderRadius: '8px' }} />
-                  <Bar dataKey="value" fill="#ff5c2a" radius={[0, 4, 4, 0]} barSize={20} />
+                  <Bar dataKey="value" fill="#D6B16A" radius={[0, 4, 4, 0]} barSize={20} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -386,10 +391,10 @@ export default function NotifyMeCRMPage() {
 
             {/* Tabs */}
             <div style={{ display: 'flex', borderBottom: '1px solid #222', background: '#111' }}>
-              {['Details', 'Notes', 'Timeline', 'Email'].map(tab => (
+              {(['Details', 'Notes', 'Timeline', 'Email'] as const).map(tab => (
                 <button 
                   key={tab} 
-                  onClick={() => setActiveTab(tab as any)}
+                  onClick={() => setActiveTab(tab)}
                   style={{ 
                     flex: 1, 
                     padding: '16px', 

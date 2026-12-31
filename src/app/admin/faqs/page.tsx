@@ -35,10 +35,6 @@ export default function AdminFAQs() {
   const [isFeatured, setIsFeatured] = useState(false)
   const [published, setPublished] = useState(true)
 
-  useEffect(() => {
-    fetchFaqs()
-  }, [])
-
   const fetchFaqs = async () => {
     setIsLoading(true)
     try {
@@ -53,6 +49,11 @@ export default function AdminFAQs() {
       setIsLoading(false)
     }
   }
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => { void fetchFaqs() })
+    return () => cancelAnimationFrame(raf)
+  }, [])
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -120,7 +121,7 @@ export default function AdminFAQs() {
         </div>
         <button 
           onClick={openAddModal}
-          className="bg-[#FF6B2C] hover:bg-[#ff8049] text-white px-6 py-3 rounded-lg font-medium flex items-center gap-2 transition"
+          className="bg-[#D6B16A] hover:bg-[#E8CB91] text-white px-6 py-3 rounded-lg font-medium flex items-center gap-2 transition"
         >
           <Plus size={20} /> Add New FAQ
         </button>
@@ -135,13 +136,13 @@ export default function AdminFAQs() {
               placeholder="Search questions or answers..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-[#1A1A1A] border border-[#333] rounded-lg py-3 pl-12 pr-4 text-white focus:outline-none focus:border-[#FF6B2C]"
+              className="w-full bg-[#1A1A1A] border border-[#333] rounded-lg py-3 pl-12 pr-4 text-white focus:outline-none focus:border-[#D6B16A]"
             />
           </div>
           <select 
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="bg-[#1A1A1A] border border-[#333] rounded-lg py-3 px-4 text-white focus:outline-none focus:border-[#FF6B2C]"
+            className="bg-[#1A1A1A] border border-[#333] rounded-lg py-3 px-4 text-white focus:outline-none focus:border-[#D6B16A]"
           >
             <option value="All">All Categories</option>
             {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
@@ -164,7 +165,7 @@ export default function AdminFAQs() {
                 </tr>
               </thead>
               <tbody>
-                {filteredFaqs.map((faq, index) => (
+                {filteredFaqs.map((faq) => (
                   <tr key={faq.id} className="border-b border-[#222] hover:bg-[#151515] transition">
                     <td className="p-4 text-gray-500">
                       <GripVertical size={16} className="cursor-move" />
@@ -172,7 +173,7 @@ export default function AdminFAQs() {
                     <td className="p-4">
                       <div className="font-medium flex items-center gap-2">
                         {faq.question}
-                        {faq.isPinned && <Pin size={14} className="text-[#FF6B2C]" />}
+                        {faq.isPinned && <Pin size={14} className="text-[#D6B16A]" />}
                         {faq.isFeatured && <Star size={14} className="text-yellow-500" />}
                       </div>
                       <div className="text-xs text-gray-500 truncate max-w-md mt-1">{faq.answer}</div>
@@ -225,7 +226,7 @@ export default function AdminFAQs() {
                 <input 
                   type="text" required
                   value={question} onChange={e => setQuestion(e.target.value)}
-                  className="w-full bg-[#0B0B0B] border border-[#333] rounded-lg p-3 text-white focus:border-[#FF6B2C] outline-none"
+                  className="w-full bg-[#0B0B0B] border border-[#333] rounded-lg p-3 text-white focus:border-[#D6B16A] outline-none"
                 />
               </div>
               
@@ -234,7 +235,7 @@ export default function AdminFAQs() {
                 <textarea 
                   required rows={4}
                   value={answer} onChange={e => setAnswer(e.target.value)}
-                  className="w-full bg-[#0B0B0B] border border-[#333] rounded-lg p-3 text-white focus:border-[#FF6B2C] outline-none"
+                  className="w-full bg-[#0B0B0B] border border-[#333] rounded-lg p-3 text-white focus:border-[#D6B16A] outline-none"
                 />
               </div>
 
@@ -243,7 +244,7 @@ export default function AdminFAQs() {
                   <label className="block text-sm text-gray-400 mb-1">Category</label>
                   <select 
                     value={category} onChange={e => setCategory(e.target.value)}
-                    className="w-full bg-[#0B0B0B] border border-[#333] rounded-lg p-3 text-white focus:border-[#FF6B2C] outline-none"
+                    className="w-full bg-[#0B0B0B] border border-[#333] rounded-lg p-3 text-white focus:border-[#D6B16A] outline-none"
                   >
                     {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
@@ -252,15 +253,15 @@ export default function AdminFAQs() {
 
               <div className="flex gap-6 mt-4 pt-4 border-t border-[#333]">
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" checked={isPinned} onChange={e => setIsPinned(e.target.checked)} className="accent-[#FF6B2C]" />
+                  <input type="checkbox" checked={isPinned} onChange={e => setIsPinned(e.target.checked)} className="accent-[#D6B16A]" />
                   <span className="text-sm">Pin to Top</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" checked={isFeatured} onChange={e => setIsFeatured(e.target.checked)} className="accent-[#FF6B2C]" />
+                  <input type="checkbox" checked={isFeatured} onChange={e => setIsFeatured(e.target.checked)} className="accent-[#D6B16A]" />
                   <span className="text-sm">Featured</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" checked={published} onChange={e => setPublished(e.target.checked)} className="accent-[#FF6B2C]" />
+                  <input type="checkbox" checked={published} onChange={e => setPublished(e.target.checked)} className="accent-[#D6B16A]" />
                   <span className="text-sm">Published</span>
                 </label>
               </div>
@@ -269,7 +270,7 @@ export default function AdminFAQs() {
                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2 text-gray-400 hover:text-white transition">
                   Cancel
                 </button>
-                <button type="submit" className="bg-[#FF6B2C] hover:bg-[#ff8049] text-white px-6 py-2 rounded-lg transition font-medium">
+                <button type="submit" className="bg-[#D6B16A] hover:bg-[#E8CB91] text-white px-6 py-2 rounded-lg transition font-medium">
                   {editingId ? 'Update FAQ' : 'Create FAQ'}
                 </button>
               </div>

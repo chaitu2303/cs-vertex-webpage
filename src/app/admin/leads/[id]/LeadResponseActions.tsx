@@ -6,7 +6,8 @@ import { Mail, CheckCircle, Trash2, Archive } from 'lucide-react'
 import { updateLeadStatusAction, deleteLeadAction } from '../actions'
 import { toast } from 'react-hot-toast'
 
-export default function LeadResponseActions({ leadId, currentStatus, customerEmail, customerName }: { leadId: string, currentStatus: string, customerEmail: string, customerName: string }) {
+export default function LeadResponseActions({ leadId, currentStatus, customerEmail, customerName: _customerName }: { leadId: string, currentStatus: string, customerEmail: string, customerName: string }) {
+  void _customerName
   const [status, setStatus] = useState(currentStatus)
   const router = useRouter()
   const [loading, setLoading] = useState(false)
