@@ -4,7 +4,9 @@ import React, { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { deleteLeadAction, updateLeadStatusAction } from './actions'
 
-export default function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
+import type { FormSubmission } from '@prisma/client'
+
+export default function LeadsClient({ initialLeads }: { initialLeads: FormSubmission[] }) {
   const [leads, setLeads] = useState(initialLeads)
   const [updating, setUpdating] = useState<string | null>(null)
 

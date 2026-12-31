@@ -1,11 +1,13 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
+import Image from 'next/image'
 import { createClient } from '@/utils/supabase/client'
 import { useRouter } from 'next/navigation'
-import { CheckCircle, Laptop, Brain, Cpu, Bot, Cloud, X } from 'lucide-react'
+import { CheckCircle, Laptop, Brain, Cpu, Cloud, X } from 'lucide-react'
 
-export function MultiStepQuoteForm({ actionUrl }: { actionUrl?: string }) {
+export function MultiStepQuoteForm({ actionUrl: _actionUrl }: { actionUrl?: string }) {
+  void _actionUrl
   const [step, setStep] = useState(1)
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null)
@@ -21,35 +23,42 @@ export function MultiStepQuoteForm({ actionUrl }: { actionUrl?: string }) {
   const [authLoading, setAuthLoading] = useState(false)
   const [showAuthModal, setShowAuthModal] = useState(false)
   
-  const [formData, setFormData] = useState<Record<string, any>>({
+  const [formData, setFormData] = useState<Record<string, string>>({
     service: '',
   })
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    const client = createClient()
+    client.auth.getSession().then(({ data: { session } }) => {
       setIsAuthenticated(!!session)
       setUserId(session?.user?.id || null)
     })
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
       setIsAuthenticated(!!session)
       setUserId(session?.user?.id || null)
     })
 
     const pending = localStorage.getItem('pending_quote_data')
+    let raf: number | undefined
     if (pending) {
       try {
-        const parsed = JSON.parse(pending)
-        setFormData(parsed)
-        setStep(3)
+        const parsed = JSON.parse(pending) as Record<string, string>
         localStorage.removeItem('pending_quote_data')
-      } catch (e) {}
+        raf = requestAnimationFrame(() => {
+          setFormData(parsed)
+          setStep(3)
+        })
+      } catch {}
     }
 
-    return () => subscription.unsubscribe()
+    return () => {
+      if (raf !== undefined) cancelAnimationFrame(raf)
+      subscription.unsubscribe()
+    }
   }, [])
 
-  const updateForm = (key: string, value: any) => setFormData(prev => ({ ...prev, [key]: value }))
+  const updateForm = (key: string, value: string) => setFormData(prev => ({ ...prev, [key]: value }))
 
   const nextStep = () => {
     if (step === 1) {
@@ -97,7 +106,7 @@ export function MultiStepQuoteForm({ actionUrl }: { actionUrl?: string }) {
       } else {
         setStatus('error')
       }
-    } catch (err) {
+    } catch {
       setStatus('error')
     }
   }
@@ -125,8 +134,8 @@ export function MultiStepQuoteForm({ actionUrl }: { actionUrl?: string }) {
       }
       setShowAuthModal(false)
       setStep(s => s + 1)
-    } catch (err: any) {
-      setAuthError(err.message || 'Authentication failed')
+    } catch (err: unknown) {
+      setAuthError(err instanceof Error ? err.message : 'Authentication failed')
     } finally {
       setAuthLoading(false)
     }
@@ -159,12 +168,12 @@ export function MultiStepQuoteForm({ actionUrl }: { actionUrl?: string }) {
 
   return (
     <>
-      <div style={{ background: '#0a0a0a', padding: '40px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.08)', maxWidth: '700px', margin: '0 auto', boxShadow: '0 20px 50px rgba(0,0,0,0.5)' }}>
+      <div style={{ background: '#0a0a0a', padding: 'clamp(20px, 4vw, 40px)', borderRadius: '4px 48px 4px 4px', border: '1px solid rgba(214,177,106,0.24)', maxWidth: '700px', margin: '0 auto', boxShadow: '0 20px 50px rgba(0,0,0,0.5)' }}>
         
         {/* 3-Step Progress Indicator */}
         <div style={{ display: 'flex', gap: '12px', marginBottom: '40px' }}>
           {[1, 2, 3].map(i => (
-            <div key={i} style={{ flex: 1, height: '4px', background: i <= step ? 'var(--acid)' : 'rgba(255,255,255,0.1)', borderRadius: '2px', transition: 'background 0.3s, box-shadow 0.3s', boxShadow: i <= step ? '0 0 10px rgba(255,92,42,0.5)' : 'none' }} />
+            <div key={i} style={{ flex: 1, height: '4px', background: i <= step ? 'var(--acid)' : 'rgba(255,255,255,0.1)', borderRadius: '2px', transition: 'background 0.3s, box-shadow 0.3s', boxShadow: i <= step ? '0 0 10px rgba(214,177,106,0.5)' : 'none' }} />
           ))}
         </div>
 
@@ -179,11 +188,13 @@ export function MultiStepQuoteForm({ actionUrl }: { actionUrl?: string }) {
                   { id: 'IoT / Embedded / Robotics', title: 'IoT / Embedded / Robotics', desc: 'Hardware, Sensors, Automation', icon: <Cpu size={24} strokeWidth={1.5} className="hover-orange-icon" /> },
                   { id: 'Cloud / DevOps', title: 'Cloud / DevOps', desc: 'AWS/GCP/Azure, CI/CD, Scaling', icon: <Cloud size={24} strokeWidth={1.5} className="hover-orange-icon" /> },
                 ].map(svc => (
-                  <div 
+                  <button
+                    type="button"
+                    aria-pressed={formData.service === svc.id}
                     key={svc.id}
                     onClick={() => setFormData({ ...formData, service: svc.id })}
                     style={{
-                      background: formData.service === svc.id ? 'rgba(255,92,42,0.1)' : 'rgba(255,255,255,0.02)',
+                      background: formData.service === svc.id ? 'rgba(214,177,106,0.1)' : 'rgba(255,255,255,0.02)',
                       border: formData.service === svc.id ? '1px solid var(--acid)' : '1px solid rgba(255,255,255,0.08)',
                       padding: '20px',
                       borderRadius: '12px',
@@ -191,7 +202,8 @@ export function MultiStepQuoteForm({ actionUrl }: { actionUrl?: string }) {
                       transition: 'all 0.2s ease',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: '10px'
+                      gap: '10px',
+                      textAlign: 'left'
                     }}
                   >
                     <div style={{ fontSize: '24px' }}>{svc.icon}</div>
@@ -199,7 +211,7 @@ export function MultiStepQuoteForm({ actionUrl }: { actionUrl?: string }) {
                       <div style={{ color: '#fff', fontWeight: 500, fontSize: '15px', marginBottom: '4px' }}>{svc.title}</div>
                       <div style={{ color: '#F5F1EA', fontSize: '12px', lineHeight: 1.4 }}>{svc.desc}</div>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -244,7 +256,7 @@ export function MultiStepQuoteForm({ actionUrl }: { actionUrl?: string }) {
                 </>
               )}
 
-              {formData.service === 'IoT / Embedded' && (
+              {formData.service === 'IoT / Embedded / Robotics' && (
                 <>
                   <input type="text" placeholder="Hardware Type" value={formData.hardwareType || ''} onChange={e => updateForm('hardwareType', e.target.value)} style={inputStyle} />
                   <input type="text" placeholder="Sensors Required" value={formData.sensors || ''} onChange={e => updateForm('sensors', e.target.value)} style={inputStyle} />
@@ -345,8 +357,8 @@ export function MultiStepQuoteForm({ actionUrl }: { actionUrl?: string }) {
             <p style={{ color: '#F5F1EA', fontSize: '14px', marginBottom: '25px', lineHeight: 1.5 }}>Please log in or create an account to proceed with your quote request.</p>
             
             <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
-              <button onClick={() => { setAuthMode('signin'); setAuthError(''); }} style={{ flex: 1, padding: '10px', background: authMode === 'signin' ? 'rgba(255,92,42,0.1)' : 'transparent', border: authMode === 'signin' ? '1px solid var(--acid)' : '1px solid #333', color: authMode === 'signin' ? 'var(--acid)' : '#aaa', borderRadius: '6px', cursor: 'pointer' }}>Sign In</button>
-              <button onClick={() => { setAuthMode('signup'); setAuthError(''); }} style={{ flex: 1, padding: '10px', background: authMode === 'signup' ? 'rgba(255,92,42,0.1)' : 'transparent', border: authMode === 'signup' ? '1px solid var(--acid)' : '1px solid #333', color: authMode === 'signup' ? 'var(--acid)' : '#aaa', borderRadius: '6px', cursor: 'pointer' }}>Create Account</button>
+              <button onClick={() => { setAuthMode('signin'); setAuthError(''); }} style={{ flex: 1, padding: '10px', background: authMode === 'signin' ? 'rgba(214,177,106,0.1)' : 'transparent', border: authMode === 'signin' ? '1px solid var(--acid)' : '1px solid #333', color: authMode === 'signin' ? 'var(--acid)' : '#aaa', borderRadius: '6px', cursor: 'pointer' }}>Sign In</button>
+              <button onClick={() => { setAuthMode('signup'); setAuthError(''); }} style={{ flex: 1, padding: '10px', background: authMode === 'signup' ? 'rgba(214,177,106,0.1)' : 'transparent', border: authMode === 'signup' ? '1px solid var(--acid)' : '1px solid #333', color: authMode === 'signup' ? 'var(--acid)' : '#aaa', borderRadius: '6px', cursor: 'pointer' }}>Create Account</button>
             </div>
 
             <form onSubmit={handleAuthAndContinue} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
@@ -363,7 +375,7 @@ export function MultiStepQuoteForm({ actionUrl }: { actionUrl?: string }) {
                 <div style={{ flex: 1, height: '1px', background: '#333' }} />
               </div>
               <button type="button" onClick={handleGoogleAuth} style={{ padding: '12px', background: '#fff', color: '#000', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
-                <img src="https://www.google.com/favicon.ico" alt="Google" style={{ width: '16px', height: '16px' }} />
+                <Image src="https://www.google.com/favicon.ico" alt="Google" width={16} height={16} unoptimized />
                 Continue with Google
               </button>
             </form>

@@ -26,8 +26,6 @@ export const viewport: Viewport = {
   themeColor: "#050505",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export const metadata: Metadata = {
@@ -127,7 +125,7 @@ export default function RootLayout({
           },
           success: {
             iconTheme: {
-              primary: '#D4FF3E',
+              primary: '#D6B16A',
               secondary: '#000',
             }
           }

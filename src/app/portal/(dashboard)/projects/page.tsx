@@ -43,13 +43,13 @@ export default async function CustomerProjectsPage() {
           alignItems: 'center',
           gap: '6px',
           padding: '10px 20px',
-          background: '#FF5A2A',
+          background: '#D6B16A',
           color: '#fff',
           borderRadius: '8px',
           fontSize: '13px',
           fontWeight: 600,
           textDecoration: 'none',
-          boxShadow: '0 4px 14px rgba(255, 90, 42, 0.3)'
+          boxShadow: '0 4px 14px rgba(214,177,106, 0.3)'
         }}>
           Request a Quote &rarr;
         </Link>
@@ -57,14 +57,14 @@ export default async function CustomerProjectsPage() {
 
       {projects.length === 0 ? (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '1px dashed #1e1e1e', borderRadius: '16px', padding: '64px 24px', textAlign: 'center', background: 'rgba(255,255,255,0.01)', minHeight: '400px' }}>
-          <div style={{ width: '56px', height: '56px', borderRadius: '14px', background: 'rgba(255,90,42,0.08)', border: '1px solid rgba(255,90,42,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
-            <FolderKanban size={24} style={{ color: '#FF5A2A' }} />
+          <div style={{ width: '56px', height: '56px', borderRadius: '14px', background: 'rgba(214,177,106,0.08)', border: '1px solid rgba(214,177,106,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
+            <FolderKanban size={24} style={{ color: '#D6B16A' }} />
           </div>
           <h2 style={{ fontSize: '17px', fontWeight: 600, color: '#ededed', margin: '0 0 8px' }}>No Active Projects</h2>
           <p style={{ fontSize: '13px', color: '#555', maxWidth: '360px', lineHeight: 1.6, margin: '0 0 24px' }}>
-            You don't have any active projects being tracked. Once your quote is approved, your project will appear here.
+            You don&apos;t have any active projects being tracked. Once your quote is approved, your project will appear here.
           </p>
-          <Link href="/portal/quotes" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '10px 20px', background: '#FF5A2A', color: '#fff', borderRadius: '8px', fontSize: '13px', fontWeight: 600, textDecoration: 'none' }}>
+          <Link href="/portal/quotes" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '10px 20px', background: '#D6B16A', color: '#08090B', borderRadius: '8px', fontSize: '13px', fontWeight: 600, textDecoration: 'none' }}>
             Request a Quote <ArrowRight size={14} />
           </Link>
         </div>
@@ -98,10 +98,10 @@ export default async function CustomerProjectsPage() {
               <div style={{ padding: '20px 24px', borderBottom: '1px solid #111' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                   <span style={{ fontSize: '12px', color: '#555' }}>Overall Progress</span>
-                  <span style={{ fontSize: '13px', fontWeight: 700, color: '#FF5A2A' }}>{project.progress}%</span>
+                  <span style={{ fontSize: '13px', fontWeight: 700, color: '#D6B16A' }}>{project.progress}%</span>
                 </div>
                 <div style={{ width: '100%', height: '6px', background: '#111', borderRadius: '3px', overflow: 'hidden' }}>
-                  <div style={{ width: `${project.progress}%`, height: '100%', background: 'linear-gradient(90deg, #FF5A2A, #ff8c00)', borderRadius: '3px', transition: 'width 1s ease' }} />
+                  <div style={{ width: `${project.progress}%`, height: '100%', background: 'linear-gradient(90deg, #D6B16A, #D6B16A)', borderRadius: '3px', transition: 'width 1s ease' }} />
                 </div>
               </div>
 

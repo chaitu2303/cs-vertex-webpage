@@ -5,15 +5,6 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { Stars } from '@react-three/drei'
 import * as THREE from 'three'
 
-interface Node3D {
-  x: number
-  y: number
-  z: number
-  vx: number
-  vy: number
-  vz: number
-}
-
 function NetworkBackground({ intensity = 0 }: { intensity: number }) {
   const pointsRef = useRef<THREE.Points>(null)
   const linesRef  = useRef<THREE.LineSegments>(null)

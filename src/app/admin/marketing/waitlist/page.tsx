@@ -18,7 +18,7 @@ export default async function WaitlistAdminPage() {
         </div>
         <div className="bg-[#111] px-4 py-2 rounded-lg border border-[#222]">
           <span className="text-gray-400 text-sm mr-2">Total Signups:</span>
-          <span className="text-[#FF6B2C] font-bold">{waitlist.length}</span>
+          <span className="text-[#D6B16A] font-bold">{waitlist.length}</span>
         </div>
       </div>
 

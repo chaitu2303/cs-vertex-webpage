@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 
 // Labeled technology nodes floating in the outer sphere layer
 const LABELED_TECHS = [
@@ -239,15 +239,15 @@ export function TechOrbit() {
       // Projects robot parts so they face straight ahead with tilt and breathing
       const rotateAndProjectRobot = (p: { x: number; y: number; z: number }): Point3D => {
         // Apply breathing Y offset
-        let py = p.y + robotBreathingY;
+        const py = p.y + robotBreathingY;
 
         // Rotate around Y-axis (robotAngleY)
-        let x1 = p.x * robotCosY - p.z * robotSinY;
-        let z1 = p.x * robotSinY + p.z * robotCosY;
+        const x1 = p.x * robotCosY - p.z * robotSinY;
+        const z1 = p.x * robotSinY + p.z * robotCosY;
 
         // Rotate around X-axis (robotAngleX)
-        let y1 = py * robotCosX - z1 * robotSinX;
-        let z2 = py * robotSinX + z1 * robotCosX;
+        const y1 = py * robotCosX - z1 * robotSinX;
+        const z2 = py * robotSinX + z1 * robotCosX;
 
         const scale = (focalLength / (focalLength + z2)) * (width < 600 ? width / 550 : 1);
         return {
@@ -268,15 +268,15 @@ export function TechOrbit() {
         const oSin = Math.sin(orbitAngle);
 
         // Orbit calculation around Y-axis
-        let ox = node.baseX * oCos - node.baseZ * oSin;
-        let oz = node.baseX * oSin + node.baseZ * oCos;
-        let oy = node.baseY;
+        const ox = node.baseX * oCos - node.baseZ * oSin;
+        const oz = node.baseX * oSin + node.baseZ * oCos;
+        const oy = node.baseY;
 
         // Apply mouse tilt rotation
-        let rx = ox * cosY - oz * sinY;
-        let rz = ox * sinY + oz * cosY;
-        let ry = oy * cosX - rz * sinX;
-        let rz2 = oy * sinX + rz * cosX;
+        const rx = ox * cosY - oz * sinY;
+        const rz = ox * sinY + oz * cosY;
+        const ry = oy * cosX - rz * sinX;
+        const rz2 = oy * sinX + rz * cosX;
 
         const scale = (focalLength / (focalLength + rz2)) * (width < 600 ? width / 550 : 1);
         node.projX = centerX + rx * scale;
@@ -344,7 +344,7 @@ export function TechOrbit() {
           // Draw node dot
           ctx.beginPath();
           ctx.arc(node.projX, node.projY, size, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 92, 42, ${alpha})`;
+          ctx.fillStyle = `rgba(214,177,106, ${alpha})`;
           ctx.fill();
 
           // Draw label
@@ -406,10 +406,10 @@ export function TechOrbit() {
         [4, 5], [5, 6], [6, 7], [7, 4], // front
         [0, 4], [1, 5], [2, 6], [3, 7]  // sides
       ];
-      drawWireframe(head, headEdges, "rgba(255, 92, 42, 0.55)", 1.2);
+      drawWireframe(head, headEdges, "rgba(214,177,106, 0.55)", 1.2);
       
       // Draw transparent head backplate shading
-      ctx.fillStyle = "rgba(255, 92, 42, 0.03)";
+      ctx.fillStyle = "rgba(214,177,106, 0.03)";
       ctx.beginPath();
       ctx.moveTo(head[4].projX, head[4].projY);
       ctx.lineTo(head[5].projX, head[5].projY);
@@ -426,7 +426,7 @@ export function TechOrbit() {
         // Draw glow ring
         ctx.beginPath();
         ctx.arc(eye.projX, eye.projY, eyeRadius * 1.8 * eyePulse, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255, 92, 42, 0.12)";
+        ctx.fillStyle = "rgba(214,177,106, 0.12)";
         ctx.fill();
 
         // Draw solid core
@@ -545,7 +545,7 @@ export function TechOrbit() {
           const grad = ctx.createLinearGradient(hand.projX, hand.projY, nearestNode.projX, nearestNode.projY);
           grad.addColorStop(0, "rgba(255, 255, 255, 0.85)");
           grad.addColorStop(0.3, "rgba(92, 125, 248, 0.6)");
-          grad.addColorStop(1, "rgba(255, 92, 42, 0)");
+          grad.addColorStop(1, "rgba(214,177,106, 0)");
           
           ctx.strokeStyle = grad;
           ctx.lineWidth = 1.8 * hand.scale;

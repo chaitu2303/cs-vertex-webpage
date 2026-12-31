@@ -4,7 +4,11 @@ import React, { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { updateTicketStatusAction, deleteTicketAction } from './actions'
 
-export default function TicketsClient({ initialTickets }: { initialTickets: any[] }) {
+import type { SupportTicket, Customer } from '@prisma/client'
+
+type TicketWithCustomer = SupportTicket & { customer?: Customer | null }
+
+export default function TicketsClient({ initialTickets }: { initialTickets: TicketWithCustomer[] }) {
   const [tickets, setTickets] = useState(initialTickets)
   const [updating, setUpdating] = useState<string | null>(null)
 

@@ -1,12 +1,10 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
-import { Settings, Globe, Bell, Shield, Database, Mail, Upload, Loader2, CheckCircle } from 'lucide-react'
+import { Globe, Bell, Shield, Database, Upload, Loader2, CheckCircle } from 'lucide-react'
 
 export default function AdminSettingsPage() {
   const [msmePdf, setMsmePdf] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [saving, setSaving] = useState(false)
   const [uploadStatus, setUploadStatus] = useState<'idle'|'uploading'|'success'|'error'>('idle')
   
   useEffect(() => {
@@ -64,7 +62,7 @@ export default function AdminSettingsPage() {
         {/* Site Info */}
         <div className="rounded-xl border border-[#222] bg-[#0a0a0a] p-6">
           <div className="flex items-center gap-3 mb-6">
-            <Globe size={18} className="text-[#FF5A2A]" />
+            <Globe size={18} className="text-[#D6B16A]" />
             <h2 className="text-[15px] font-semibold text-[#ededed]">Site Information</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -85,7 +83,7 @@ export default function AdminSettingsPage() {
         {/* MSME Settings */}
         <div className="rounded-xl border border-[#222] bg-[#0a0a0a] p-6">
           <div className="flex items-center gap-3 mb-6">
-            <Shield size={18} className="text-[#FF5A2A]" />
+            <Shield size={18} className="text-[#D6B16A]" />
             <h2 className="text-[15px] font-semibold text-[#ededed]">MSME & Legal Settings</h2>
           </div>
           
@@ -131,7 +129,7 @@ export default function AdminSettingsPage() {
         {/* Notifications */}
         <div className="rounded-xl border border-[#222] bg-[#0a0a0a] p-6">
           <div className="flex items-center gap-3 mb-6">
-            <Bell size={18} className="text-[#FF5A2A]" />
+            <Bell size={18} className="text-[#D6B16A]" />
             <h2 className="text-[15px] font-semibold text-[#ededed]">Notification Preferences</h2>
           </div>
           <div className="flex flex-col gap-4">
@@ -145,7 +143,7 @@ export default function AdminSettingsPage() {
                   <p style={{ fontSize: '13px', color: '#ededed', fontWeight: 600 }}>{n.label}</p>
                   <p style={{ fontSize: '12px', color: '#666', marginTop: '2px' }}>{n.desc}</p>
                 </div>
-                <div style={{ width: '40px', height: '22px', background: '#FF5A2A', borderRadius: '11px', position: 'relative', cursor: 'pointer' }}>
+                <div style={{ width: '40px', height: '22px', background: '#D6B16A', borderRadius: '11px', position: 'relative', cursor: 'pointer' }}>
                   <div style={{ position: 'absolute', right: '3px', top: '3px', width: '16px', height: '16px', background: '#fff', borderRadius: '50%' }} />
                 </div>
               </div>
@@ -156,7 +154,7 @@ export default function AdminSettingsPage() {
         {/* Security */}
         <div className="rounded-xl border border-[#222] bg-[#0a0a0a] p-6">
           <div className="flex items-center gap-3 mb-6">
-            <Shield size={18} className="text-[#FF5A2A]" />
+            <Shield size={18} className="text-[#D6B16A]" />
             <h2 className="text-[15px] font-semibold text-[#ededed]">Security</h2>
           </div>
           <div className="flex flex-col gap-3">
@@ -165,7 +163,7 @@ export default function AdminSettingsPage() {
                 <p style={{ fontSize: '13px', color: '#ededed', fontWeight: 600 }}>Admin Password</p>
                 <p style={{ fontSize: '12px', color: '#666' }}>Last changed: Never</p>
               </div>
-              <button style={{ padding: '8px 16px', background: 'rgba(255,90,42,0.1)', border: '1px solid rgba(255,90,42,0.25)', color: '#FF5A2A', borderRadius: '8px', fontSize: '12px', cursor: 'pointer' }}>Change</button>
+              <button style={{ padding: '8px 16px', background: 'rgba(214,177,106,0.1)', border: '1px solid rgba(214,177,106,0.25)', color: '#D6B16A', borderRadius: '8px', fontSize: '12px', cursor: 'pointer' }}>Change</button>
             </div>
             <div className="p-4 rounded-lg bg-[#111] border border-[#1e1e1e] flex items-center justify-between">
               <div>
@@ -180,7 +178,7 @@ export default function AdminSettingsPage() {
         {/* Database */}
         <div className="rounded-xl border border-[#222] bg-[#0a0a0a] p-6">
           <div className="flex items-center gap-3 mb-6">
-            <Database size={18} className="text-[#FF5A2A]" />
+            <Database size={18} className="text-[#D6B16A]" />
             <h2 className="text-[15px] font-semibold text-[#ededed]">Database</h2>
           </div>
           <div className="grid grid-cols-2 gap-4">

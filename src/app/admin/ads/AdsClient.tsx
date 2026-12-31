@@ -3,8 +3,10 @@
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 
-export default function AdsClient({ initialAds }: { initialAds: any[] }) {
-  const [ads, setAds] = useState(initialAds)
+import type { Advertisement } from '@prisma/client'
+
+export default function AdsClient({ initialAds }: { initialAds: Advertisement[] }) {
+  const [ads] = useState(initialAds)
   const [isAdding, setIsAdding] = useState(false)
 
   return (

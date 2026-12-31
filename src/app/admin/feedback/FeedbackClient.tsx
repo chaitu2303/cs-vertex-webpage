@@ -5,7 +5,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Trash2, Edit2, X } from 'lucide-react'
 import { addTestimonialAction, deleteTestimonialAction, updateTestimonialAction } from './actions'
 
-export default function FeedbackClient({ initialFeedback }: { initialFeedback: any[] }) {
+import type { Testimonial } from '@prisma/client'
+
+export default function FeedbackClient({ initialFeedback }: { initialFeedback: Testimonial[] }) {
   const [feedback, setFeedback] = useState(initialFeedback)
   const [isAdding, setIsAdding] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -31,8 +33,8 @@ export default function FeedbackClient({ initialFeedback }: { initialFeedback: a
       }
     } else {
       const res = await addTestimonialAction(fd)
-      if (res.success) {
-        setFeedback([res.data, ...feedback])
+      if (res.success && res.data) {
+        setFeedback([res.data as Testimonial, ...feedback])
       }
     }
     
@@ -52,7 +54,7 @@ export default function FeedbackClient({ initialFeedback }: { initialFeedback: a
     }
   }
 
-  const handleEdit = (fb: any) => {
+  const handleEdit = (fb: Testimonial) => {
     setFormData({ clientName: fb.clientName, company: fb.company || '', feedback: fb.feedback, rating: fb.rating, published: fb.published })
     setEditingId(fb.id)
     setIsAdding(true)

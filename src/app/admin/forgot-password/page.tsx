@@ -1,7 +1,6 @@
 "use client"
 
 import React, { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -31,7 +30,7 @@ export default function AdminForgotPassword() {
       } else {
         setError(data.error || 'Failed to send reset link.')
       }
-    } catch (err: any) {
+    } catch {
       setError('Network error. Please check your connection and try again.')
     } finally {
       setLoading(false)

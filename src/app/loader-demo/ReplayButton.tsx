@@ -16,7 +16,7 @@ export function ReplayButton() {
         bottom: '24px',
         left: '24px',
         zIndex: 10000000,
-        background: '#FF6A00',
+        background: '#D6B16A',
         color: '#ffffff',
         border: 'none',
         borderRadius: '30px',
@@ -34,11 +34,11 @@ export function ReplayButton() {
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.transform = 'scale(1.06) translateY(-2px)'
-        e.currentTarget.style.backgroundColor = '#ff8022'
+        e.currentTarget.style.backgroundColor = '#D6B16A'
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.transform = 'scale(1) translateY(0)'
-        e.currentTarget.style.backgroundColor = '#FF6A00'
+        e.currentTarget.style.backgroundColor = '#D6B16A'
       }}
     >
       <RefreshCw size={14} strokeWidth={2} /> REPLAY PRELOADER

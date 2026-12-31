@@ -5,7 +5,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Trash2, Edit2, X } from 'lucide-react'
 import { addWorkshopAction, deleteWorkshopAction, updateWorkshopAction } from '../actions'
 
-export default function WorkshopsClient({ initialWorkshops }: { initialWorkshops: any[] }) {
+import type { Workshop } from '@prisma/client'
+
+export default function WorkshopsClient({ initialWorkshops }: { initialWorkshops: Workshop[] }) {
   const [workshops, setWorkshops] = useState(initialWorkshops)
   const [isAdding, setIsAdding] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -25,10 +27,10 @@ export default function WorkshopsClient({ initialWorkshops }: { initialWorkshops
     if (editingId) {
       fd.append('id', editingId)
       const res = await updateWorkshopAction(fd)
-      if (res.success) setWorkshops(workshops.map(w => w.id === editingId ? { ...w, ...formData } : w))
+      if (res.success) setWorkshops(workshops.map(w => w.id === editingId ? { ...w, ...formData, seats: formData.seats ? Number(formData.seats) : null, date: formData.date ? new Date(formData.date) : null } : w))
     } else {
       const res = await addWorkshopAction(fd)
-      if (res.success) setWorkshops([res.data, ...workshops])
+      if (res.success && res.data) setWorkshops([res.data as Workshop, ...workshops])
     }
     
     setIsAdding(false)
@@ -45,15 +47,15 @@ export default function WorkshopsClient({ initialWorkshops }: { initialWorkshops
     if (res.success) setWorkshops(workshops.filter(w => w.id !== id))
   }
 
-  const handleEdit = (item: any) => {
+  const handleEdit = (item: Workshop) => {
     setFormData({ 
       title: item.title, 
-      description: item.description,
+      description: item.description || '',
       date: item.date ? new Date(item.date).toISOString().split('T')[0] : '',
-      time: item.time,
-      speaker: item.speaker,
-      mode: item.mode,
-      seats: item.seats.toString(),
+      time: item.time || '',
+      speaker: item.speaker || '',
+      mode: item.mode || '',
+      seats: item.seats != null ? item.seats.toString() : '',
       banner: item.banner || '',
       status: item.status,
       published: item.published 
@@ -164,7 +166,7 @@ export default function WorkshopsClient({ initialWorkshops }: { initialWorkshops
               workshops.map(w => (
                 <tr key={w.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
                   <td style={{ padding: '16px 24px', color: '#fff', fontWeight: 500 }}>{w.title}</td>
-                  <td style={{ padding: '16px 24px', color: '#ccc' }}>{new Date(w.date).toLocaleDateString()}</td>
+                  <td style={{ padding: '16px 24px', color: '#ccc' }}>{w.date ? new Date(w.date).toLocaleDateString() : 'TBA'}</td>
                   <td style={{ padding: '16px 24px', color: '#aaa' }}>{w.status}</td>
                   <td style={{ padding: '16px 24px', color: w.published ? 'var(--acid)' : '#ff4444' }}>{w.published ? 'Published' : 'Draft'}</td>
                   <td style={{ padding: '16px 24px', textAlign: 'right', display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>

@@ -5,7 +5,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Trash2, Edit2, X, GripVertical } from 'lucide-react'
 import { addServiceAction, deleteServiceAction, updateServiceAction, reorderServicesAction } from './actions'
 
-export default function ServicesClient({ initialServices }: { initialServices: any[] }) {
+import type { Service } from '@prisma/client'
+
+export default function ServicesClient({ initialServices }: { initialServices: Service[] }) {
   const [services, setServices] = useState(initialServices)
   const [isAdding, setIsAdding] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -29,8 +31,8 @@ export default function ServicesClient({ initialServices }: { initialServices: a
       }
     } else {
       const res = await addServiceAction(fd)
-      if (res.success) {
-        setServices([res.data, ...services])
+      if (res.success && res.data) {
+        setServices([res.data as Service, ...services])
       }
     }
     
@@ -50,7 +52,7 @@ export default function ServicesClient({ initialServices }: { initialServices: a
     }
   }
 
-  const handleEdit = (srv: any) => {
+  const handleEdit = (srv: Service) => {
     setFormData({ title: srv.title, icon: srv.icon || '' })
     setEditingId(srv.id)
     setIsAdding(true)
@@ -64,7 +66,7 @@ export default function ServicesClient({ initialServices }: { initialServices: a
     }
   }
 
-  const handleDragOver = (e: React.DragEvent, index: number) => {
+  const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault()
     if (e.dataTransfer) {
       e.dataTransfer.dropEffect = 'move'
@@ -158,7 +160,7 @@ export default function ServicesClient({ initialServices }: { initialServices: a
                   key={srv.id} 
                   draggable
                   onDragStart={(e) => handleDragStart(e, index)}
-                  onDragOver={(e) => handleDragOver(e, index)}
+                  onDragOver={(e) => handleDragOver(e)}
                   onDrop={(e) => handleDrop(e, index)}
                   style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', transition: 'background 0.2s', opacity: draggedIndex === index ? 0.5 : 1 }} 
                   className="hover:bg-white/5"

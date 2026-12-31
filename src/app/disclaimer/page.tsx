@@ -26,8 +26,8 @@ export default function DisclaimerPage() {
 
       <section id="no-guarantees">
         <h2><span>02</span>No Guarantees</h2>
-        <p>CS Vertex does not guarantee uninterrupted access to or the continuous availability of this website. We do not warrant that the website will be error-free, secure, or free from viruses or other harmful components. While we take all reasonable measures to maintain the website's performance and reliability, technical issues may occasionally arise.</p>
-        <p>We do not guarantee specific business outcomes, revenue growth, performance improvements, or technical results from using our services. Each project is unique, and results depend on many factors including the client's industry, target audience, content quality, implementation quality, and ongoing maintenance.</p>
+        <p>CS Vertex does not guarantee uninterrupted access to or the continuous availability of this website. We do not warrant that the website will be error-free, secure, or free from viruses or other harmful components. While we take all reasonable measures to maintain the website&apos;s performance and reliability, technical issues may occasionally arise.</p>
+        <p>We do not guarantee specific business outcomes, revenue growth, performance improvements, or technical results from using our services. Each project is unique, and results depend on many factors including the client&apos;s industry, target audience, content quality, implementation quality, and ongoing maintenance.</p>
         <p>Testimonials, case studies, and project examples featured on this website represent individual experiences and are not guarantees of future outcomes for other clients.</p>
       </section>
 
@@ -83,7 +83,7 @@ export default function DisclaimerPage() {
           <li>Technical issues, viruses, or malware encountered while accessing this website.</li>
           <li>The conduct of any third party accessible through this website.</li>
         </ul>
-        <p>CS Vertex's total liability in any circumstances shall not exceed the amount paid by you for the specific service or product giving rise to the claim. This limitation applies whether the claim is based on warranty, contract, tort, or any other legal theory.</p>
+        <p>CS Vertex&apos;s total liability in any circumstances shall not exceed the amount paid by you for the specific service or product giving rise to the claim. This limitation applies whether the claim is based on warranty, contract, tort, or any other legal theory.</p>
       </section>
 
       <section id="contact">

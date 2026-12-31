@@ -35,8 +35,8 @@ export default async function VerifyPage({
     <div style={{ backgroundColor: 'var(--paper)', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header />
       
-      <main style={{ flex: 1, paddingTop: '140px', paddingBottom: '120px' }}>
-        <div className="container-1400" style={{ maxWidth: '800px', margin: '0 auto' }}>
+      <main style={{ flex: 1, paddingTop: '120px', paddingBottom: '120px', paddingLeft: '20px', paddingRight: '20px' }}>
+        <div className="container-1400" style={{ maxWidth: '800px', margin: '0 auto', width: '100%' }}>
           
           <div style={{ textAlign: 'center', marginBottom: '60px' }}>
             <h1 style={{ fontSize: 'clamp(36px, 5vw, 48px)', color: 'var(--ink)', fontWeight: 800, marginBottom: '16px' }}>
@@ -48,50 +48,25 @@ export default async function VerifyPage({
           </div>
 
           {/* Search Box */}
-          <div style={{ 
-            background: 'white', 
-            padding: '10px', 
-            borderRadius: '100px', 
-            boxShadow: '0 10px 30px rgba(0,0,0,0.05)',
-            border: '1px solid rgba(0,0,0,0.05)',
-            display: 'flex',
-            marginBottom: '40px'
-          }}>
-            <form action="/verify" method="GET" style={{ display: 'flex', width: '100%' }}>
-              <div style={{ display: 'flex', alignItems: 'center', paddingLeft: '20px', color: '#888' }}>
-                <Search size={20} />
+          <div className="verify-search-box">
+            <form action="/verify" method="GET" className="verify-search-form">
+              <div className="verify-input-row">
+                <span className="verify-search-icon" aria-hidden="true">
+                  <Search size={20} />
+                </span>
+                <input
+                  type="text"
+                  name="id"
+                  defaultValue={idParam || ''}
+                  placeholder="e.g. CSV-2026-0001"
+                  required
+                  aria-label="Certificate ID"
+                  className="verify-search-input"
+                />
               </div>
-              <input 
-                type="text" 
-                name="id"
-                defaultValue={idParam || ''}
-                placeholder="e.g. CSV-2026-0001" 
-                required
-                style={{ 
-                  flex: 1, 
-                  border: 'none', 
-                  outline: 'none', 
-                  padding: '16px 20px',
-                  fontSize: '18px',
-                  background: 'transparent',
-                  color: 'var(--ink)'
-                }}
-              />
-              <button 
+              <button
                 type="submit"
-                style={{ 
-                  background: 'var(--acid)', 
-                  color: 'black', 
-                  border: 'none', 
-                  borderRadius: '100px',
-                  padding: '0 32px',
-                  fontSize: '16px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'transform 0.2s, box-shadow 0.2s',
-                }}
-                onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'}
-                onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}
+                className="verify-submit-btn"
               >
                 Verify Certificate
               </button>
@@ -111,11 +86,23 @@ export default async function VerifyPage({
               {certificate ? (
                 <>
                   <div style={{ textAlign: 'center', marginBottom: '30px' }}>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '80px', height: '80px', borderRadius: '50%', background: 'rgba(34, 197, 94, 0.1)', color: '#22c55e', marginBottom: '20px' }}>
-                      <CheckCircle size={40} />
-                    </div>
-                    <h2 style={{ fontSize: '24px', color: '#111', fontWeight: 700, margin: '0 0 8px 0' }}>Certificate Verified</h2>
-                    <p style={{ color: '#22c55e', fontWeight: 600, margin: 0 }}>This is a valid CS Vertex Certificate.</p>
+                    {certificate.status === 'Valid' ? (
+                      <>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '80px', height: '80px', borderRadius: '50%', background: 'rgba(34, 197, 94, 0.1)', color: '#22c55e', marginBottom: '20px' }}>
+                          <CheckCircle size={40} />
+                        </div>
+                        <h2 style={{ fontSize: '24px', color: '#111', fontWeight: 700, margin: '0 0 8px 0' }}>Certificate Verified</h2>
+                        <p style={{ color: '#22c55e', fontWeight: 600, margin: 0 }}>This is a valid CS Vertex Certificate.</p>
+                      </>
+                    ) : (
+                      <>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '80px', height: '80px', borderRadius: '50%', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', marginBottom: '20px' }}>
+                          <XCircle size={40} />
+                        </div>
+                        <h2 style={{ fontSize: '24px', color: '#111', fontWeight: 700, margin: '0 0 8px 0' }}>Certificate Revoked</h2>
+                        <p style={{ color: '#ef4444', fontWeight: 600, margin: 0 }}>Status: {certificate.status}. Please contact CS Vertex support.</p>
+                      </>
+                    )}
                   </div>
 
                   <div style={{ background: '#fcfcfc', borderRadius: '16px', padding: '30px', border: '1px solid rgba(0,0,0,0.05)', marginBottom: '30px' }}>
@@ -126,7 +113,7 @@ export default async function VerifyPage({
                       </div>
                       <div>
                         <span style={{ display: 'block', fontSize: '13px', color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' }}>Certificate ID</span>
-                        <span style={{ fontSize: '18px', color: '#FF6B2C', fontWeight: 600, fontFamily: 'var(--mono)' }}>{certificate.certificateId}</span>
+                        <span style={{ fontSize: '18px', color: '#D6B16A', fontWeight: 600, fontFamily: 'var(--mono)' }}>{certificate.certificateId}</span>
                       </div>
                       <div style={{ gridColumn: '1 / -1' }}>
                         <span style={{ display: 'block', fontSize: '13px', color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' }}>Course / Program</span>
@@ -141,7 +128,7 @@ export default async function VerifyPage({
                       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                         <div>
                           <span style={{ display: 'block', fontSize: '13px', color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' }}>Issued By</span>
-                          <span style={{ fontSize: '18px', color: '#111', fontWeight: 600 }}>CS Vertex Pvt. Ltd.</span>
+                          <span style={{ fontSize: '18px', color: '#111', fontWeight: 600 }}>CS VERTEX</span>
                         </div>
                         <div style={{ width: '1px', height: '30px', background: 'rgba(0,0,0,0.1)' }}></div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -157,31 +144,19 @@ export default async function VerifyPage({
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', gap: '16px', justifyContent: 'center' }}>
+                  <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
                     <a 
                       href={certificate.fileUrl} 
                       target="_blank" 
                       rel="noopener noreferrer"
-                      style={{ 
-                        display: 'flex', alignItems: 'center', gap: '8px',
-                        padding: '14px 28px', background: '#111', color: 'white', borderRadius: '12px',
-                        textDecoration: 'none', fontWeight: 600, transition: 'background 0.2s'
-                      }}
-                      onMouseOver={e => e.currentTarget.style.background = '#000'}
-                      onMouseOut={e => e.currentTarget.style.background = '#111'}
+                      className="verify-view-btn"
                     >
                       <FileText size={18} /> View Certificate
                     </a>
                     <a 
                       href={certificate.fileUrl} 
                       download 
-                      style={{ 
-                        display: 'flex', alignItems: 'center', gap: '8px',
-                        padding: '14px 28px', background: 'transparent', color: '#111', borderRadius: '12px',
-                        border: '1px solid #ddd', textDecoration: 'none', fontWeight: 600, transition: 'background 0.2s'
-                      }}
-                      onMouseOver={e => e.currentTarget.style.background = '#f5f5f5'}
-                      onMouseOut={e => e.currentTarget.style.background = 'transparent'}
+                      className="verify-dl-btn"
                     >
                       <Download size={18} /> Download PDF
                     </a>
@@ -194,10 +169,10 @@ export default async function VerifyPage({
                   </div>
                   <h2 style={{ fontSize: '24px', color: '#111', fontWeight: 700, margin: '0 0 12px 0' }}>Certificate Not Found</h2>
                   <p style={{ color: '#666', fontSize: '16px', margin: '0 0 24px 0', lineHeight: 1.6 }}>
-                    We couldn't find a certificate matching the ID <strong>"{idParam}"</strong>.<br />
+                    We couldn&apos;t find a certificate matching the ID <strong>&ldquo;{idParam}&rdquo;</strong>.<br />
                     Please check the ID and try again, or contact CS Vertex support.
                   </p>
-                  <Link href="/contact" style={{ color: '#FF6B2C', fontWeight: 600, textDecoration: 'none' }}>
+                  <Link href="/#quote" style={{ color: '#D6B16A', fontWeight: 600, textDecoration: 'none' }}>
                     Contact Support →
                   </Link>
                 </div>
@@ -211,6 +186,77 @@ export default async function VerifyPage({
       <Footer />
       
       <style>{`
+        .verify-search-box {
+          background: white;
+          padding: 10px;
+          border-radius: 100px;
+          box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+          border: 1px solid rgba(0,0,0,0.05);
+          margin-bottom: 40px;
+        }
+        .verify-search-form {
+          display: flex;
+          width: 100%;
+          gap: 10px;
+          align-items: stretch;
+        }
+        .verify-input-row {
+          display: flex;
+          align-items: center;
+          flex: 1;
+          min-width: 0;
+        }
+        .verify-search-icon {
+          display: flex;
+          align-items: center;
+          padding-left: 18px;
+          color: #888;
+          flex-shrink: 0;
+        }
+        .verify-search-input {
+          flex: 1;
+          min-width: 0;
+          width: 100%;
+          border: none;
+          outline: none;
+          padding: 16px 14px;
+          font-size: 16px;
+          background: transparent;
+          color: var(--ink);
+        }
+        .verify-submit-btn {
+          background: var(--acid);
+          color: black;
+          border: none;
+          border-radius: 100px;
+          padding: 14px 32px;
+          font-size: 16px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: transform 0.2s, box-shadow 0.2s;
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+        .verify-submit-btn:hover { transform: translateY(-2px); }
+        .verify-view-btn {
+          display: flex; align-items: center; gap: 8px;
+          padding: 14px 28px; background: #111; color: white; border-radius: 12px;
+          text-decoration: none; font-weight: 600; transition: background 0.2s;
+        }
+        .verify-view-btn:hover { background: #000; }
+        .verify-dl-btn {
+          display: flex; align-items: center; gap: 8px;
+          padding: 14px 28px; background: transparent; color: #111; border-radius: 12px;
+          border: 1px solid #ddd; text-decoration: none; font-weight: 600; transition: background 0.2s;
+        }
+        .verify-dl-btn:hover { background: #f5f5f5; }
+        @media (max-width: 600px) {
+          .verify-search-box { border-radius: 20px; padding: 12px; }
+          .verify-search-form { flex-direction: column; }
+          .verify-search-icon { padding-left: 8px; }
+          .verify-search-input { padding: 12px 10px; font-size: 15px; }
+          .verify-submit-btn { width: 100%; border-radius: 14px; padding: 14px 20px; font-size: 15px; }
+        }
         @keyframes fadeInUp {
           from { opacity: 0; transform: translateY(20px); }
           to { opacity: 1; transform: translateY(0); }

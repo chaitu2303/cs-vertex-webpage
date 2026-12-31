@@ -5,7 +5,9 @@ import { updateProfile } from '../../actions'
 import { ArrowLeft, Save } from 'lucide-react'
 import Link from 'next/link'
 
-export default function ProfileClient({ customer, userEmail }: { customer: any, userEmail: string }) {
+import type { Customer } from '@prisma/client'
+
+export default function ProfileClient({ customer, userEmail }: { customer: Customer | null, userEmail: string }) {
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState('')

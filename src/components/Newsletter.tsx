@@ -32,7 +32,7 @@ export function Newsletter({ actionUrl }: { actionUrl: string }) {
       } else {
         setStatus('error')
       }
-    } catch (err) {
+    } catch {
       setStatus('error')
     }
   }

@@ -22,7 +22,7 @@ export default function TermsConditionsPage() {
         <h2><span>01</span>Introduction</h2>
         <p>Welcome to CS Vertex. These Terms & Conditions outline the rules and regulations for the use of the CS Vertex website, our software development services, embedded hardware solutions, and any related applications or platforms operated by us.</p>
         <p>By accessing this website or engaging our services, we assume you accept these Terms & Conditions in full. Do not continue to use CS Vertex if you do not agree to take all of the terms and conditions stated on this page.</p>
-        <p>These terms constitute a legally binding agreement made between you, whether personally or on behalf of an entity ("you" or "Client"), and CS Vertex ("Company", "we", "us", or "our"), concerning your access to and use of our services and platform.</p>
+        <p>These terms constitute a legally binding agreement made between you, whether personally or on behalf of an entity (&ldquo;you&rdquo; or &ldquo;Client&rdquo;), and CS Vertex (&ldquo;Company&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;), concerning your access to and use of our services and platform.</p>
       </section>
 
       <section id="services">
@@ -50,12 +50,12 @@ export default function TermsConditionsPage() {
         <h2><span>05</span>Payment & Billing</h2>
         <p>Payment terms for specific projects, retainers, or SaaS offerings will be explicitly detailed in your corresponding invoice or service contract. Unless otherwise specified, all invoices are payable within the timeframe stated on the document.</p>
         <p>We reserve the right to suspend or terminate services, including hosting and ongoing maintenance, if accounts are severely delinquent. Late payments may incur interest charges as permitted by applicable law.</p>
-        <p>All fees are exclusive of all taxes, levies, or duties imposed by taxing authorities, and you shall be responsible for payment of all such taxes, levies, or duties, excluding only taxes based solely on CS Vertex's income.</p>
+        <p>All fees are exclusive of all taxes, levies, or duties imposed by taxing authorities, and you shall be responsible for payment of all such taxes, levies, or duties, excluding only taxes based solely on CS Vertex&apos;s income.</p>
       </section>
 
       <section id="confidentiality">
         <h2><span>06</span>Confidentiality</h2>
-        <p>Both parties agree to hold each other's proprietary or confidential information in strict confidence. "Confidential Information" shall include, but is not limited to, trade secrets, business plans, technical data, source code, and customer lists.</p>
+        <p>Both parties agree to hold each other&apos;s proprietary or confidential information in strict confidence. &ldquo;Confidential Information&rdquo; shall include, but is not limited to, trade secrets, business plans, technical data, source code, and customer lists.</p>
         <p>Confidential Information shall not be disclosed to any third party without prior written consent, except to employees or contractors who need to know the information to fulfill the obligations of our service agreement.</p>
         <p>This confidentiality obligation shall survive the termination of any service agreement or the cessation of your use of our platform.</p>
       </section>
@@ -83,7 +83,7 @@ export default function TermsConditionsPage() {
 
       <section id="changes">
         <h2><span>10</span>Changes to Terms</h2>
-        <p>We reserve the right, at our sole discretion, to modify or replace these Terms at any time. If a revision is material, we will try to provide at least 30 days' notice prior to any new terms taking effect. What constitutes a material change will be determined at our sole discretion.</p>
+        <p>We reserve the right, at our sole discretion, to modify or replace these Terms at any time. If a revision is material, we will try to provide at least 30 days&apos; notice prior to any new terms taking effect. What constitutes a material change will be determined at our sole discretion.</p>
         <p>By continuing to access or use our Service after those revisions become effective, you agree to be bound by the revised terms. If you do not agree to the new terms, please stop using the Service.</p>
         <p>We encourage clients to review this page periodically for any updates regarding our operational terms and conditions.</p>
       </section>

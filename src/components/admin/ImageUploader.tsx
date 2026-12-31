@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useRef, useState } from 'react'
+import Image from 'next/image'
 import { Upload, ImageIcon } from 'lucide-react'
 
 interface ImageUploaderProps {
@@ -47,7 +48,7 @@ export function ImageUploader({ onUploadSuccess, currentImage }: ImageUploaderPr
     <div className="image-uploader flex flex-col gap-3">
       <div className="current-image-preview flex items-center gap-4">
         {currentImage ? (
-          <img src={currentImage} alt="Current" className="w-20 h-20 rounded-lg object-contain bg-[#1a1a1a] border border-[#333]" />
+          <Image src={currentImage} alt="Current" width={80} height={80} unoptimized className="w-20 h-20 rounded-lg object-contain bg-[#1a1a1a] border border-[#333]" />
         ) : (
           <div className="w-20 h-20 rounded-lg bg-[#1a1a1a] border border-[#333] flex items-center justify-center">
             <ImageIcon size={32} opacity={0.5} />

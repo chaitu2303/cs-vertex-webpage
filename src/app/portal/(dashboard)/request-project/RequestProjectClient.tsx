@@ -5,7 +5,11 @@ import { requestProject } from '../../actions'
 import { ArrowLeft, Send } from 'lucide-react'
 import Link from 'next/link'
 
-export default function RequestProjectClient({ customer, userEmail }: { customer: any, userEmail: string }) {
+import type { Customer } from '@prisma/client'
+
+export default function RequestProjectClient({ customer: _customer, userEmail: _userEmail }: { customer: Customer | null, userEmail: string }) {
+  void _customer
+  void _userEmail
   const [submitting, setSubmitting] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -78,7 +82,7 @@ export default function RequestProjectClient({ customer, userEmail }: { customer
           </div>
 
           <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'flex-end' }}>
-            <button type="submit" disabled={submitting} style={{ background: '#FF5A2A', color: '#fff', padding: '14px 32px', borderRadius: '10px', border: 'none', fontWeight: 600, fontSize: '15px', display: 'inline-flex', alignItems: 'center', gap: '10px', cursor: submitting ? 'not-allowed' : 'pointer', opacity: submitting ? 0.7 : 1 }}>
+            <button type="submit" disabled={submitting} style={{ background: '#D6B16A', color: '#08090B', padding: '14px 32px', borderRadius: '10px', border: 'none', fontWeight: 600, fontSize: '15px', display: 'inline-flex', alignItems: 'center', gap: '10px', cursor: submitting ? 'not-allowed' : 'pointer', opacity: submitting ? 0.7 : 1 }}>
               {submitting ? 'Submitting...' : <><Send size={16} /> Submit Request</>}
             </button>
           </div>

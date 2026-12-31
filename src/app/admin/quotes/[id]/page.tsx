@@ -6,9 +6,10 @@ import QuoteResponseActions from './QuoteResponseActions'
 
 
 
-export default async function QuoteDetail({ params }: { params: { id: string } }) {
+export default async function QuoteDetail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
   const quote = await prisma.quote.findUnique({
-    where: { id: params.id },
+    where: { id },
     include: { customer: true }
   })
 

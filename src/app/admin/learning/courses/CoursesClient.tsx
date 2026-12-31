@@ -5,7 +5,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Trash2, Edit2, X } from 'lucide-react'
 import { addCourseAction, deleteCourseAction, updateCourseAction } from '../actions'
 
-export default function CoursesClient({ initialCourses }: { initialCourses: any[] }) {
+import type { Course } from '@prisma/client'
+
+export default function CoursesClient({ initialCourses }: { initialCourses: Course[] }) {
   const [courses, setCourses] = useState(initialCourses)
   const [isAdding, setIsAdding] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -28,7 +30,7 @@ export default function CoursesClient({ initialCourses }: { initialCourses: any[
       if (res.success) setCourses(courses.map(c => c.id === editingId ? { ...c, ...formData } : c))
     } else {
       const res = await addCourseAction(fd)
-      if (res.success) setCourses([res.data, ...courses])
+      if (res.success && res.data) setCourses([res.data as Course, ...courses])
     }
     
     setIsAdding(false)
@@ -45,15 +47,15 @@ export default function CoursesClient({ initialCourses }: { initialCourses: any[
     if (res.success) setCourses(courses.filter(c => c.id !== id))
   }
 
-  const handleEdit = (course: any) => {
+  const handleEdit = (course: Course) => {
     setFormData({ 
       title: course.title, 
-      description: course.description,
+      description: course.description || '',
       duration: course.duration, 
-      level: course.level,
-      syllabus: course.syllabus,
-      price: course.price,
-      trainer: course.trainer,
+      level: course.level || '',
+      syllabus: course.syllabus || '',
+      price: course.price || '',
+      trainer: course.trainer || '',
       banner: course.banner || '',
       published: course.published 
     })

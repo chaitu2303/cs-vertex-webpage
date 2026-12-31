@@ -1,11 +1,27 @@
 "use client"
 
 import React, { useEffect, useState } from 'react'
-import { Briefcase, GraduationCap, Users, Bell, Search, Edit2, Trash2 } from 'lucide-react'
+import { Briefcase, GraduationCap, Users, Bell, Edit2 } from 'lucide-react'
+
+interface RecruitmentRow {
+  id: string
+  title?: string
+  department?: string
+  location?: string
+  type?: string
+  status?: string
+  fullName?: string
+  name?: string
+  email?: string
+  phone?: string
+  interest?: string
+  createdAt?: string
+  [key: string]: unknown
+}
 
 export default function RecruitmentDashboard() {
   const [activeTab, setActiveTab] = useState('jobs')
-  const [data, setData] = useState<any[]>([])
+  const [data, setData] = useState<RecruitmentRow[]>([])
   const [loading, setLoading] = useState(false)
 
   const fetchData = async (tab: string) => {
@@ -28,7 +44,8 @@ export default function RecruitmentDashboard() {
   }
 
   useEffect(() => {
-    fetchData(activeTab)
+    const raf = requestAnimationFrame(() => { void fetchData(activeTab) })
+    return () => cancelAnimationFrame(raf)
   }, [activeTab])
 
   return (
@@ -50,7 +67,7 @@ export default function RecruitmentDashboard() {
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
-              activeTab === tab.id ? 'border-[#FF5A2A] text-[#FF5A2A]' : 'border-transparent text-[#888] hover:text-[#fff]'
+              activeTab === tab.id ? 'border-[#D6B16A] text-[#D6B16A]' : 'border-transparent text-[#888] hover:text-[#fff]'
             }`}
           >
             <tab.icon size={16} /> {tab.label}
@@ -67,7 +84,7 @@ export default function RecruitmentDashboard() {
               <h2 className="text-lg text-white font-medium capitalize">{activeTab.replace('-', ' ')}</h2>
               {/* Add buttons for Jobs and Internships */}
               {(activeTab === 'jobs' || activeTab === 'internships') && (
-                <button className="bg-[#FF5A2A] text-white px-4 py-2 rounded-lg text-sm font-medium">
+                <button className="bg-[#D6B16A] text-white px-4 py-2 rounded-lg text-sm font-medium">
                   Add New
                 </button>
               )}

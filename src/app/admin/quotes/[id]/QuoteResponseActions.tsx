@@ -24,7 +24,7 @@ export default function QuoteResponseActions({ quoteId, customerId, currentStatu
       } else {
         alert('Failed to update quote.')
       }
-    } catch (err) {
+    } catch {
       alert('Network error.')
     } finally {
       setLoading(false)
@@ -108,7 +108,7 @@ export default function QuoteResponseActions({ quoteId, customerId, currentStatu
               } else {
                 alert('Failed to link invoice to quote.')
               }
-            } catch (err) {
+            } catch {
               alert('Error uploading invoice.')
             } finally {
               setLoading(false)

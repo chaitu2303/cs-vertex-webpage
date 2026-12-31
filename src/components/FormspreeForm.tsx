@@ -25,14 +25,14 @@ export function FormspreeForm({ formType, actionUrl }: { formType: string, actio
       } else {
         setStatus('error')
       }
-    } catch (err) {
+    } catch {
       setStatus('error')
     }
   }
 
   if (status === 'success') {
     return (
-      <div className="form-success" style={{ padding: '40px', background: 'rgba(255, 92, 42, 0.1)', border: '1px solid var(--acid)', borderRadius: '8px', textAlign: 'center' }}>
+      <div className="form-success" style={{ padding: '40px', background: 'rgba(214,177,106, 0.1)', border: '1px solid var(--acid)', borderRadius: '8px', textAlign: 'center' }}>
         <h3 style={{ color: 'var(--acid)', fontSize: '24px', marginBottom: '10px' }}>Request Received</h3>
         <p style={{ color: '#888' }}>Thank you for reaching out. Our enterprise team will review your details and contact you shortly.</p>
         <button onClick={() => setStatus('idle')} style={{ marginTop: '20px', padding: '10px 20px', background: 'transparent', border: '1px solid #555', color: '#fff', cursor: 'pointer' }}>Send Another</button>

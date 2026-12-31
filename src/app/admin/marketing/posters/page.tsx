@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
+import Image from 'next/image'
 import { Plus, Edit, Trash2, X, Save, Copy } from 'lucide-react'
 import { ImageUploader } from '@/components/admin/ImageUploader'
 
@@ -50,7 +51,8 @@ export default function PostersAdminPage() {
   }
 
   useEffect(() => {
-    fetchPosters()
+    const raf = requestAnimationFrame(() => { void fetchPosters() })
+    return () => cancelAnimationFrame(raf)
   }, [])
 
   const handleEdit = (p: Poster) => {
@@ -151,7 +153,7 @@ export default function PostersAdminPage() {
               <tr key={p.id} style={{ borderBottom: '1px solid #222' }}>
                 <td style={{ padding: '12px' }}>
                   {p.image ? (
-                    <img src={p.image} alt={p.title} style={{ width: '80px', height: '45px', objectFit: 'contain', background: '#000', borderRadius: '4px' }} />
+                    <Image src={p.image} alt={p.title} width={80} height={45} unoptimized style={{ width: '80px', height: '45px', objectFit: 'contain', background: '#000', borderRadius: '4px' }} />
                   ) : (
                     <div style={{ width: '80px', height: '45px', background: '#333', borderRadius: '4px' }} />
                   )}

@@ -30,12 +30,12 @@ export default async function ConsultationsPage() {
 
       {consults.length === 0 ? (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '1px dashed #1e1e1e', borderRadius: '16px', padding: '64px 24px', textAlign: 'center', background: 'rgba(255,255,255,0.01)', minHeight: '400px' }}>
-          <div style={{ width: '56px', height: '56px', borderRadius: '14px', background: 'rgba(255,90,42,0.08)', border: '1px solid rgba(255,90,42,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
-            <Video size={24} style={{ color: '#FF5A2A' }} />
+          <div style={{ width: '56px', height: '56px', borderRadius: '14px', background: 'rgba(214,177,106,0.08)', border: '1px solid rgba(214,177,106,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
+            <Video size={24} style={{ color: '#D6B16A' }} />
           </div>
           <h2 style={{ fontSize: '17px', fontWeight: 600, color: '#ededed', margin: '0 0 8px' }}>No consultations scheduled</h2>
           <p style={{ fontSize: '13px', color: '#555', maxWidth: '360px', lineHeight: 1.6, margin: 0 }}>
-            Consultation sessions booked by the CS Vertex team will appear here. Contact us at <span style={{ color: '#FF5A2A' }}>hello@csvertex.com</span> to book a session.
+            Consultation sessions booked by the CS Vertex team will appear here. Contact us at <span style={{ color: '#D6B16A' }}>hello@csvertex.com</span> to book a session.
           </p>
         </div>
       ) : (

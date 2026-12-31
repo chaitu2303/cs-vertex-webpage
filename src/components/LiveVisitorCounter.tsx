@@ -10,7 +10,7 @@ export function LiveVisitorCounter() {
   useEffect(() => {
     // Initial random number between 12 and 45
     let current = Math.floor(Math.random() * 33) + 12
-    setVisitors(current)
+    const raf = requestAnimationFrame(() => setVisitors(current))
 
     const interval = setInterval(() => {
       // Fluctuate by -2 to +3
@@ -19,7 +19,10 @@ export function LiveVisitorCounter() {
       setVisitors(current)
     }, 5000)
 
-    return () => clearInterval(interval)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearInterval(interval)
+    }
   }, [])
 
   if (visitors === 0) return null

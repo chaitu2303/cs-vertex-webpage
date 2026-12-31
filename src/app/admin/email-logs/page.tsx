@@ -4,8 +4,10 @@ import React, { useEffect, useState } from 'react'
 
 import { Mail, RefreshCw, AlertCircle, CheckCircle, Clock } from 'lucide-react'
 
+import type { EmailLog } from '@prisma/client'
+
 export default function EmailLogsPage() {
-  const [logs, setLogs] = useState<any[]>([])
+  const [logs, setLogs] = useState<EmailLog[]>([])
   const [loading, setLoading] = useState(true)
 
   const fetchLogs = async () => {
@@ -24,7 +26,8 @@ export default function EmailLogsPage() {
   }
 
   useEffect(() => {
-    fetchLogs()
+    const raf = requestAnimationFrame(() => { void fetchLogs() })
+    return () => cancelAnimationFrame(raf)
   }, [])
 
   return (

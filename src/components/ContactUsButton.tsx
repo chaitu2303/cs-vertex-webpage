@@ -13,7 +13,7 @@ export function ContactUsButton() {
       value: 'hello@csvertex.com',
       icon: <Mail size={24} strokeWidth={1.5} />,
       link: 'mailto:hello@csvertex.com',
-      color: '#ff5c2a'
+      color: '#D6B16A'
     },
     {
       name: 'WhatsApp Chat',
@@ -80,7 +80,7 @@ export function ContactUsButton() {
               borderRadius: '20px',
               width: '100%',
               maxWidth: '500px',
-              boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5), 0 0 40px rgba(255,92,42,0.1)',
+              boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5), 0 0 40px rgba(214,177,106,0.1)',
               position: 'relative'
             }}
           >
@@ -105,7 +105,7 @@ export function ContactUsButton() {
             </button>
 
             <h3 style={{ fontSize: 'clamp(20px, 5vw, 24px)', fontWeight: 500, color: '#fff', marginBottom: '10px', fontFamily: 'var(--sans)' }}>
-              Let's Connect
+              Let&apos;s Connect
             </h3>
             <p style={{ color: '#888', fontSize: '14px', marginBottom: '24px', fontFamily: 'var(--sans)', lineHeight: 1.5 }}>
               Choose your preferred channel to get in touch with the CS Vertex team. We typically respond within a few hours.
@@ -131,8 +131,8 @@ export function ContactUsButton() {
                     boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
                   }}
                   onMouseEnter={e => {
-                    e.currentTarget.style.background = 'rgba(255,92,42,0.05)'
-                    e.currentTarget.style.borderColor = 'rgba(255,92,42,0.3)'
+                    e.currentTarget.style.background = 'rgba(214,177,106,0.05)'
+                    e.currentTarget.style.borderColor = 'rgba(214,177,106,0.3)'
                     e.currentTarget.style.transform = 'translateY(-2px)'
                   }}
                   onMouseLeave={e => {

@@ -2,7 +2,8 @@
 
 
 import React, { useState, useEffect } from 'react'
-import { Plus, Edit, Trash2, X, Check, Save } from 'lucide-react'
+import Image from 'next/image'
+import { Plus, Edit, Trash2, X, Save } from 'lucide-react'
 import { ImageUploader } from '@/components/admin/ImageUploader'
 
 interface Course {
@@ -40,7 +41,8 @@ export default function CoursesAdminPage() {
   }
 
   useEffect(() => {
-    fetchCourses()
+    const raf = requestAnimationFrame(() => { void fetchCourses() })
+    return () => cancelAnimationFrame(raf)
   }, [])
 
   const handleEdit = (p: Course) => {
@@ -108,7 +110,7 @@ export default function CoursesAdminPage() {
             <div key={p.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', background: '#111', border: '1px solid #222', borderRadius: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                 {p.banner ? (
-                  <img src={p.banner} alt={p.title} style={{ width: '60px', height: '40px', borderRadius: '4px', objectFit: 'cover' }} />
+                  <Image src={p.banner} alt={p.title} width={60} height={40} unoptimized style={{ width: '60px', height: '40px', borderRadius: '4px', objectFit: 'cover' }} />
                 ) : (
                   <div style={{ width: '60px', height: '40px', borderRadius: '4px', background: '#333' }} />
                 )}

@@ -192,10 +192,10 @@ export function ClientsMarquee({ logos }: ClientsMarqueeProps) {
           font-weight: 600;
           letter-spacing: 0.22em;
           text-transform: uppercase;
-          color: rgba(255, 90, 42, 0.35);
+          color: rgba(214,177,106, 0.35);
           white-space: nowrap;
           padding: 5px 20px;
-          border: 1px solid rgba(255, 90, 42, 0.12);
+          border: 1px solid rgba(214,177,106, 0.12);
           border-radius: 3px;
           display: inline-flex;
           align-items: center;
@@ -203,8 +203,8 @@ export function ClientsMarquee({ logos }: ClientsMarqueeProps) {
           transition: color 0.4s, border-color 0.4s;
         }
         .marquee-placeholder-item:hover .csv-placeholder-text {
-          color: rgba(255, 90, 42, 0.7);
-          border-color: rgba(255, 90, 42, 0.3);
+          color: rgba(214,177,106, 0.7);
+          border-color: rgba(214,177,106, 0.3);
         }
         .csv-dot {
           font-size: 7px;
@@ -218,7 +218,7 @@ export function ClientsMarquee({ logos }: ClientsMarqueeProps) {
         /* Divider dots between items */
         .marquee-logo-item::after {
           content: '·';
-          color: rgba(255,90,42,0.3);
+          color: rgba(214,177,106,0.3);
           font-size: 18px;
           margin-left: 36px;
           display: inline-block;

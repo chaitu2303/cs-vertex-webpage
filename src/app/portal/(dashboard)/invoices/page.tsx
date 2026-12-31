@@ -42,10 +42,10 @@ export default async function InvoicesPage() {
         }}>
           <div style={{
             width: '56px', height: '56px', borderRadius: '14px',
-            background: 'rgba(255,90,42,0.08)', border: '1px solid rgba(255,90,42,0.15)',
+            background: 'rgba(214,177,106,0.08)', border: '1px solid rgba(214,177,106,0.15)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px',
           }}>
-            <CreditCard size={24} style={{ color: '#FF5A2A' }} />
+            <CreditCard size={24} style={{ color: '#D6B16A' }} />
           </div>
           <h2 style={{ fontSize: '17px', fontWeight: 600, color: '#ededed', margin: '0 0 8px' }}>
             No invoices yet
@@ -78,8 +78,8 @@ export default async function InvoicesPage() {
           {invoices.map(invoice => (
             <div key={invoice.id} style={{ background: '#0a0a0a', border: '1px solid #161616', borderRadius: '12px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(255,90,42,0.08)', border: '1px solid rgba(255,90,42,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <CreditCard size={18} style={{ color: '#FF5A2A' }} />
+                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(214,177,106,0.08)', border: '1px solid rgba(214,177,106,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <CreditCard size={18} style={{ color: '#D6B16A' }} />
                 </div>
                 <span style={{ fontSize: '11px', padding: '3px 10px', borderRadius: '20px', fontWeight: 600, background: 'rgba(16,185,129,0.1)', color: '#10b981' }}>Shared</span>
               </div>
@@ -89,8 +89,8 @@ export default async function InvoicesPage() {
               </div>
               <a href={invoice.fileUrl} target="_blank" rel="noopener noreferrer" style={{
                 display: 'flex', alignItems: 'center', gap: '6px',
-                padding: '9px 14px', background: 'rgba(255,90,42,0.08)',
-                border: '1px solid rgba(255,90,42,0.2)', color: '#FF5A2A',
+                padding: '9px 14px', background: 'rgba(214,177,106,0.08)',
+                border: '1px solid rgba(214,177,106,0.2)', color: '#D6B16A',
                 borderRadius: '8px', fontSize: '12px', fontWeight: 600, textDecoration: 'none',
                 transition: 'background 0.15s', justifyContent: 'center'
               }}>

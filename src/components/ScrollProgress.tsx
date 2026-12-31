@@ -33,10 +33,10 @@ export function ScrollProgress() {
       top: 0,
       left: 0,
       height: '4px',
-      background: 'linear-gradient(90deg, #FF5C2A, #F43F5E, #8B5CF6, #3B82F6)',
+      background: 'linear-gradient(90deg, #D6B16A, #F43F5E, #8B5CF6, #3B82F6)',
       width: `0%`,
       zIndex: 99999,
-      boxShadow: '0 0 15px rgba(255, 92, 42, 0.6)',
+      boxShadow: '0 0 15px rgba(214,177,106, 0.6)',
       transition: 'width 0.1s ease-out'
     }} />
   )

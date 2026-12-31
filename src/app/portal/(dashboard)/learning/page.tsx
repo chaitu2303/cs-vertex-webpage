@@ -32,13 +32,21 @@ export default async function StudentDashboardPage() {
     return { bg: 'rgba(245,158,11,0.1)', text: '#f59e0b' }
   }
 
-  const sections = [
+  type LearningApp = { id: string; status: string; createdAt: Date; title: string }
+  const sections: Array<{
+    title: string
+    icon: typeof GraduationCap
+    color: string
+    data: LearningApp[]
+    emptyMsg: string
+    browseHref: string
+    browseLabel: string
+  }> = [
     {
       title: 'Internship Applications',
       icon: GraduationCap,
-      color: '#FF5A2A',
-      data: internships,
-      getTitle: (a: any) => a.internship?.title || 'Unknown Internship',
+      color: '#D6B16A',
+      data: internships.map(a => ({ id: a.id, status: a.status, createdAt: a.createdAt, title: a.internship?.title || 'Unknown Internship' })),
       emptyMsg: 'No internship applications yet.',
       browseHref: '/learning/internships',
       browseLabel: 'Browse Internships',
@@ -47,8 +55,7 @@ export default async function StudentDashboardPage() {
       title: 'Course Registrations',
       icon: BookOpen,
       color: '#3b82f6',
-      data: courses,
-      getTitle: (a: any) => a.course?.title || 'Unknown Course',
+      data: courses.map(a => ({ id: a.id, status: a.status, createdAt: a.createdAt, title: a.course?.title || 'Unknown Course' })),
       emptyMsg: 'No course registrations yet.',
       browseHref: '/learning/courses',
       browseLabel: 'Browse Courses',
@@ -57,8 +64,7 @@ export default async function StudentDashboardPage() {
       title: 'Workshop Enrollments',
       icon: Wrench,
       color: '#8b5cf6',
-      data: workshops,
-      getTitle: (a: any) => a.workshop?.title || 'Unknown Workshop',
+      data: workshops.map(a => ({ id: a.id, status: a.status, createdAt: a.createdAt, title: a.workshop?.title || 'Unknown Workshop' })),
       emptyMsg: 'No workshop enrollments yet.',
       browseHref: '/learning/workshops',
       browseLabel: 'Browse Workshops',
@@ -73,7 +79,7 @@ export default async function StudentDashboardPage() {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        {sections.map(({ title, icon: Icon, color, data, getTitle, emptyMsg, browseHref, browseLabel }) => (
+        {sections.map(({ title, icon: Icon, color, data, emptyMsg, browseHref, browseLabel }) => (
           <div key={title} style={{ background: '#0a0a0a', border: '1px solid #161616', borderRadius: '14px', overflow: 'hidden' }}>
             <div style={{ padding: '16px 24px', borderBottom: '1px solid #111', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -97,7 +103,7 @@ export default async function StudentDashboardPage() {
               </div>
             ) : (
               <div>
-                {data.map((app: any, idx: number) => {
+                {data.map((app, idx: number) => {
                   const sc = statusStyle(app.status)
                   return (
                     <div key={app.id} style={{
@@ -107,7 +113,7 @@ export default async function StudentDashboardPage() {
                     }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <p style={{ fontSize: '14px', color: '#ededed', fontWeight: 500, margin: '0 0 3px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {getTitle(app)}
+                          {app.title}
                         </p>
                         <p style={{ fontSize: '11px', color: '#444', margin: 0 }}>Applied on {new Date(app.createdAt).toLocaleDateString()}</p>
                       </div>

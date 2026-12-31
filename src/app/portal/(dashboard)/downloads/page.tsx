@@ -31,10 +31,10 @@ export default function DownloadsPage() {
       }}>
         <div style={{
           width: '56px', height: '56px', borderRadius: '14px',
-          background: 'rgba(255,90,42,0.08)', border: '1px solid rgba(255,90,42,0.15)',
+          background: 'rgba(214,177,106,0.08)', border: '1px solid rgba(214,177,106,0.15)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px',
         }}>
-          <Download size={24} style={{ color: '#FF5A2A' }} />
+          <Download size={24} style={{ color: '#D6B16A' }} />
         </div>
         <h2 style={{ fontSize: '17px', fontWeight: 600, color: '#ededed', margin: '0 0 8px' }}>
           No downloads available

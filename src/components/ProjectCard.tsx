@@ -2,19 +2,69 @@
 
 import { useState, useEffect } from "react"
 import { createPortal } from "react-dom"
+import t from "./projects.module.css"
 import Image from "next/image"
-import { Code2, ExternalLink, FileText, Image as ImageIcon, X, CheckCircle, ArrowRight } from "lucide-react"
+import { Code2, ExternalLink, FileText, X } from "lucide-react"
 
-export function ProjectCard({ project }: { project: any }) {
+export interface ProjectCardData {
+  id: string
+  title: string
+  category?: string | null
+  shortSummary?: string | null
+  challenge?: string | null
+  solution?: string | null
+  technologies: string
+  impact?: string | null
+  objectives?: string | null
+  features?: string | null
+  outcomes?: string | null
+  useCase?: string | null
+  image?: string | null
+  galleryImages?: string | null
+  timeline?: string | null
+  github?: string | null
+  liveDemo?: string | null
+  documentation?: string | null
+  isFeatured?: boolean
+  published?: boolean
+  status?: string | null
+  showTechStack?: boolean
+  showStatus?: boolean
+}
+
+const LEGACY_PROJECT_IMAGE_MAP: Record<string, string> = {
+  '/assets/brochures/desh-property.png': '/assets/projects/deshproperty.png',
+  '/assets/brochures/food-chain.jpg': '/assets/projects/foodchain.png',
+  '/assets/hardware/smart-lpg.jpg': '/assets/projects/project-lpg.jpg',
+  '/assets/hardware/smart-gloves.jpg': '/assets/projects/project-gloves.jpg',
+  '/assets/hardware/smart-guest.png': '/assets/projects/project-guest.jpg',
+  '/assets/hardware/smart-glasses.jpg': '/assets/projects/project-glasses-face.jpg',
+  '/assets/hardware/fire-fighting.jpg': '/assets/projects/project-robot-fire.jpg',
+  '/assets/hardware/obstacle-avoiding.webp': '/assets/projects/project-robot-obstacle.jpg',
+}
+
+function resolveProjectImage(src?: string | null): string | null {
+  const trimmed = src?.trim()
+  if (!trimmed) return null
+  return LEGACY_PROJECT_IMAGE_MAP[trimmed] ?? trimmed
+}
+
+export function ProjectCard({ project }: { project: ProjectCardData }) {
   const [modalOpen, setModalOpen] = useState(false)
+  const [imgFailed, setImgFailed] = useState(false)
+  const projectImage = resolveProjectImage(project.image)
 
   // Parse gallery images
   let galleryImages: string[] = []
   if (project.galleryImages) {
     try {
       const parsed = JSON.parse(project.galleryImages)
-      if (Array.isArray(parsed)) galleryImages = parsed
-    } catch (e) {
+      if (Array.isArray(parsed)) {
+        galleryImages = parsed
+          .map((item) => (typeof item === 'string' ? resolveProjectImage(item) : null))
+          .filter((item): item is string => Boolean(item))
+      }
+    } catch {
       // ignore
     }
   }
@@ -34,56 +84,32 @@ export function ProjectCard({ project }: { project: any }) {
 
   return (
     <>
-      <div className="project-card group" onClick={() => setModalOpen(true)}>
-        <div className="project-image-wrapper">
-          {project.image ? (
-            <Image
-              src={project.image}
-              alt={project.title}
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-              className="project-image"
-            />
-          ) : (
-            <div className="project-image-placeholder">
-              <span className="text-white/20 text-xs tracking-widest uppercase">No Image</span>
-            </div>
-          )}
-          
-          <div className="project-hover-overlay">
-            <div className="hover-actions">
-              <span className="action-btn" title="View Details">
-                <ExternalLink size={18} />
-              </span>
-            </div>
-          </div>
+      <article className={t.card}>
+        <div className={t.media}>
+          {projectImage && !imgFailed
+            ? (
+              <Image
+                src={projectImage}
+                alt={project.title}
+                fill
+                unoptimized
+                sizes="(max-width: 860px) 100vw, 60vw"
+                style={{ objectFit: 'cover' }}
+                onError={() => setImgFailed(true)}
+              />
+            )
+            : <span>No image</span>}
         </div>
-
-        <div className="project-content">
-          <div className="project-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
-            <h3 className="project-title" style={{ margin: 0 }}>{project.title}</h3>
-            {project.isFeatured && <span className="featured-badge" style={{ borderRadius: '20px', padding: '2px 8px', background: 'var(--acid)', color: '#000', fontSize: '10px', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Featured</span>}
-          </div>
-          {project.category && (
-            <div className="project-card-categories" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
-              {project.category.split(',').filter(Boolean).map((cat: string, i: number) => (
-                <span key={i} className="category-badge" style={{ borderRadius: '20px', padding: '2px 8px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', fontSize: '10px', fontWeight: 600, color: '#aaa', textTransform: 'uppercase' }}>
-                  {cat.trim()}
-                </span>
-              ))}
-            </div>
+        <div className={t.body}>
+          <p className={t.meta}>{[project.isFeatured && 'Featured', project.category].filter(Boolean).join(' · ')}</p>
+          <h3>{project.title}</h3>
+          {project.shortSummary && <p className={t.summary}>{project.shortSummary}</p>}
+          {project.showTechStack && project.technologies && (
+            <ul className={t.tech}>{project.technologies.split(',').map((x: string) => <li key={x}>{x.trim()}</li>)}</ul>
           )}
-          {project.shortSummary && (
-            <p className="project-summary">{project.shortSummary}</p>
-          )}
-          
-          <div className="project-tech">
-            {project.technologies && project.technologies.split(',').map((tech: string, i: number) => (
-              <span key={i} className="tech-tag">{tech.trim()}</span>
-            ))}
-          </div>
+          <button type="button" className={t.open} onClick={() => setModalOpen(true)} aria-label={`View details: ${project.title}`}>View details →</button>
         </div>
-      </div>
+      </article>
 
       {modalOpen && createPortal(
         <div className="pm-overlay" onClick={() => setModalOpen(false)} role="dialog" aria-modal="true">
@@ -93,9 +119,9 @@ export function ProjectCard({ project }: { project: any }) {
             </button>
 
             <div className="pm-header">
-              {project.image && (
+              {projectImage && !imgFailed && (
                 <div className="pm-hero-image">
-                  <Image src={project.image} alt={project.title} fill style={{ objectFit: 'cover' }} />
+                  <Image src={projectImage} alt={project.title} fill unoptimized style={{ objectFit: 'cover' }} />
                   <div className="pm-hero-glow" />
                 </div>
               )}
@@ -157,7 +183,7 @@ export function ProjectCard({ project }: { project: any }) {
                 </div>
 
                 <div className="pm-side-col">
-                  {project.technologies && (
+                  {project.showTechStack && project.technologies && (
                     <section className="pm-section pm-card">
                       <h3 className="pm-heading-small">Tech Stack & Tools</h3>
                       <div className="pm-tags">
@@ -182,7 +208,7 @@ export function ProjectCard({ project }: { project: any }) {
                     </section>
                   )}
 
-                  {project.status && (
+                  {project.showStatus && project.status && (
                     <section className="pm-section pm-card">
                       <h3 className="pm-heading-small">Development Status</h3>
                       <p className="pm-text-small" style={{ color: project.status === 'Active' ? 'var(--acid)' : '#888' }}>{project.status}</p>
@@ -197,7 +223,7 @@ export function ProjectCard({ project }: { project: any }) {
                   <div className="pm-gallery">
                     {galleryImages.map((img, i) => (
                       <div key={i} className="pm-gallery-item">
-                        <Image src={img} alt={`${project.title} ${i+1}`} fill style={{ objectFit: 'cover' }} />
+                        <Image src={img} alt={`${project.title} ${i+1}`} fill unoptimized style={{ objectFit: 'cover' }} />
                       </div>
                     ))}
                   </div>
@@ -225,8 +251,8 @@ export function ProjectCard({ project }: { project: any }) {
 
         .project-card:hover {
           transform: translateY(-8px);
-          border-color: rgba(255, 92, 42, 0.3);
-          box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 20px rgba(255, 92, 42, 0.1);
+          border-color: rgba(214,177,106, 0.3);
+          box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 20px rgba(214,177,106, 0.1);
         }
 
         .project-image-wrapper {
@@ -379,14 +405,14 @@ export function ProjectCard({ project }: { project: any }) {
           max-width: 900px;
           max-height: 90vh;
           overflow-y: auto;
-          box-shadow: 0 40px 80px rgba(0,0,0,0.8), 0 0 40px rgba(255, 92, 42, 0.08);
+          box-shadow: 0 40px 80px rgba(0,0,0,0.8), 0 0 40px rgba(214,177,106, 0.08);
           animation: pmSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
           scrollbar-width: thin;
-          scrollbar-color: rgba(255,90,42,0.3) transparent;
+          scrollbar-color: rgba(214,177,106,0.3) transparent;
         }
         .pm-modal::-webkit-scrollbar { width: 6px; }
         .pm-modal::-webkit-scrollbar-track { background: transparent; }
-        .pm-modal::-webkit-scrollbar-thumb { background: rgba(255,90,42,0.3); border-radius: 10px; }
+        .pm-modal::-webkit-scrollbar-thumb { background: rgba(214,177,106,0.3); border-radius: 10px; }
         
         @keyframes pmSlideUp {
           from { opacity: 0; transform: translateY(20px) scale(0.98); }
@@ -454,7 +480,7 @@ export function ProjectCard({ project }: { project: any }) {
           text-transform: uppercase;
           letter-spacing: 0.1em;
           margin-bottom: 12px;
-          background: rgba(255,92,42,0.1);
+          background: rgba(214,177,106,0.1);
           padding: 6px 12px;
           border-radius: 4px;
         }
@@ -501,12 +527,12 @@ export function ProjectCard({ project }: { project: any }) {
           border-color: rgba(255,255,255,0.2);
         }
         .pm-btn-primary {
-          background: rgba(255,92,42,0.1);
-          border-color: rgba(255,92,42,0.3);
+          background: rgba(214,177,106,0.1);
+          border-color: rgba(214,177,106,0.3);
           color: var(--acid);
         }
         .pm-btn-primary:hover {
-          background: rgba(255,92,42,0.2);
+          background: rgba(214,177,106,0.2);
           border-color: var(--acid);
         }
 

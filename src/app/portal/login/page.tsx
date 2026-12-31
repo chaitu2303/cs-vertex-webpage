@@ -44,27 +44,28 @@ export default function LoginPage() {
   }
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', background: '#000', position: 'relative' }}>
-      <div style={{ width: '100%', maxWidth: '400px', padding: '40px', background: '#111', borderRadius: '12px', border: '1px solid #333', position: 'relative' }}>
-        <Link href="/" style={{ position: 'absolute', top: '15px', right: '15px', color: '#888' }}>
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', background: '#000', padding: '24px 20px', position: 'relative' }}>
+      <div style={{ width: '100%', maxWidth: '400px', padding: 'clamp(24px, 5vw, 40px)', background: '#111', borderRadius: '12px', border: '1px solid #333', position: 'relative', boxSizing: 'border-box' }}>
+        <Link href="/" aria-label="Back to home" style={{ position: 'absolute', top: '15px', right: '15px', color: '#888', minWidth: '32px', minHeight: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <X size={20} />
         </Link>
         <h1 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '10px', color: '#fff' }}>Welcome Back</h1>
         <p style={{ color: '#888', marginBottom: '30px', fontSize: '14px' }}>Log into your CS Vertex Client Portal</p>
         
-        {error && <div style={{ padding: '12px', background: 'rgba(255,0,0,0.1)', color: '#ff4444', marginBottom: '20px', borderRadius: '6px', fontSize: '13px' }}>{error}</div>}
+        {error && <div role="alert" style={{ padding: '12px', background: 'rgba(255,0,0,0.1)', color: '#ff4444', marginBottom: '20px', borderRadius: '6px', fontSize: '13px' }}>{error}</div>}
 
         <form action={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div>
-            <label style={{ display: 'block', fontSize: '12px', color: '#ccc', marginBottom: '8px' }}>Email Address</label>
-            <input name="email" type="email" required style={{ width: '100%', padding: '12px', background: '#000', border: '1px solid #333', color: '#fff', borderRadius: '6px' }} />
+            <label htmlFor="portal-login-email" style={{ display: 'block', fontSize: '12px', color: '#ccc', marginBottom: '8px' }}>Email Address</label>
+            <input id="portal-login-email" name="email" type="email" autoComplete="email" required style={{ width: '100%', padding: '12px', background: '#000', border: '1px solid #333', color: '#fff', borderRadius: '6px', boxSizing: 'border-box' }} />
           </div>
           <div>
-            <label style={{ display: 'block', fontSize: '12px', color: '#ccc', marginBottom: '8px' }}>Password</label>
+            <label htmlFor="portal-login-password" style={{ display: 'block', fontSize: '12px', color: '#ccc', marginBottom: '8px' }}>Password</label>
             <div style={{ position: 'relative', width: '100%' }}>
-              <input name="password" type={showPassword ? "text" : "password"} required style={{ width: '100%', padding: '12px 48px 12px 12px', background: '#000', border: '1px solid #333', color: '#fff', borderRadius: '6px', outline: 'none', boxSizing: 'border-box' }} />
+              <input id="portal-login-password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required style={{ width: '100%', padding: '12px 48px 12px 12px', background: '#000', border: '1px solid #333', color: '#fff', borderRadius: '6px', outline: 'none', boxSizing: 'border-box' }} />
               <button
                 type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPassword(!showPassword)}
                 style={{
                   position: 'absolute',
@@ -117,7 +118,7 @@ export default function LoginPage() {
         </button>
 
         <p style={{ marginTop: '30px', textAlign: 'center', color: '#888', fontSize: '13px' }}>
-          Don't have an account? <a href="/portal/signup" style={{ color: 'var(--acid)', textDecoration: 'none' }}>Create a new account</a>
+          Don&apos;t have an account? <Link href="/portal/signup" style={{ color: 'var(--acid)', textDecoration: 'none' }}>Create a new account</Link>
         </p>
       </div>
     </div>

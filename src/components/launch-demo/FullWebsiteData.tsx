@@ -16,13 +16,15 @@ import { LeadershipStats } from '@/components/LeadershipStats'
 import { TeamMemberCard } from '@/components/TeamMemberCard'
 import { EmptyState } from '@/components/EmptyState'
 
+import type { Service, Project, TeamMember, Announcement, Testimonial } from '@prisma/client'
+
 interface FullWebsiteDataProps {
   data: {
-    services: any[]
-    projects: any[]
-    team: any[]
-    announcements: any[]
-    testimonials: any[]
+    services: Service[]
+    projects: Project[]
+    team: TeamMember[]
+    announcements: Announcement[]
+    testimonials: Testimonial[]
   }
 }
 
@@ -114,7 +116,7 @@ export function FullWebsiteData({ data }: FullWebsiteDataProps) {
             <div className="cap-stage">
               <TechOrbit />
               <div className="cap-list">
-                 {services.map((service: any, index: number) => (
+                 {services.map((service, index: number) => (
                    <article key={service.id} className="cap-item">
                       <span>0{index + 1}</span>
                       <h3>{service.title}</h3>
@@ -173,7 +175,7 @@ export function FullWebsiteData({ data }: FullWebsiteDataProps) {
 
           {team && team.length > 0 ? (
             <div className="leadership-grid" style={{ display: 'grid', gap: '25px', margin: '0 auto', maxWidth: '1100px', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
-              {team.map((member: any) => (
+              {team.map((member) => (
                 <TeamMemberCard key={member.id} member={member} />
               ))}
             </div>

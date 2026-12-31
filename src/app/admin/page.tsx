@@ -2,25 +2,28 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import Link from 'next/link'
 import {
-  FolderKanban, Users, CheckCircle, FileText,
-  DollarSign, Activity, Globe, MessageSquare,
-  GraduationCap, Briefcase, Bell, TrendingUp,
+  FolderKanban, Users, FileText,
+  Activity, Globe, MessageSquare,
+  GraduationCap, Briefcase, Bell,
   ArrowUpRight, ArrowDownRight, RefreshCw, ExternalLink,
   Ticket, UserCheck, BookOpen, Award, Radio
 } from 'lucide-react'
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, PieChart, Pie, Cell, ComposedChart, Line
+  BarChart, Bar, Cell
 } from 'recharts'
 import { getAdminAnalytics } from './actions'
 
-const COLORS = ['#FF6B2C', '#5c7df8', '#22C55E', '#A855F7', '#EAB308', '#06B6D4']
+const COLORS = ['#D6B16A', '#5c7df8', '#22C55E', '#A855F7', '#EAB308', '#06B6D4']
 
 // Animated number counter
 function AnimatedCounter({ value, prefix = '', suffix = '' }: { value: number; prefix?: string; suffix?: string }) {
   const [display, setDisplay] = useState(0)
   useEffect(() => {
-    if (value === 0) { setDisplay(0); return }
+    if (value === 0) {
+      const raf = requestAnimationFrame(() => setDisplay(0))
+      return () => cancelAnimationFrame(raf)
+    }
     let start = 0
     const end = value
     const duration = 1200
@@ -68,7 +71,7 @@ function ParticleField() {
         if (p.y > canvas.height) p.y = 0
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(255, 107, 44, ${p.opacity})`
+        ctx.fillStyle = `rgba(214,177,106, ${p.opacity})`
         ctx.fill()
       })
       // Draw connecting lines
@@ -81,7 +84,7 @@ function ParticleField() {
             ctx.beginPath()
             ctx.moveTo(particles[i].x, particles[i].y)
             ctx.lineTo(particles[j].x, particles[j].y)
-            ctx.strokeStyle = `rgba(255, 107, 44, ${0.08 * (1 - dist / 100)})`
+            ctx.strokeStyle = `rgba(214,177,106, ${0.08 * (1 - dist / 100)})`
             ctx.lineWidth = 0.5
             ctx.stroke()
           }
@@ -96,7 +99,7 @@ function ParticleField() {
 }
 
 // 3D rotating ring loader
-function PulseRing({ size = 48, color = '#FF6B2C', value = 0, max = 100 }: { size?: number; color?: string; value?: number; max?: number }) {
+function PulseRing({ size = 48, color = '#D6B16A', value = 0, max = 100 }: { size?: number; color?: string; value?: number; max?: number }) {
   const pct = Math.min((value / Math.max(max, 1)) * 100, 100)
   const r = size / 2 - 4
   const circ = 2 * Math.PI * r
@@ -132,10 +135,10 @@ export default function AdminDashboard() {
   }, [])
 
   useEffect(() => {
-    loadData()
+    const raf = requestAnimationFrame(() => { void loadData() })
     const timer = setInterval(() => setTime(new Date()), 1000)
-    const autoRefresh = setInterval(() => loadData(), 60000) // auto refresh every 60s
-    return () => { clearInterval(timer); clearInterval(autoRefresh) }
+    const autoRefresh = setInterval(() => { void loadData() }, 60000) // auto refresh every 60s
+    return () => { cancelAnimationFrame(raf); clearInterval(timer); clearInterval(autoRefresh) }
   }, [loadData])
 
   const TABS = ['Overview', 'Site Manager', 'CRM & Sales', 'Academy', 'Support', 'Security Log']
@@ -152,9 +155,9 @@ export default function AdminDashboard() {
   if (loading) return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', flexDirection: 'column', gap: '20px' }}>
       <div style={{ position: 'relative', width: '80px', height: '80px' }}>
-        <div style={{ position: 'absolute', inset: 0, border: '2px solid rgba(255,107,44,0.2)', borderRadius: '50%', animation: 'spin 3s linear infinite' }} />
-        <div style={{ position: 'absolute', inset: '8px', border: '2px solid rgba(255,107,44,0.4)', borderRadius: '50%', animation: 'spin 2s linear infinite reverse' }} />
-        <div style={{ position: 'absolute', inset: '20px', background: '#FF6B2C', borderRadius: '50%', animation: 'pulse 1.5s ease-in-out infinite' }} />
+        <div style={{ position: 'absolute', inset: 0, border: '2px solid rgba(214,177,106,0.2)', borderRadius: '50%', animation: 'spin 3s linear infinite' }} />
+        <div style={{ position: 'absolute', inset: '8px', border: '2px solid rgba(214,177,106,0.4)', borderRadius: '50%', animation: 'spin 2s linear infinite reverse' }} />
+        <div style={{ position: 'absolute', inset: '20px', background: '#D6B16A', borderRadius: '50%', animation: 'pulse 1.5s ease-in-out infinite' }} />
       </div>
       <p style={{ color: '#666', fontSize: '14px', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Loading Analytics…</p>
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}`}</style>
@@ -166,7 +169,7 @@ export default function AdminDashboard() {
   const overviewCards = [
     {
       label: 'Total Page Views', value: data.viewsCount, growth: data.viewsGrowth,
-      icon: Globe, color: '#FF6B2C', link: '/admin/content', suffix: '',
+      icon: Globe, color: '#D6B16A', link: '/admin/content', suffix: '',
       sub: `${data.uniqueVisitorsCount} unique sessions`
     },
     {
@@ -200,7 +203,7 @@ export default function AdminDashboard() {
     <div style={{ paddingBottom: '60px' }}>
       <style>{`
         @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-        @keyframes glow { 0%,100%{box-shadow:0 0 20px rgba(255,107,44,0.2)} 50%{box-shadow:0 0 40px rgba(255,107,44,0.4)} }
+        @keyframes glow { 0%,100%{box-shadow:0 0 20px rgba(214,177,106,0.2)} 50%{box-shadow:0 0 40px rgba(214,177,106,0.4)} }
         @keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
         @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
         .card-3d { transition: transform 0.3s ease, box-shadow 0.3s ease; }
@@ -219,7 +222,7 @@ export default function AdminDashboard() {
       }} className="glow-ring">
         <ParticleField />
         {/* Gradient orb */}
-        <div style={{ position: 'absolute', top: '-60px', right: '-60px', width: '240px', height: '240px', background: 'radial-gradient(circle, rgba(255,107,44,0.12) 0%, transparent 70%)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', top: '-60px', right: '-60px', width: '240px', height: '240px', background: 'radial-gradient(circle, rgba(214,177,106,0.12) 0%, transparent 70%)', pointerEvents: 'none' }} />
         <div style={{ position: 'relative', zIndex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
@@ -231,14 +234,14 @@ export default function AdminDashboard() {
               </span>
             </div>
             <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#fff', margin: 0, letterSpacing: '-0.03em' }}>
-              CS Vertex <span style={{ color: '#FF6B2C' }}>Command Center</span>
+              CS Vertex <span style={{ color: '#D6B16A' }}>Command Center</span>
             </h1>
             <p style={{ fontSize: '13px', color: '#555', marginTop: '6px' }}>Real-time analytics and operations management</p>
           </div>
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
             {/* Live clock */}
-            <div style={{ background: 'rgba(255,107,44,0.08)', border: '1px solid rgba(255,107,44,0.2)', borderRadius: '14px', padding: '12px 18px', textAlign: 'center' }}>
-              <div style={{ fontSize: '22px', fontWeight: 700, color: '#FF6B2C', fontFamily: 'monospace', lineHeight: 1 }}>
+            <div style={{ background: 'rgba(214,177,106,0.08)', border: '1px solid rgba(214,177,106,0.2)', borderRadius: '14px', padding: '12px 18px', textAlign: 'center' }}>
+              <div style={{ fontSize: '22px', fontWeight: 700, color: '#D6B16A', fontFamily: 'monospace', lineHeight: 1 }}>
                 {time.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
               </div>
               <div style={{ fontSize: '10px', color: '#555', marginTop: '4px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
@@ -250,9 +253,9 @@ export default function AdminDashboard() {
               onClick={loadData}
               disabled={refreshing}
               style={{
-                background: refreshing ? 'rgba(255,107,44,0.05)' : 'rgba(255,107,44,0.1)',
-                border: '1px solid rgba(255,107,44,0.25)', borderRadius: '12px',
-                padding: '10px 16px', color: '#FF6B2C', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600
+                background: refreshing ? 'rgba(214,177,106,0.05)' : 'rgba(214,177,106,0.1)',
+                border: '1px solid rgba(214,177,106,0.25)', borderRadius: '12px',
+                padding: '10px 16px', color: '#D6B16A', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600
               }}
             >
               <RefreshCw size={14} style={{ animation: refreshing ? 'spin 1s linear infinite' : 'none' }} />
@@ -272,9 +275,9 @@ export default function AdminDashboard() {
             style={{
               padding: '8px 20px', borderRadius: '10px', fontSize: '13px', fontWeight: 600,
               border: 'none', cursor: 'pointer', whiteSpace: 'nowrap',
-              background: activeTab === tab ? '#FF6B2C' : 'transparent',
+              background: activeTab === tab ? '#D6B16A' : 'transparent',
               color: activeTab === tab ? '#fff' : '#555',
-              boxShadow: activeTab === tab ? '0 4px 14px rgba(255,107,44,0.3)' : 'none',
+              boxShadow: activeTab === tab ? '0 4px 14px rgba(214,177,106,0.3)' : 'none',
             }}
           >{tab}</button>
         ))}
@@ -344,7 +347,7 @@ export default function AdminDashboard() {
               { label: 'Consultations', value: data.consultationCount, color: '#34D399', icon: Radio },
               { label: 'Notify Me', value: data.notifyMeCount, color: '#FB923C', icon: Bell },
               { label: 'Announcements', value: data.announcementsCount, color: '#60A5FA', icon: Activity },
-            ].map((m, i) => (
+            ].map((m) => (
               <div key={m.label} style={{
                 background: '#0a0a0a', border: '1px solid #1a1a1a', borderRadius: '14px',
                 padding: '14px', display: 'flex', flexDirection: 'column', gap: '6px',
@@ -367,7 +370,7 @@ export default function AdminDashboard() {
                   <h3 style={{ color: '#fff', fontWeight: 700, fontSize: '16px', margin: 0 }}>Website Traffic — Last 7 Days</h3>
                   <p style={{ fontSize: '12px', color: '#555', marginTop: '4px' }}>Real page view counts from analytics table</p>
                 </div>
-                <span style={{ fontSize: '12px', color: '#FF6B2C', background: 'rgba(255,107,44,0.1)', padding: '4px 12px', borderRadius: '20px', border: '1px solid rgba(255,107,44,0.2)' }}>
+                <span style={{ fontSize: '12px', color: '#D6B16A', background: 'rgba(214,177,106,0.1)', padding: '4px 12px', borderRadius: '20px', border: '1px solid rgba(214,177,106,0.2)' }}>
                   Live Data
                 </span>
               </div>
@@ -375,8 +378,8 @@ export default function AdminDashboard() {
                 <AreaChart data={data.trafficTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#FF6B2C" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#FF6B2C" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#D6B16A" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#D6B16A" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#111" vertical={false} />
@@ -384,9 +387,9 @@ export default function AdminDashboard() {
                   <YAxis stroke="#333" fontSize={11} tickLine={false} axisLine={false} />
                   <Tooltip
                     contentStyle={{ backgroundColor: '#0d0d0d', border: '1px solid #222', borderRadius: '10px', fontSize: '13px' }}
-                    itemStyle={{ color: '#FF6B2C', fontWeight: 'bold' }}
+                    itemStyle={{ color: '#D6B16A', fontWeight: 'bold' }}
                   />
-                  <Area type="monotone" dataKey="visits" stroke="#FF6B2C" strokeWidth={2.5} fillOpacity={1} fill="url(#tg)" />
+                  <Area type="monotone" dataKey="visits" stroke="#D6B16A" strokeWidth={2.5} fillOpacity={1} fill="url(#tg)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -404,11 +407,11 @@ export default function AdminDashboard() {
                 {data.auditLogs.length > 0 ? data.auditLogs.map((log, i) => (
                   <div key={i} style={{
                     padding: '10px 12px', borderRadius: '10px', display: 'flex', gap: '10px', alignItems: 'flex-start',
-                    background: i === 0 ? 'rgba(255,107,44,0.04)' : 'transparent',
-                    borderLeft: i === 0 ? '2px solid #FF6B2C' : '2px solid transparent',
+                    background: i === 0 ? 'rgba(214,177,106,0.04)' : 'transparent',
+                    borderLeft: i === 0 ? '2px solid #D6B16A' : '2px solid transparent',
                     transition: 'background 0.2s'
                   }}>
-                    <Activity size={13} style={{ color: '#FF6B2C', marginTop: '2px', flexShrink: 0 }} />
+                    <Activity size={13} style={{ color: '#D6B16A', marginTop: '2px', flexShrink: 0 }} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: '13px', color: '#ccc', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {log.action}
@@ -428,7 +431,7 @@ export default function AdminDashboard() {
           <div style={{ background: '#0a0a0a', border: '1px solid #1a1a1a', borderRadius: '18px', padding: '24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
               <h3 style={{ color: '#fff', fontWeight: 700, fontSize: '16px', margin: 0 }}>Recent Quotes</h3>
-              <Link href="/admin/quotes" style={{ fontSize: '12px', color: '#FF6B2C', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <Link href="/admin/quotes" style={{ fontSize: '12px', color: '#D6B16A', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
                 View all <ExternalLink size={11} />
               </Link>
             </div>
@@ -442,11 +445,11 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.recentQuotes.length > 0 ? data.recentQuotes.map((q, i) => (
+                  {data.recentQuotes.length > 0 ? data.recentQuotes.map((q) => (
                     <tr key={q.id} style={{ borderBottom: '1px solid #0d0d0d' }}>
                       <td style={{ padding: '12px', color: '#ccc', fontWeight: 500 }}>{q.name}</td>
                       <td style={{ padding: '12px', color: '#888' }}>{q.service}</td>
-                      <td style={{ padding: '12px', color: '#FF6B2C', fontWeight: 600 }}>{q.budget}</td>
+                      <td style={{ padding: '12px', color: '#D6B16A', fontWeight: 600 }}>{q.budget}</td>
                       <td style={{ padding: '12px' }}>
                         <span style={{ background: `${getStatusColor(q.status)}15`, color: getStatusColor(q.status), padding: '2px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: 600 }}>
                           {q.status}
@@ -470,7 +473,7 @@ export default function AdminDashboard() {
           {/* Funnel stats */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '16px' }}>
             {[
-              { label: 'Total Quotes', value: data.quotesCount, color: '#FF6B2C' },
+              { label: 'Total Quotes', value: data.quotesCount, color: '#D6B16A' },
               { label: 'Pending Review', value: data.pendingQuotesCount, color: '#F59E0B' },
               { label: 'Approved', value: data.approvedQuotesCount, color: '#22C55E' },
               { label: 'Total Clients', value: data.customerCount, color: '#5c7df8' },
@@ -491,7 +494,7 @@ export default function AdminDashboard() {
             <ResponsiveContainer width="100%" height="80%">
               <BarChart
                 data={[
-                  { name: 'Total Quotes', value: data.quotesCount, fill: '#FF6B2C' },
+                  { name: 'Total Quotes', value: data.quotesCount, fill: '#D6B16A' },
                   { name: 'Pending', value: data.pendingQuotesCount, fill: '#F59E0B' },
                   { name: 'Approved', value: data.approvedQuotesCount, fill: '#22C55E' },
                 ]}
@@ -501,7 +504,7 @@ export default function AdminDashboard() {
                 <YAxis dataKey="name" type="category" stroke="#555" fontSize={12} axisLine={false} tickLine={false} width={110} />
                 <Tooltip contentStyle={{ backgroundColor: '#0d0d0d', border: '1px solid #222', borderRadius: '10px' }} />
                 <Bar dataKey="value" radius={[0, 6, 6, 0]}>
-                  {[{ fill: '#FF6B2C' }, { fill: '#F59E0B' }, { fill: '#22C55E' }].map((e, i) => (
+                  {[{ fill: '#D6B16A' }, { fill: '#F59E0B' }, { fill: '#22C55E' }].map((e, i) => (
                     <Cell key={i} fill={e.fill} />
                   ))}
                 </Bar>
@@ -513,7 +516,7 @@ export default function AdminDashboard() {
           <div style={{ background: '#0a0a0a', border: '1px solid #1a1a1a', borderRadius: '18px', padding: '24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
               <h3 style={{ color: '#fff', fontWeight: 700, fontSize: '16px', margin: 0 }}>Recent Clients</h3>
-              <Link href="/admin/customers" style={{ fontSize: '12px', color: '#FF6B2C', textDecoration: 'none' }}>View all →</Link>
+              <Link href="/admin/customers" style={{ fontSize: '12px', color: '#D6B16A', textDecoration: 'none' }}>View all →</Link>
             </div>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
               <thead>
@@ -549,7 +552,7 @@ export default function AdminDashboard() {
               { label: 'Workshops', value: data.workshopCount, color: '#06B6D4', icon: GraduationCap },
               { label: 'Certificates Issued', value: data.certificatesCount, color: '#EAB308', icon: Award },
               { label: 'Internship Applications', value: data.internshipApplicationsCount, color: '#22C55E', icon: Briefcase },
-              { label: 'Job Applications', value: data.jobApplicationsCount, color: '#FF6B2C', icon: UserCheck },
+              { label: 'Job Applications', value: data.jobApplicationsCount, color: '#D6B16A', icon: UserCheck },
             ].map(m => (
               <div key={m.label} style={{ background: '#0a0a0a', border: '1px solid #1a1a1a', borderRadius: '16px', padding: '22px' }}>
                 <m.icon size={22} style={{ color: m.color, marginBottom: '12px' }} />
@@ -608,7 +611,7 @@ export default function AdminDashboard() {
           <div style={{ background: '#0a0a0a', border: '1px solid #1a1a1a', borderRadius: '18px', padding: '24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
               <h3 style={{ color: '#fff', fontWeight: 700, fontSize: '16px', margin: 0 }}>Recent Support Tickets</h3>
-              <Link href="/admin/tickets" style={{ fontSize: '12px', color: '#FF6B2C', textDecoration: 'none' }}>View all →</Link>
+              <Link href="/admin/tickets" style={{ fontSize: '12px', color: '#D6B16A', textDecoration: 'none' }}>View all →</Link>
             </div>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
               <thead>
@@ -663,7 +666,7 @@ export default function AdminDashboard() {
                 </thead>
                 <tbody>
                   {data.auditLogs.length > 0 ? data.auditLogs.map((log, i) => (
-                    <tr key={i} style={{ borderBottom: '1px solid #0d0d0d', background: i === 0 ? 'rgba(255,107,44,0.02)' : 'transparent' }}>
+                    <tr key={i} style={{ borderBottom: '1px solid #0d0d0d', background: i === 0 ? 'rgba(214,177,106,0.02)' : 'transparent' }}>
                       <td style={{ padding: '12px 14px', color: '#ccc', fontWeight: 500 }}>{log.action}</td>
                       <td style={{ padding: '12px 14px', color: '#888' }}>{log.resource}</td>
                       <td style={{ padding: '12px 14px', color: '#666' }}>{log.admin}</td>
@@ -712,19 +715,19 @@ export default function AdminDashboard() {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '16px' }}>
             {[
-              { title: 'Team Members', desc: 'Add, edit, publish/hide, or delete leadership & team profiles', href: '/admin/team', color: '#FF6B2C', badge: 'Profiles' },
+              { title: 'Team Members', desc: 'Add, edit, publish/hide, or delete leadership & team profiles', href: '/admin/team', color: '#D6B16A', badge: 'Profiles' },
               { title: 'Page Content (CMS)', desc: 'Edit hero text, about sections, and page copy', href: '/admin/content', color: '#5c7df8', badge: 'Text & Copy' },
               { title: 'Services', desc: 'Create, modify, enable/disable, or remove service offerings', href: '/admin/services', color: '#22C55E', badge: 'Offerings' },
               { title: 'Projects & Portfolio', desc: 'Manage case studies, live demos, and visibility', href: '/admin/projects', color: '#A855F7', badge: 'Portfolio' },
               { title: 'Testimonials', desc: 'Add, edit, publish/hide, or delete client reviews', href: '/admin/testimonials', color: '#EAB308', badge: 'Reviews' },
               { title: 'FAQs', desc: 'Manage frequently asked questions and answers', href: '/admin/faqs', color: '#06B6D4', badge: 'Help' },
-              { title: 'Courses', desc: 'Add, edit, publish/unpublish, or delete academy courses', href: '/admin/courses', color: '#FF6B2C', badge: 'Academy' },
+              { title: 'Courses', desc: 'Add, edit, publish/unpublish, or delete academy courses', href: '/admin/courses', color: '#D6B16A', badge: 'Academy' },
               { title: 'Webinars', desc: 'Schedule, edit, enable/disable, or delete webinars', href: '/admin/webinars', color: '#5c7df8', badge: 'Events' },
               { title: 'Internships', desc: 'Manage internship tracks and applications', href: '/admin/internships', color: '#22C55E', badge: 'Academy' },
               { title: 'Careers & Jobs', desc: 'Post, edit, open/close, or delete job openings', href: '/admin/careers', color: '#A855F7', badge: 'Hiring' },
               { title: 'Notice Board', desc: 'Publish, deactivate, or delete site announcements', href: '/admin/announcements', color: '#EAB308', badge: 'Alerts' },
               { title: 'Ads & Banners', desc: 'Configure promotional banners and toggle visibility', href: '/admin/ads', color: '#06B6D4', badge: 'Marketing' },
-              { title: 'Media Library', desc: 'Upload and manage website images and assets', href: '/admin/media', color: '#FF6B2C', badge: 'Assets' },
+              { title: 'Media Library', desc: 'Upload and manage website images and assets', href: '/admin/media', color: '#D6B16A', badge: 'Assets' },
               { title: 'Site Settings', desc: 'Update global config, contact info, and social links', href: '/admin/settings', color: '#5c7df8', badge: 'Global' },
             ].map((item) => (
               <Link

@@ -19,7 +19,8 @@ export function OpeningDayBanner() {
       // Also check if they closed it
       const hasClosed = localStorage.getItem('csvertex_banner_closed')
       if (!hasClosed) {
-        setIsVisible(true)
+        const raf = requestAnimationFrame(() => setIsVisible(true))
+        return () => cancelAnimationFrame(raf)
       }
     }
   }, [])

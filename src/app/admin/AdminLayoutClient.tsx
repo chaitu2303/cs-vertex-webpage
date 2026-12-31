@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { 
   LayoutDashboard, Layers, Users, BookOpen, Clock, 
   CheckCircle, FileText, FileImage, DollarSign, Briefcase, 
-  Settings, LogOut, Menu, X, Search, Bell, Mail,
+  Settings, LogOut, Menu, X, Search, Mail,
   Wrench, HelpCircle, MessageSquare, Ticket, Megaphone, Image as ImageIcon, GraduationCap
 } from 'lucide-react'
 import { NotificationsPopover } from '@/components/admin/NotificationsPopover'
@@ -55,7 +55,7 @@ export default function AdminLayoutClient({ children, hasSession }: { children: 
       
       {/* Mobile Sidebar Toggle */}
       <button 
-        className="lg:hidden fixed top-4 left-4 z-50 p-2 bg-[#111] border border-[#222] rounded-md text-[#FF6B2C]"
+        className="lg:hidden fixed top-4 left-4 z-50 p-2 bg-[#111] border border-[#222] rounded-md text-[#D6B16A]"
         onClick={() => setSidebarOpen(!sidebarOpen)}
       >
         {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
@@ -64,7 +64,7 @@ export default function AdminLayoutClient({ children, hasSession }: { children: 
       {/* Sidebar */}
       <aside className={`fixed lg:sticky lg:top-0 lg:h-screen inset-y-0 left-0 z-40 w-64 bg-[#0a0a0a] border-r border-[#222] flex flex-col transition-transform duration-300 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
         <div className="h-16 flex items-center px-6 border-b border-[#222] gap-3 shrink-0">
-          <div className="w-8 h-8 rounded bg-[#FF6B2C] flex items-center justify-center font-bold text-black tracking-tighter">CS</div>
+          <div className="w-8 h-8 rounded bg-[#D6B16A] flex items-center justify-center font-bold text-black tracking-tighter">CS</div>
           <span className="font-semibold tracking-wide text-white text-sm">Enterprise UI</span>
         </div>
 
@@ -82,11 +82,11 @@ export default function AdminLayoutClient({ children, hasSession }: { children: 
                 onClick={() => setSidebarOpen(false)}
                 className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-all ${
                   isActive 
-                    ? 'bg-[#FF6B2C]/10 text-[#FF6B2C]' 
+                    ? 'bg-[#D6B16A]/10 text-[#D6B16A]' 
                     : 'text-gray-400 hover:text-white hover:bg-[#1a1a1a]'
                 }`}
               >
-                <Icon size={16} className={isActive ? 'text-[#FF6B2C]' : 'opacity-70'} />
+                <Icon size={16} className={isActive ? 'text-[#D6B16A]' : 'opacity-70'} />
                 {item.label}
               </Link>
             )
@@ -113,7 +113,7 @@ export default function AdminLayoutClient({ children, hasSession }: { children: 
               <input 
                 type="text" 
                 placeholder="Search resources..." 
-                className="w-full bg-[#111] border border-[#222] rounded-md py-1.5 pl-9 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FF6B2C]/50 transition-colors"
+                className="w-full bg-[#111] border border-[#222] rounded-md py-1.5 pl-9 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#D6B16A]/50 transition-colors"
               />
               <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center text-xs text-gray-500 gap-1">
                 <kbd className="px-1.5 py-0.5 bg-[#222] rounded font-mono">⌘</kbd>
@@ -130,7 +130,7 @@ export default function AdminLayoutClient({ children, hasSession }: { children: 
                 <div className="text-sm font-medium text-white">Admin User</div>
                 <div className="text-xs text-gray-500">CS Vertex Enterprise</div>
               </div>
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#FF6B2C] to-orange-400"></div>
+              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#D6B16A] to-orange-400"></div>
             </div>
           </div>
         </header>
