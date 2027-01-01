@@ -56,17 +56,17 @@ export function FloatingActions() {
           pointer-events: none;
         }
         @keyframes pulse-wa {
-          0%   { box-shadow: 0 0 0 0 rgba(255, 90, 42, 0.4); }
-          70%  { box-shadow: 0 0 0 15px rgba(255, 90, 42, 0); }
-          100% { box-shadow: 0 0 0 0 rgba(255, 90, 42, 0); }
+          0%   { box-shadow: 0 0 0 0 rgba(214,177,106, 0.4); }
+          70%  { box-shadow: 0 0 0 15px rgba(214,177,106, 0); }
+          100% { box-shadow: 0 0 0 0 rgba(214,177,106, 0); }
         }
         .theme-independence .premium-wa-btn {
-          border-color: #FF9933;
-          color: #FF9933;
+          border-color: #D6B16A;
+          color: #D6B16A;
           animation: pulse-wa-ind 2.5s infinite;
         }
         .theme-independence .premium-wa-btn:hover {
-          background: #FF9933;
+          background: #D6B16A;
           color: #000;
         }
         @keyframes pulse-wa-ind {

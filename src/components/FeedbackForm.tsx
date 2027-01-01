@@ -6,7 +6,15 @@ import { Star, Send, CheckCircle, ChevronLeft, ChevronRight, Quote } from 'lucid
 
 import { submitFrontendFeedbackAction } from '@/app/actions/feedback'
 
-export function FeedbackForm({ testimonials = [] }: { testimonials?: any[] }) {
+export interface FeedbackTestimonial {
+  id: string
+  clientName: string
+  company?: string | null
+  feedback: string
+  rating: number
+}
+
+export function FeedbackForm({ testimonials = [] }: { testimonials?: FeedbackTestimonial[] }) {
   const [rating, setRating] = useState(0)
   const [hoveredRating, setHoveredRating] = useState(0)
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
@@ -85,7 +93,7 @@ export function FeedbackForm({ testimonials = [] }: { testimonials?: any[] }) {
                       ))}
                     </div>
                     <p style={{ color: '#eee', fontSize: '16px', lineHeight: 1.6, fontStyle: 'italic', marginBottom: '20px', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                      "{testimonials[currentSlide].feedback}"
+                      &ldquo;{testimonials[currentSlide].feedback}&rdquo;
                     </p>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                       <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#333', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 'bold' }}>

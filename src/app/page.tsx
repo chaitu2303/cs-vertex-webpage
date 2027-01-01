@@ -2,6 +2,10 @@ import { Mail, Phone, CheckCircle, FileText } from 'lucide-react'
 import { Linkedin, Instagram } from '@/components/BrandIcons'
 import { prisma } from '@/lib/prisma'
 import { Header } from '../components/Header'
+import { HomeHero } from '../components/home/HomeHero'
+import { HomeAbout } from '../components/home/HomeAbout'
+import { TechStack } from '../components/home/TechStack'
+import { HomeServices } from '../components/home/HomeServices'
 import { ProjectCard } from '../components/ProjectCard'
 import nextDynamic from 'next/dynamic'
 const ProjectsShowcase = nextDynamic(() => import('../components/ProjectsShowcase').then(m => m.ProjectsShowcase))
@@ -9,7 +13,6 @@ const PosterGallery = nextDynamic(() => import('@/components/PosterGallery').the
 const LearningPlatform = nextDynamic(() => import('../components/LearningPlatform').then(m => m.LearningPlatform))
 const OurProcess = nextDynamic(() => import('../components/OurProcess').then(m => m.OurProcess))
 const ClientReviews = nextDynamic(() => import('../components/ClientReviews').then(m => m.ClientReviews))
-const TechOrbit = nextDynamic(() => import('../components/TechOrbit').then(m => m.TechOrbit))
 const FeedbackForm = nextDynamic(() => import('../components/FeedbackForm').then(m => m.FeedbackForm))
 const MultiStepQuoteForm = nextDynamic(() => import('../components/MultiStepQuoteForm').then(m => m.MultiStepQuoteForm))
 const WhyChooseUs = nextDynamic(() => import('../components/WhyChooseUs').then(m => m.WhyChooseUs))
@@ -41,6 +44,8 @@ import { EmptyState } from '../components/EmptyState'
 import { redirect } from 'next/navigation'
 import { OpeningDayBanner } from '../components/launch/OpeningDayBanner'
 import { FAQSection } from '../components/FAQ'
+import { ContactSection } from '../components/home/ContactSection'
+import ui from '../components/sections.module.css'
 
 import { readFromJSON } from '@/lib/cms'
 
@@ -50,22 +55,251 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
   if (params.code) {
     redirect(`/auth/callback?code=${params.code}&next=/portal`)
   }
-  const [services, projects, team, announcements, testimonials, internships, courses, workshops, clients, posters, faqs] = await Promise.all([
-    readFromJSON('services', () => prisma.service.findMany({ where: { published: true }, orderBy: { order: 'asc' } })),
-    readFromJSON('projects', () => prisma.project.findMany({ where: { published: true }, orderBy: { order: 'asc' } })),
-    readFromJSON('team', () => prisma.teamMember.findMany({ where: { published: true }, orderBy: { order: 'asc' } })),
-    readFromJSON('announcements', () => prisma.announcement.findMany({ where: { published: true, status: { not: 'Archived' } }, orderBy: [{ priority: 'desc' }, { order: 'asc' }, { createdAt: 'desc' }] })),
-    readFromJSON('testimonials', () => prisma.testimonial.findMany({ where: { published: true }, orderBy: { createdAt: 'desc' } })),
-    readFromJSON('internships', () => prisma.internship.findMany({ where: { published: true }, orderBy: { createdAt: 'desc' } })),
-    readFromJSON('courses', () => prisma.course.findMany({ where: { published: true }, orderBy: { createdAt: 'desc' } })),
-    readFromJSON('workshops', () => prisma.workshop.findMany({ where: { published: true }, orderBy: { date: 'asc' } })),
-    readFromJSON('clients', () => prisma.clientLogo.findMany({ where: { published: true }, orderBy: { order: 'asc' } })),
-    readFromJSON('posters', () => prisma.poster.findMany({ where: { published: true, showOnHome: true }, orderBy: { displayOrder: 'asc' } })),
-    readFromJSON('faqs', () => prisma.fAQ.findMany({ where: { published: true }, orderBy: [{ isPinned: 'desc' }, { order: 'asc' }] })),
+  const [services, rawProjects, rawAnnouncements, testimonials, rawTeam, internships, courses, workshops, rawFaqs, heroSetting] = await Promise.all([
+    readFromJSON('services', () => prisma.service.findMany({
+      where: { published: true },
+      orderBy: { order: 'asc' },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        businessValue: true,
+        icon: true,
+        deliverables: true,
+        industries: true,
+        published: true,
+        order: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    })),
+    readFromJSON('projects', () => prisma.project.findMany({
+      where: { published: true },
+      orderBy: { order: 'asc' },
+      select: {
+        id: true,
+        title: true,
+        category: true,
+        shortSummary: true,
+        challenge: true,
+        solution: true,
+        technologies: true,
+        impact: true,
+        objectives: true,
+        features: true,
+        outcomes: true,
+        useCase: true,
+        image: true,
+        published: true,
+        order: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    })),
+    readFromJSON('announcements', () => prisma.announcement.findMany({
+      where: { published: true },
+      orderBy: [
+        { isPinned: 'desc' },
+        { createdAt: 'desc' },
+      ],
+      select: {
+        id: true,
+        title: true,
+        category: true,
+        content: true,
+        fileUrl: true,
+        isPinned: true,
+        published: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    })),
+    readFromJSON('testimonials', () => prisma.testimonial.findMany({
+      where: { published: true },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        clientName: true,
+        company: true,
+        email: true,
+        feedback: true,
+        rating: true,
+        published: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    })),
+    readFromJSON('team', () => prisma.teamMember.findMany({
+      where: { published: true },
+      orderBy: { order: 'asc' },
+      select: {
+        id: true,
+        name: true,
+        role: true,
+        expertise: true,
+        bio: true,
+        image: true,
+        linkedinUrl: true,
+        githubUrl: true,
+        email: true,
+        published: true,
+        order: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    })),
+    readFromJSON('internships', () => prisma.internship.findMany({
+      where: { published: true },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        duration: true,
+        mode: true,
+        location: true,
+        requirements: true,
+        benefits: true,
+        seats: true,
+        lastDate: true,
+        status: true,
+        published: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    })),
+    readFromJSON('courses', () => prisma.course.findMany({
+      where: { published: true },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        duration: true,
+        level: true,
+        trainer: true,
+        price: true,
+        syllabus: true,
+        banner: true,
+        published: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    })),
+    readFromJSON('workshops', () => prisma.workshop.findMany({
+      where: { published: true },
+      orderBy: { date: 'asc' },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        date: true,
+        time: true,
+        speaker: true,
+        mode: true,
+        seats: true,
+        banner: true,
+        status: true,
+        published: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    })),
+    readFromJSON('faqs', () => prisma.fAQ.findMany({
+      where: { published: true },
+      orderBy: { order: 'asc' },
+      select: {
+        id: true,
+        question: true,
+        answer: true,
+        published: true,
+        order: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    })),
+    prisma.heroSetting.findFirst({ select: { ledeText: true } }),
   ])
 
-  const msmePdfSetting = await prisma.siteSetting.findUnique({ where: { key: 'msme_certificate_pdf' } })
-  const finalMsmePdfUrl = msmePdfSetting?.value || "/assets/msme.pdf"
+  const projects = rawProjects.map((p) => {
+    const isLegacyFoodChain =
+      p.title === 'Food Chain Traceability App' &&
+      (p.challenge || '').toLowerCase().includes('agricultural')
+    return {
+      ...p,
+      ...(isLegacyFoodChain
+        ? {
+            title: 'FoodChain',
+            shortSummary: 'Supply Chain Tracking platform for Restaurants, NGOs and Food Donation Management.',
+            challenge: 'Lack of transparency in the food supply chain and inefficient tracking for food donations.',
+            solution: 'An end-to-end web platform that connects restaurants with NGOs, tracking food supply and managing donations securely.',
+            technologies: 'React, Express, MongoDB',
+            impact: 'Reduces food waste and ensures safe, tracked food distribution to those in need.',
+            features: 'Donation Tracking, NGO Portal, Restaurant Dashboard, Analytics, Supply Chain Transparency',
+          }
+        : {}),
+      galleryImages: null,
+      github: null,
+      liveDemo: null,
+      documentation: null,
+      isFeatured: false,
+      status: 'Active',
+    }
+  })
+  const announcements = rawAnnouncements
+    .filter((a) => {
+      const t = (a.title || '').toLowerCase()
+      return !t.includes('packages brochure 2026') && !t.includes('recognized for smart iot ecosystems')
+    })
+    .map((a) => ({
+      ...a,
+      subtitle: null,
+      offerTag: null,
+      buttonText: null,
+      buttonUrl: null,
+      isFeatured: false,
+      status: 'Active',
+      priority: 0,
+      order: 0,
+      startDate: null,
+      endDate: null,
+    }))
+  const faqCategoryByQuestion: Record<string, string> = {
+    'Do you develop custom software according to business requirements?': 'Web',
+    'Can you redesign or upgrade an existing website?': 'Web',
+    'Do you provide mobile application development?': 'Web',
+    'Do you offer AI and automation solutions?': 'AI',
+    'What cybersecurity services do you provide?': 'Cybersecurity',
+    'Do you build IoT, Embedded Systems, and Robotics projects?': 'IoT',
+    'Will I receive source code ownership?': 'Billing',
+    'Do you provide hosting, domain registration, and deployment services?': 'Web',
+    'Can you migrate my existing website to a new platform?': 'Web',
+    'How do I get a quotation?': 'Billing',
+  }
+  const inferFaqCategory = (question: string) => {
+    if (faqCategoryByQuestion[question]) return faqCategoryByQuestion[question]
+    const q = question.toLowerCase()
+    if (q.includes('website') || q.includes('mobile application') || q.includes('custom software') || q.includes('hosting')) return 'Web'
+    if (q.includes('ai ') || q.includes('automation')) return 'AI'
+    if (q.includes('cybersecurity')) return 'Cybersecurity'
+    if (q.includes('iot') || q.includes('robotics') || q.includes('embedded')) return 'IoT'
+    if (q.includes('quotation') || q.includes('billing') || q.includes('source code ownership')) return 'Billing'
+    if (q.includes('career') || q.includes('internship')) return 'Careers'
+    return 'General'
+  }
+  const team = rawTeam
+    .filter((m) => !(m.name || '').toLowerCase().includes('sateesh'))
+    .map((m) => ({ ...m, portfolioUrl: null }))
+  const faqs = rawFaqs.map((f) => ({
+    ...f,
+    category: inferFaqCategory(f.question || ''),
+    isPinned: false,
+    isFeatured: f.question === 'Why should I choose CS Vertex?',
+    viewCount: 0,
+  }))
+  const clients: { id: string; companyName: string; logoUrl: string; altText?: string | null; websiteUrl?: string | null }[] = []
+
+  const finalMsmePdfUrl = "/assets/msme.pdf"
 
   const FORMSPREE_NEWSLETTER = "https://formspree.io/f/placeholder-newsletter"
 
@@ -97,157 +331,41 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
       {/* Main Header with dynamic Portal Dropdown */}
       <Header />
 
-      {/* 01. HERO SECTION */}
-      <section id="home" className="hero">
-        <div className="hero-grid"></div>
-        <div className="hero-image">
-          <Image 
-            src="/assets/vertex-hero.png" 
-            alt="CS Vertex Hero" 
-            fill 
-            priority
-            style={{ objectFit: 'cover', objectPosition: 'center right', opacity: 0.3, mixBlendMode: 'screen' }} 
-          />
-        </div>
-        <div className="container-1400 hero-container" style={{ position: 'relative', zIndex: 3, padding: '0 4vw' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: '40px' }}>
+      {/* 01. HERO */}
+      <HomeHero ledeText={heroSetting?.ledeText}>
+        <ClientsMarquee logos={clients} />
+      </HomeHero>
 
-            {/* LEFT: Copy */}
-            <div style={{ flex: '1 1 480px', maxWidth: '620px' }}>
-              <div className="eyebrow">
-                <i></i> 01 / ENGINEERING EXCELLENCE
-              </div>
-
-              <h1 style={{ marginTop: '22px' }}>
-                Enterprise<br/>
-                <em>Digital</em><br/>
-                Engineering
-              </h1>
-
-              <p className="hero-lede" style={{ marginTop: '20px' }}>
-                We engineer secure software, AI-powered solutions, embedded systems, and modern digital platforms for startups, enterprises, and global businesses.
-              </p>
-
-              {/* CTAs */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginTop: '32px', flexWrap: 'wrap' }}>
-                <a href="#consultation" style={{
-                  display: 'inline-flex', alignItems: 'center', gap: '8px',
-                  background: 'var(--acid)', color: '#000',
-                  padding: '14px 24px', borderRadius: '4px',
-                  fontFamily: 'var(--mono)', fontSize: '11px', fontWeight: 700,
-                  letterSpacing: '0.08em', textTransform: 'uppercase',
-                  textDecoration: 'none', transition: 'opacity 0.2s',
-                  whiteSpace: 'nowrap'
-                }}>
-                  Get Free Consultation →
-                </a>
-                <a href="#services" style={{
-                  display: 'inline-flex', alignItems: 'center', gap: '8px',
-                  background: 'transparent', color: 'var(--paper)',
-                  padding: '13px 24px', borderRadius: '4px',
-                  border: '1px solid rgba(255,255,255,0.15)',
-                  fontFamily: 'var(--mono)', fontSize: '11px', fontWeight: 600,
-                  letterSpacing: '0.08em', textTransform: 'uppercase',
-                  textDecoration: 'none', transition: 'border-color 0.2s',
-                  whiteSpace: 'nowrap'
-                }}>
-                  Explore Services
-                </a>
-              </div>
-
-              {/* Trust Badges */}
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '18px', marginTop: '28px' }}>
-                {['MSME Registered', 'Secure Development', 'End-to-End Solutions', 'Remote Worldwide'].map(badge => (
-                  <div key={badge} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span style={{ color: 'var(--acid)', fontSize: '11px', fontWeight: 700 }}>✓</span>
-                    <span style={{ color: '#888', fontFamily: 'var(--mono)', fontSize: '9px', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{badge}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* RIGHT: Logo Animation */}
-            <div style={{ flex: '1 1 400px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              <div className="hero-logo-anim-wrap" style={{ width: '460px', height: '460px' }}>
-                <HeroLogoAnimation />
-              </div>
-            </div>
-
-          </div>
-
-          {/* Bottom: Clients Marquee */}
-          <div style={{ width: '100%', marginTop: '40px' }}>
-            <ClientsMarquee logos={clients} />
-          </div>
-        </div>
-      </section>
-
-      {/* 02. ABOUT CS VERTEX */}
-
-      {/* 02. ABOUT CS VERTEX */}
-      <section id="about" className="manifesto section-gap" style={{ background: 'var(--paper)', color: 'var(--ink)', borderBottom: '1px solid #ddd', display: 'block' }}>
-        <div className="container-1400">
-          <div className="section-index"><i></i> <span>02</span> <span>/</span> <span>ABOUT CS VERTEX</span></div>
-          <h2 style={{ fontSize: 'clamp(45px, 6vw, 96px)', marginBottom: '50px' }}>About <em>CS Vertex</em></h2>
-          
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '30px', marginTop: '40px' }}>
-            <div style={{ maxWidth: '800px' }}>
-              <h3 style={{ fontSize: '20px', color: 'var(--acid)', marginBottom: '15px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Company Overview</h3>
-              <p style={{ color: '#555', fontSize: '16px', lineHeight: 1.8, margin: 0 }}>
-                CS Vertex is a premier multi-disciplinary technology and engineering partner. We bridge the gap between complex software systems, Next.js web platforms, and custom embedded IoT PCB hardware design.
-              </p>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '40px', maxWidth: '1000px', marginTop: '20px' }}>
+      {/* 02. ABOUT */}
+      <HomeAbout>
+        <LeadershipStats teamCount={team.length} />
+        {team.length > 0 && (
+          <div id="team" style={{ marginTop: '48px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px', marginBottom: '28px' }}>
               <div>
-                <h3 style={{ fontSize: '16px', color: 'var(--ink)', marginBottom: '10px', textTransform: 'uppercase' }}>Our Mission</h3>
-                <p style={{ color: '#666', fontSize: '14px', lineHeight: 1.6, margin: 0 }}>
-                  To empower businesses, clients, and students by architecting scalable systems and deploying robust IoT automation.
+                <p style={{ margin: '0 0 8px', fontSize: '11px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#765a22', fontFamily: 'var(--mono)' }}>
+                  Core Leadership & Engineering
                 </p>
+                <h3 style={{ margin: 0, fontSize: 'clamp(26px, 3vw, 36px)', letterSpacing: '-0.03em', color: '#111317', fontWeight: 600 }}>
+                  {team.length} Core Team Members
+                </h3>
               </div>
-              <div>
-                <h3 style={{ fontSize: '16px', color: 'var(--ink)', marginBottom: '10px', textTransform: 'uppercase' }}>Our Vision</h3>
-                <p style={{ color: '#666', fontSize: '14px', lineHeight: 1.6, margin: 0 }}>
-                  Pioneering intelligent automation and custom hardware networks that scale seamlessly from local to global operations.
-                </p>
-              </div>
+              <Link href="/about#leadership" style={{ fontSize: '13px', fontWeight: 700, color: '#765a22', textDecoration: 'none', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                Meet Full Team & Profiles →
+              </Link>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '20px' }}>
+              {team.map((member) => (
+                <TeamMemberCard key={member.id} member={member} />
+              ))}
             </div>
           </div>
-          
+        )}
+      </HomeAbout>
 
-          <div style={{ marginTop: '80px' }}>
-            <LeadershipStats />
-          </div>
-        </div>
-      </section>
-
-
-
-      {/* 03. SERVICES & TECHNOLOGY */}
-      <section id="services" className="capabilities section-gap">
-        <div className="container-1400">
-          <div className="cap-heading">
-            <div className="section-index"><i></i> <span>03</span> <span>/</span> <span>SERVICES & TECHNOLOGY</span></div>
-            <h2>Our <em>Services & Technology</em></h2>
-            <p>End-to-End Delivery. Quality & Scalability. Long-Term Support across Software, AI, and Hardware.</p>
-          </div>
-          {services.length > 0 ? (
-            <div className="cap-stage">
-              <TechOrbit />
-              <div className="cap-list">
-                 {services.map((service, index) => (
-                   <article key={service.id} className="cap-item">
-                      <span>0{index + 1}</span>
-                      <h3>{service.title}</h3>
-                      <p>{service.description}</p>
-                   </article>
-                 ))}
-              </div>
-            </div>
-          ) : (
-            <EmptyState message="Services Catalog Coming Soon" height="300px" />
-          )}
-        </div>
-      </section>
+      {/* 03. SERVICES */}
+      <HomeServices services={services} />
+      <TechStack />
 
       {/* OUR PROCESS */}
       <OurProcess />
@@ -271,12 +389,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
       </section>
 
       {/* 05. WHY CHOOSE CS VERTEX */}
-      <section id="why-choose-us" className="systems section-gap" style={{ background: '#0B0B0B' }}>
-        <div className="container-1400">
-          <div className="section-index"><i></i> <span>05</span> <span>/</span> <span>WHY CHOOSE CS VERTEX</span></div>
-          <h2 style={{ fontSize: 'clamp(38px, 4.3vw, 70px)', marginBottom: '50px', color: 'var(--acid)', fontWeight: 500, letterSpacing: '-.065em', lineHeight: .93 }}>
-            Why Choose <span style={{ color: '#ffffff', fontWeight: 400, fontStyle: 'normal' }}>CS Vertex</span>
-          </h2>
+      <section id="why-choose-us" className={ui.dark}>
+        <div className={ui.wrap}>
+          <p className={ui.kicker}>05 / Why Choose CS Vertex</p>
+          <h2 className={ui.title}>Why Choose <em>CS Vertex</em></h2>
           <WhyChooseUs />
         </div>
       </section>
@@ -284,19 +400,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
       {/* 06. LEARNING PLATFORM */}
       <LearningPlatform internships={internships} courses={courses} workshops={workshops} />
 
-      {/* 07. REQUEST A QUOTE */}
-      <section id="quote" className="section-gap" style={{ background: '#050505' }}>
-        <div className="container-1400">
-          <div className="section-index" style={{marginBottom: 20}}><i></i> <span>07</span> <span>/</span> <span>REQUEST QUOTE</span></div>
-          <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-            <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-              <h2 style={{ fontSize: 'clamp(32px, 4vw, 48px)', marginBottom: '10px', letterSpacing: '0.04em', wordSpacing: '0.12em' }}>Start a <em>Project</em></h2>
-              <p style={{ margin: '20px auto 0', maxWidth: '600px', color: '#888', lineHeight: 1.6 }}>Ready to build? Share your project details and our engineering team will provide a comprehensive technical assessment and budget estimate.</p>
-            </div>
-            <MultiStepQuoteForm />
-          </div>
-        </div>
-      </section>
+      {/* 07. CONTACT / REQUEST A QUOTE */}
+      <ContactSection>
+        <MultiStepQuoteForm />
+      </ContactSection>
 
       {/* 08. YOUR VOICE MATTERS (FEEDBACK) */}
       <FeedbackForm testimonials={testimonials} />

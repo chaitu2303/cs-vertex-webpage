@@ -2,12 +2,40 @@
 
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { CheckCircle, Home, Search, User, Menu, X, Briefcase, Zap, Shield, HelpCircle, BookOpen, FileText, Award } from 'lucide-react'
+import {
+  Award,
+  BookOpen,
+  BrainCircuit,
+  Briefcase,
+  Building2,
+  CheckCircle2,
+  ChevronDown,
+  Code2,
+  Compass,
+  Cpu,
+  Eye,
+  FolderKanban,
+  GraduationCap,
+  Home,
+  Layers,
+  LayoutDashboard,
+  LayoutGrid,
+  Megaphone,
+  Menu,
+  Shield,
+  Sparkles,
+  Target,
+  User,
+  Users,
+  X,
+} from 'lucide-react'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 
+import type { User as SupabaseUser } from '@supabase/supabase-js'
+
 export function Header() {
-  const [user, setUser] = useState<any>(null)
+  const [user, setUser] = useState<SupabaseUser | null>(null)
   const [activeSection, setActiveSection] = useState('home')
   const [dropdownOpen, setDropdownOpen] = useState<string>('')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -25,7 +53,7 @@ export function Header() {
       const supabase = createClient()
       supabase.auth.getUser().then(({ data }) => setUser(data?.user || null))
     })
-    const sections = ['home', 'about', 'services', 'projects', 'why-choose-us', 'learning', 'quote', 'leadership', 'company', 'vision', 'mission', 'msme']
+    const sections = ['home', 'about', 'services', 'projects', 'why-choose-us', 'learning', 'quote', 'leadership', 'company', 'vision', 'mission']
     
     const observerOptions = {
       root: null,
@@ -67,6 +95,15 @@ export function Header() {
     }
   }, [mobileMenuOpen]);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false)
+    }
+    window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [mobileMenuOpen])
+
   return (
     <header className="site-header">
       <div className="brand">
@@ -79,35 +116,39 @@ export function Header() {
         </Link>
       </div>
       
-      <nav className="desktop-nav">
+      <nav className="desktop-nav" aria-label="Main navigation">
         <Link 
           href="/" 
-          className={activeSection === 'home' ? 'active' : ''}
+          className={`nav-item-link ${activeSection === 'home' ? 'active' : ''}`}
           onClick={handleHomeClick}
         >
-          Home
+          <Home size={14} strokeWidth={1.85} className="nav-icon" aria-hidden="true" />
+          <span>Home</span>
           {activeSection === 'home' && <motion.div layoutId="nav-indicator" className="nav-indicator" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
         </Link>
         <div 
           className="nav-dropdown-wrapper" 
           onMouseEnter={() => setDropdownOpen('about')}
           onMouseLeave={() => setDropdownOpen('')}
+          onFocus={() => setDropdownOpen('about')}
+          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropdownOpen('') }}
         >
           <Link 
             href="/about" 
-            className={['leadership', 'company', 'vision', 'mission', 'msme'].includes(activeSection) || activeSection === 'about' ? 'active' : ''}
+            className={`nav-item-link ${['leadership', 'company', 'vision', 'mission'].includes(activeSection) || activeSection === 'about' ? 'active' : ''}`}
           >
-            <span>About <span className="mobile-chevron">▼</span></span>
-            {(['leadership', 'company', 'vision', 'mission', 'msme'].includes(activeSection) || activeSection === 'about') && <motion.div layoutId="nav-indicator" className="nav-indicator" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
+            <Building2 size={14} strokeWidth={1.85} className="nav-icon" aria-hidden="true" />
+            <span>About</span>
+            <ChevronDown size={13} strokeWidth={2} className={`nav-chevron ${dropdownOpen === 'about' ? 'open' : ''}`} aria-hidden="true" />
+            {(['leadership', 'company', 'vision', 'mission'].includes(activeSection) || activeSection === 'about') && <motion.div layoutId="nav-indicator" className="nav-indicator" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
           </Link>
           {dropdownOpen === 'about' && (
             <div className="nav-dropdown">
-              <Link href="/about" className="dropdown-link about-link">About Overview</Link>
-              <Link href="/about#leadership" className="dropdown-link about-link">Leadership Team</Link>
-              <Link href="/about#company" className="dropdown-link about-link">Company</Link>
-              <Link href="/about#vision" className="dropdown-link about-link">Vision</Link>
-              <Link href="/about#mission" className="dropdown-link about-link">Mission</Link>
-              <Link href="/about#msme" className="dropdown-link about-link">MSME</Link>
+              <Link href="/about" className="dropdown-link about-link"><Building2 size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> About Overview</Link>
+              <Link href="/about#leadership" className="dropdown-link about-link"><Users size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> Leadership Team</Link>
+              <Link href="/about#company" className="dropdown-link about-link"><Compass size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> Company</Link>
+              <Link href="/about#vision" className="dropdown-link about-link"><Eye size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> Vision</Link>
+              <Link href="/about#mission" className="dropdown-link about-link"><Target size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> Mission</Link>
             </div>
           )}
         </div>
@@ -116,34 +157,40 @@ export function Header() {
           className="nav-dropdown-wrapper" 
           onMouseEnter={() => setDropdownOpen('services')}
           onMouseLeave={() => setDropdownOpen('')}
+          onFocus={() => setDropdownOpen('services')}
+          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropdownOpen('') }}
         >
           <Link 
             href="/#services" 
-            className={activeSection === 'services' ? 'active' : ''}
+            className={`nav-item-link ${activeSection === 'services' ? 'active' : ''}`}
           >
-            <span>Services <span className="mobile-chevron">▼</span></span>
+            <Layers size={14} strokeWidth={1.85} className="nav-icon" aria-hidden="true" />
+            <span>Services</span>
+            <ChevronDown size={13} strokeWidth={2} className={`nav-chevron ${dropdownOpen === 'services' ? 'open' : ''}`} aria-hidden="true" />
             {activeSection === 'services' && <motion.div layoutId="nav-indicator" className="nav-indicator" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
           </Link>
           {dropdownOpen === 'services' && (
             <div className="nav-dropdown mega-dropdown">
               <div className="mega-col">
                 <span className="mega-title">Core Services</span>
-                <Link href="/#services" className="dropdown-link">All Services</Link>
-                <Link href="/#services" className="dropdown-link">Software Engineering</Link>
-                <Link href="/#services" className="dropdown-link">AI Solutions</Link>
-                <Link href="/#services" className="dropdown-link">Cybersecurity</Link>
-                <Link href="/#services" className="dropdown-link">IoT & Embedded</Link>
+                <Link href="/#services" className="dropdown-link"><LayoutGrid size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> All Services</Link>
+                <Link href="/#services" className="dropdown-link"><Code2 size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> Software Engineering</Link>
+                <Link href="/#services" className="dropdown-link"><BrainCircuit size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> AI Solutions</Link>
+                <Link href="/#services" className="dropdown-link"><Shield size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> Cybersecurity</Link>
+                <Link href="/#services" className="dropdown-link"><Cpu size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> IoT &amp; Embedded</Link>
               </div>
             </div>
           )}
         </div>
 
-        <Link href="/#projects" className={activeSection === 'projects' ? 'active' : ''}>
-          Projects
+        <Link href="/#projects" className={`nav-item-link ${activeSection === 'projects' ? 'active' : ''}`}>
+          <FolderKanban size={14} strokeWidth={1.85} className="nav-icon" aria-hidden="true" />
+          <span>Projects</span>
           {activeSection === 'projects' && <motion.div layoutId="nav-indicator" className="nav-indicator" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
         </Link>
-        <Link href="/#why-choose-us" className={activeSection === 'why-choose-us' ? 'active' : ''}>
-          Why Choose Us
+        <Link href="/#why-choose-us" className={`nav-item-link ${activeSection === 'why-choose-us' ? 'active' : ''}`}>
+          <Sparkles size={14} strokeWidth={1.85} className="nav-icon" aria-hidden="true" />
+          <span>Why Choose Us</span>
           {activeSection === 'why-choose-us' && <motion.div layoutId="nav-indicator" className="nav-indicator" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
         </Link>
         
@@ -151,20 +198,24 @@ export function Header() {
           className="nav-dropdown-wrapper" 
           onMouseEnter={() => setDropdownOpen('learning')}
           onMouseLeave={() => setDropdownOpen('')}
+          onFocus={() => setDropdownOpen('learning')}
+          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropdownOpen('') }}
         >
           <Link 
             href="/#learning" 
-            className={activeSection === 'learning' ? 'active' : ''}
+            className={`nav-item-link ${activeSection === 'learning' ? 'active' : ''}`}
           >
-            <span>Learning <span className="mobile-chevron">▼</span></span>
+            <GraduationCap size={14} strokeWidth={1.85} className="nav-icon" aria-hidden="true" />
+            <span>Learning</span>
+            <ChevronDown size={13} strokeWidth={2} className={`nav-chevron ${dropdownOpen === 'learning' ? 'open' : ''}`} aria-hidden="true" />
             {activeSection === 'learning' && <motion.div layoutId="nav-indicator" className="nav-indicator" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
           </Link>
           {dropdownOpen === 'learning' && (
             <div className="nav-dropdown">
-              <Link href="/#learning" className="dropdown-link">Learning Home</Link>
-              <Link href="/#learning" className="dropdown-link">Courses</Link>
-              <Link href="/#learning" className="dropdown-link">Internships</Link>
-              <Link href="/certificate" className="dropdown-link">Verify Certificates</Link>
+              <Link href="/#learning" className="dropdown-link"><BookOpen size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> Learning Home</Link>
+              <Link href="/learning/courses" className="dropdown-link"><GraduationCap size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> Courses</Link>
+              <Link href="/learning/internships" className="dropdown-link"><Briefcase size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> Internships</Link>
+              <Link href="/certificate" className="dropdown-link"><Award size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> Verify Certificates</Link>
             </div>
           )}
         </div>
@@ -173,26 +224,30 @@ export function Header() {
           className="portal-menu-wrapper" 
           onMouseEnter={() => setDropdownOpen('portal')}
           onMouseLeave={() => setDropdownOpen('')}
+          onFocus={() => setDropdownOpen('portal')}
+          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropdownOpen('') }}
         >
           <Link 
             href="/portal" 
             className="portal-btn-desktop"
           >
-            Customer Portal {user ? <CheckCircle size={14} strokeWidth={2} /> : ''}
+            {user ? <CheckCircle2 size={15} strokeWidth={2.1} aria-hidden="true" /> : <LayoutDashboard size={15} strokeWidth={2.1} aria-hidden="true" />}
+            <span>Customer Portal</span>
+            {user && <ChevronDown size={13} strokeWidth={2} className={`nav-chevron ${dropdownOpen === 'portal' ? 'open' : ''}`} aria-hidden="true" />}
           </Link>
           {dropdownOpen === 'portal' && user && (
             <div className="portal-dropdown">
-              <Link href="/portal" className="dropdown-link">Dashboard</Link>
-              <Link href="/portal/projects" className="dropdown-link">My Projects</Link>
-              <Link href="/portal/learning" className="dropdown-link">Learning</Link>
+              <Link href="/portal" className="dropdown-link"><LayoutDashboard size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> Dashboard</Link>
+              <Link href="/portal/projects" className="dropdown-link"><FolderKanban size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> My Projects</Link>
+              <Link href="/portal/learning" className="dropdown-link"><GraduationCap size={15} strokeWidth={1.8} className="dropdown-icon" aria-hidden="true" /> Learning</Link>
             </div>
           )}
         </div>
       </nav>
 
       {/* Mobile Menu Toggle button */}
-      <button className="menu-toggle-btn" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-        {mobileMenuOpen ? <X size={24} color="#fff" /> : <Menu size={24} color="#fff" />}
+      <button className="menu-toggle-btn" type="button" aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileMenuOpen} aria-controls="csvertex-mobile-menu" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+        {mobileMenuOpen ? <X size={21} strokeWidth={2} color="#e8cb91" /> : <Menu size={21} strokeWidth={2} color="#e8cb91" />}
       </button>
 
       {/* Premium Glassmorphism Mobile Menu */}
@@ -203,6 +258,7 @@ export function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="mobile-menu-overlay"
+            onClick={(event) => { if (event.target === event.currentTarget) setMobileMenuOpen(false) }}
           >
             <motion.div 
               initial={{ x: '100%' }}
@@ -210,6 +266,10 @@ export function Header() {
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
               className="mobile-menu-panel"
+              id="csvertex-mobile-menu"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Website navigation"
             >
               <div className="mobile-menu-header">
                 <Link href="/" onClick={(e) => { setMobileMenuOpen(false); handleHomeClick(e); }}>
@@ -220,29 +280,29 @@ export function Header() {
 
               <div className="mobile-menu-links">
                 <Link href="/" onClick={(e) => { setMobileMenuOpen(false); handleHomeClick(e); }} className="mobile-link">
-                  <Home size={20} className="mobile-icon" /> Home
+                  <Home size={19} strokeWidth={1.85} className="mobile-icon" aria-hidden="true" /> Home
                 </Link>
                 <Link href="/about" onClick={() => setMobileMenuOpen(false)} className="mobile-link">
-                  <Briefcase size={20} className="mobile-icon" /> About
+                  <Building2 size={19} strokeWidth={1.85} className="mobile-icon" aria-hidden="true" /> About
                 </Link>
                 <Link href="/#services" onClick={() => setMobileMenuOpen(false)} className="mobile-link">
-                  <Zap size={20} className="mobile-icon" /> Services
+                  <Layers size={19} strokeWidth={1.85} className="mobile-icon" aria-hidden="true" /> Services
                 </Link>
                 <Link href="/#projects" onClick={() => setMobileMenuOpen(false)} className="mobile-link">
-                  <Shield size={20} className="mobile-icon" /> Projects
+                  <FolderKanban size={19} strokeWidth={1.85} className="mobile-icon" aria-hidden="true" /> Projects
                 </Link>
                 <Link href="/#why-choose-us" onClick={() => setMobileMenuOpen(false)} className="mobile-link">
-                  <HelpCircle size={20} className="mobile-icon" /> Why Choose Us
+                  <Sparkles size={19} strokeWidth={1.85} className="mobile-icon" aria-hidden="true" /> Why Choose Us
                 </Link>
                 <Link href="/#learning" onClick={() => setMobileMenuOpen(false)} className="mobile-link">
-                  <BookOpen size={20} className="mobile-icon" /> Learning
+                  <GraduationCap size={19} strokeWidth={1.85} className="mobile-icon" aria-hidden="true" /> Learning
                 </Link>
-                <div style={{ paddingLeft: '36px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ paddingLeft: '36px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
                   <Link href="/announcements" onClick={() => setMobileMenuOpen(false)} className="mobile-link" style={{ fontSize: '15px' }}>
-                    <FileText size={16} className="mobile-icon" /> Notice Board
+                    <Megaphone size={16} strokeWidth={1.85} className="mobile-icon" aria-hidden="true" /> Notice Board
                   </Link>
                   <Link href="/certificate" onClick={() => setMobileMenuOpen(false)} className="mobile-link" style={{ fontSize: '15px' }}>
-                    <Award size={16} className="mobile-icon" /> Verify Certificates
+                    <Award size={16} strokeWidth={1.85} className="mobile-icon" aria-hidden="true" /> Verify Certificates
                   </Link>
                 </div>
               </div>
@@ -250,7 +310,8 @@ export function Header() {
               {/* Bottom Sticky Action Bar */}
               <div className="mobile-bottom-actions">
                 <Link href="/portal" className="mobile-portal-btn" onClick={() => setMobileMenuOpen(false)}>
-                  <User size={18} /> {user ? 'Customer Dashboard' : 'Customer Sign In'}
+                  {user ? <LayoutDashboard size={18} strokeWidth={2} aria-hidden="true" /> : <User size={18} strokeWidth={2} aria-hidden="true" />}
+                  {user ? 'Customer Dashboard' : 'Customer Sign In'}
                 </Link>
               </div>
             </motion.div>
@@ -386,7 +447,7 @@ export function Header() {
           white-space: nowrap;
         }
         .dropdown-link:hover {
-          background: rgba(255, 90, 42, 0.1);
+          background: rgba(214,177,106, 0.1);
           color: var(--acid);
           padding-left: 16px;
         }
@@ -421,6 +482,124 @@ export function Header() {
           min-height: 48px;
           z-index: 9998;
           padding: 0;
+        }
+
+        .site-header {
+          background: linear-gradient(180deg, rgba(8,9,11,.97), rgba(8,9,11,.88));
+          border-bottom-color: rgba(214,177,106,.18);
+          box-shadow: 0 12px 36px rgba(0,0,0,.18);
+        }
+        .brand .logo img { filter: drop-shadow(0 4px 18px rgba(214,177,106,.08)); }
+        .desktop-nav { gap: clamp(16px, 2.1vw, 34px); }
+        .desktop-nav > a, .nav-dropdown-wrapper > a {
+          color: #e8e7e4;
+          opacity: .82;
+          font-size: 10px;
+          letter-spacing: .105em;
+        }
+        .nav-dropdown, .portal-dropdown {
+          top: calc(100% + 14px);
+          background: linear-gradient(145deg, #191b20, #0d0f12);
+          border: 1px solid rgba(214,177,106,.24);
+          border-radius: 14px;
+          padding: 10px;
+          box-shadow: 0 24px 70px rgba(0,0,0,.58), inset 0 1px rgba(255,255,255,.035);
+        }
+        .nav-item-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          white-space: nowrap;
+        }
+        .nav-icon {
+          color: rgba(232, 203, 145, 0.72);
+          transition: color 0.25s ease, transform 0.25s ease;
+          flex-shrink: 0;
+        }
+        .nav-item-link:hover .nav-icon,
+        .nav-item-link.active .nav-icon {
+          color: #e8cb91;
+          transform: translateY(-1px);
+        }
+        .nav-chevron {
+          color: rgba(232, 203, 145, 0.65);
+          transition: transform 0.25s ease, color 0.25s ease;
+          flex-shrink: 0;
+        }
+        .nav-chevron.open {
+          transform: rotate(180deg);
+          color: #e8cb91;
+        }
+        .dropdown-link {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          color: #d8d9dc;
+          padding: 10px 13px;
+        }
+        .dropdown-icon {
+          color: rgba(214, 177, 106, 0.78);
+          transition: color 0.2s ease, transform 0.2s ease;
+          flex-shrink: 0;
+        }
+        .dropdown-link:hover .dropdown-icon {
+          color: #e8cb91;
+          transform: scale(1.08);
+        }
+        .dropdown-link:focus-visible, .desktop-nav a:focus-visible,
+        .menu-toggle-btn:focus-visible, .mobile-link:focus-visible,
+        .close-btn:focus-visible, .mobile-portal-btn:focus-visible {
+          outline: 2px solid var(--acid-hover);
+          outline-offset: 4px;
+        }
+        .portal-btn-desktop {
+          min-height: 40px;
+          padding: 0 16px !important;
+          border: 1px solid rgba(255,235,195,.55);
+          box-shadow: 0 7px 22px rgba(214,177,106,.12);
+          white-space: nowrap;
+        }
+        @media (max-width: 1180px) {
+          .desktop-nav { gap: 14px; }
+          .desktop-nav > a, .nav-dropdown-wrapper > a { letter-spacing: 0.06em; }
+          .portal-btn-desktop { font-size: 12px !important; padding: 0 13px !important; }
+        }
+        .menu-toggle-btn {
+          border: 1px solid rgba(214,177,106,.28);
+          border-radius: 12px;
+          background: rgba(214,177,106,.07);
+          transition: background .2s ease, border-color .2s ease, transform .2s ease;
+        }
+        .menu-toggle-btn:hover { background: rgba(214,177,106,.14); border-color: rgba(214,177,106,.55); }
+        .mobile-menu-overlay {
+          background: rgba(3,4,6,.72) !important;
+          backdrop-filter: blur(14px) !important;
+          -webkit-backdrop-filter: blur(14px) !important;
+        }
+        .mobile-menu-panel {
+          background: radial-gradient(ellipse at 100% 0%, rgba(214,177,106,.09), transparent 42%), #101216 !important;
+          border-left: 1px solid rgba(214,177,106,.25) !important;
+        }
+        .mobile-menu-header { border-bottom-color: rgba(214,177,106,.18) !important; }
+        .mobile-menu-links { gap: 12px !important; }
+        .mobile-link {
+          min-height: 48px;
+          padding: 10px 13px;
+          border: 1px solid transparent;
+          border-radius: 10px;
+          color: #e7e7e8 !important;
+          transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease !important;
+        }
+        .mobile-link:hover { background: rgba(214,177,106,.075); border-color: rgba(214,177,106,.16); transform: translateX(4px) !important; }
+        .mobile-icon { color: var(--acid-hover) !important; }
+        .mobile-bottom-actions { background: rgba(0,0,0,.28) !important; border-top-color: rgba(214,177,106,.18) !important; }
+        .mobile-portal-btn { border-radius: 9px !important; box-shadow: 0 10px 26px rgba(214,177,106,.13); }
+        @media (max-width: 900px) {
+          .site-header { height: 72px; min-height: 72px; padding-inline: 5vw; }
+          .mobile-menu-panel { width: min(88vw, 430px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .mobile-link, .menu-toggle-btn, .dropdown-link { transition: none !important; }
         }
 
         @keyframes dropdownFade {

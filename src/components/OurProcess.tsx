@@ -45,7 +45,7 @@ export function OurProcess() {
             left: 0;
             width: 100%;
             height: 4px;
-            background: linear-gradient(90deg, #eab308, #FF5A2A);
+            background: linear-gradient(90deg, #eab308, #D6B16A);
             opacity: 0;
             transition: opacity 0.3s ease;
           }
@@ -97,13 +97,13 @@ export function OurProcess() {
           .process-card:hover .icon-light-bg {
             background: rgba(234, 179, 8, 0.05);
             border-color: #eab308;
-            color: #ff5a2a;
+            color: #D6B16A;
             box-shadow: 0 12px 30px rgba(234, 179, 8, 0.15);
           }
 
           .process-card:hover .icon-solid-bg {
-            background: #ff5a2a;
-            box-shadow: 0 12px 30px rgba(255, 90, 42, 0.3);
+            background: #D6B16A;
+            box-shadow: 0 12px 30px rgba(214,177,106, 0.3);
           }
 
           /* Animated outer glow ring on hover */
@@ -125,7 +125,7 @@ export function OurProcess() {
           }
 
           .icon-solid-bg .pulse-ring {
-            border-color: #ff5a2a;
+            border-color: #D6B16A;
           }
 
           @keyframes pulse-expand {
@@ -144,7 +144,7 @@ export function OurProcess() {
           }
 
           .process-card:hover h3 {
-            color: #ff5a2a;
+            color: #D6B16A;
           }
 
           .process-card p {
@@ -278,7 +278,7 @@ export function OurProcess() {
             </div>
             <h3>Client-Centric Approach</h3>
             <p>
-              We prioritize our clients' needs and tailor solutions to fit their goals, budget, and timeline.
+              We prioritize our clients&apos; needs and tailor solutions to fit their goals, budget, and timeline.
             </p>
           </article>
 

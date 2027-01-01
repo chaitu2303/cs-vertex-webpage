@@ -26,8 +26,6 @@ export const viewport: Viewport = {
   themeColor: "#050505",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export const metadata: Metadata = {
@@ -38,9 +36,15 @@ export const metadata: Metadata = {
   description: "Enterprise AI, IoT networks, custom hardware, and scalable web solutions delivered with zero compromise. Trusted by enterprises, startups, and governments.",
   metadataBase: new URL('https://csvertex.com'),
   icons: {
-    icon: '/favicon.ico',
-    shortcut: '/favicon.ico',
-    apple: '/icons/apple-touch-icon.png',
+    icon: [
+      { url: '/favicon-32x32.png?v=2027', type: 'image/png', sizes: '32x32' },
+      { url: '/favicon-16x16.png?v=2027', type: 'image/png', sizes: '16x16' },
+      { url: '/favicon.png?v=2027', type: 'image/png', sizes: '192x192' },
+    ],
+    shortcut: '/favicon.ico?v=2027',
+    apple: [
+      { url: '/apple-touch-icon.png?v=2027', sizes: '180x180', type: 'image/png' },
+    ],
   },
   manifest: '/manifest.json',
   appleWebApp: {
@@ -127,7 +131,7 @@ export default function RootLayout({
           },
           success: {
             iconTheme: {
-              primary: '#D4FF3E',
+              primary: '#D6B16A',
               secondary: '#000',
             }
           }

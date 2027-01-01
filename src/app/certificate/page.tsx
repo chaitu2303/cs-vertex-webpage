@@ -2,16 +2,27 @@
 
 import React, { useState } from 'react'
 import { Header } from '@/components/Header'
-import { Search, CheckCircle, XCircle, Download, FileText } from 'lucide-react'
+import { Search, CheckCircle, XCircle, FileText } from 'lucide-react'
 import { verifyCertificate } from '../actions/certificate'
 import Link from 'next/link'
-import Image from 'next/image'
 import { MsmeLogo } from '@/components/MsmeLogo'
+
+interface CertificateRecord {
+  id: string
+  certificateId: string
+  studentName: string
+  email: string
+  course: string
+  type: string
+  issueDate: string | Date
+  status: string
+  fileUrl: string
+}
 
 export default function CertificateVerificationPage() {
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(false)
-  const [result, setResult] = useState<any>(null)
+  const [result, setResult] = useState<CertificateRecord | null>(null)
   const [error, setError] = useState('')
 
   const handleSearch = async (e: React.FormEvent) => {
@@ -23,10 +34,10 @@ export default function CertificateVerificationPage() {
     setResult(null)
     
     const res = await verifyCertificate(query.trim())
-    if (res.success) {
+    if (res.success && res.certificate) {
       setResult(res.certificate)
     } else {
-      setError(res.message)
+      setError(res.message || 'Certificate not found.')
     }
     
     setLoading(false)
@@ -46,28 +57,19 @@ export default function CertificateVerificationPage() {
             <p style={{ color: '#888', fontSize: '15px', lineHeight: 1.6, maxWidth: '500px', margin: '0 auto' }}>Enter the unique 16-digit Certificate ID or registered Email Address to verify the authenticity of credentials issued by CS Vertex.</p>
           </div>
 
-          <form onSubmit={handleSearch} style={{ width: '100%', maxWidth: '600px', position: 'relative', marginBottom: '50px' }}>
-            <input 
-              type="text" 
+          <form onSubmit={handleSearch} className="cert-search-form">
+            <input
+              type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="e.g. CSV-2026-001 or student@email.com"
-              style={{
-                width: '100%', padding: '24px 30px', paddingRight: '160px',
-                background: '#111', border: '1px solid #333',
-                borderRadius: '60px', color: '#fff', fontSize: '18px', outline: 'none',
-                boxShadow: '0 10px 40px rgba(0,0,0,0.5)'
-              }}
+              aria-label="Certificate ID or registered email"
+              className="cert-search-input"
             />
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={loading}
-              style={{
-                position: 'absolute', right: '10px', top: '10px', bottom: '10px',
-                background: 'var(--ink)', color: '#fff', border: '1px solid #333', borderRadius: '50px',
-                padding: '0 30px', fontWeight: 600, fontSize: '15px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px',
-                transition: 'background 0.2s'
-              }}
+              className="cert-search-btn"
             >
               {loading ? 'Searching...' : <><Search size={18} /> VERIFY</>}
             </button>
@@ -143,6 +145,68 @@ export default function CertificateVerificationPage() {
           <Link href="/" style={{ color: '#888', textDecoration: 'none', marginRight: '20px' }}>&larr; Back to Home</Link>
           &copy; 2026 CS Vertex. All Rights Reserved.
         </footer>
+        <style>{`
+          .cert-search-form {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 8px 8px 24px;
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 60px;
+            margin-bottom: 50px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+          }
+          .cert-search-input {
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+            padding: 14px 4px;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+          }
+          .cert-search-btn {
+            background: var(--acid);
+            color: #08090b;
+            border: none;
+            border-radius: 50px;
+            padding: 14px 28px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: opacity 0.2s;
+          }
+          .cert-search-btn:disabled { opacity: 0.6; cursor: wait; }
+          @media (max-width: 600px) {
+            .cert-search-form {
+              flex-direction: column;
+              align-items: stretch;
+              padding: 12px;
+              border-radius: 20px;
+            }
+            .cert-search-input {
+              padding: 12px 10px;
+              font-size: 15px;
+            }
+            .cert-search-btn {
+              width: 100%;
+              border-radius: 14px;
+              padding: 14px 20px;
+            }
+          }
+        `}</style>
       </div>
     </>
   )

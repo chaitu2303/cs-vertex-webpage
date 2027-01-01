@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function ServiceCard({ service }: { service: any }) {
+export function ServiceCard({ service }: { service: { icon?: string | null; title: string; description: string; businessValue?: string | null; deliverables?: string | null; industries?: string | null } }) {
   const [expanded, setExpanded] = useState(false);
 
   return (

@@ -1,0 +1,372 @@
+.wrap {
+  width: 100%;
+}
+
+/* ─── Category Filters ────────────────────────────────────────────── */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 24px;
+  margin-bottom: 36px;
+  border-bottom: 1px solid rgba(17, 19, 23, 0.12);
+}
+
+.filter {
+  width: auto !important;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 19, 23, 0.14);
+  background: rgba(17, 19, 23, 0.04);
+  color: #3e4249;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.filter:hover {
+  background: rgba(214, 177, 106, 0.14);
+  border-color: rgba(167, 122, 53, 0.45);
+  color: #111317;
+  transform: translateY(-1px);
+}
+
+.filter[aria-pressed="true"] {
+  background: linear-gradient(135deg, #111317 0%, #1d2027 100%);
+  border-color: #c79e55;
+  color: #e8cb91;
+  box-shadow:
+    0 10px 22px rgba(17, 19, 23, 0.18),
+    0 0 0 1px rgba(214, 177, 106, 0.25);
+}
+
+.filter:focus-visible {
+  outline: 2px solid #a77a35;
+  outline-offset: 2px;
+}
+
+/* ─── Responsive Balanced Grid (3 Desktop · 2 Tablet · 1 Mobile) ───── */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 28px;
+}
+
+.cardSlot {
+  flex: 0 1 calc((100% - 56px) / 3);
+  min-width: 0;
+  display: flex;
+}
+
+/* ─── Dark Premium Project Card ───────────────────────────────────── */
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(165deg, #14171c 0%, #0b0c0f 100%);
+  color: #f5f2eb;
+  border: 1px solid rgba(214, 177, 106, 0.18);
+  border-radius: 16px;
+  overflow: hidden;
+  text-align: left;
+  box-shadow: 0 14px 34px rgba(8, 9, 11, 0.16);
+  transition:
+    transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.38s ease,
+    border-color 0.38s ease;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #d6b16a, transparent);
+  opacity: 0;
+  z-index: 3;
+  transition: opacity 0.38s ease;
+}
+
+.card:hover,
+.card:focus-within {
+  transform: translateY(-6px);
+  border-color: rgba(214, 177, 106, 0.52);
+  box-shadow:
+    0 24px 50px rgba(8, 9, 11, 0.34),
+    0 0 24px rgba(214, 177, 106, 0.1);
+}
+
+.card:hover::before,
+.card:focus-within::before {
+  opacity: 1;
+}
+
+.card:focus-within {
+  outline: 2px solid #c79e55;
+  outline-offset: 3px;
+}
+
+/* ─── Media Cover ─────────────────────────────────────────────────── */
+.media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #14161b;
+  display: grid;
+  place-items: center;
+  color: #7d828c;
+  font-size: 12px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(11, 12, 15, 0.05) 30%,
+    rgba(11, 12, 15, 0.82) 100%
+  );
+  opacity: 0.7;
+  pointer-events: none;
+  transition: opacity 0.38s ease;
+}
+
+.card:hover .media::after {
+  opacity: 0.88;
+}
+
+.media img {
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card:hover .media img {
+  transform: scale(1.06);
+}
+
+/* ─── Card Content ────────────────────────────────────────────────── */
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 24px 22px;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.categoryTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(214, 177, 106, 0.12);
+  border: 1px solid rgba(214, 177, 106, 0.32);
+  font: 11px/1.2 var(--mono);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e8cb91 !important;
+}
+
+.featuredTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font: 10px/1.2 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #d7dbe2 !important;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(19px, 1.5vw, 22px);
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  color: #f5f2eb !important;
+}
+
+:global(.systems) .card .summary,
+.card .summary {
+  margin: 0;
+  line-height: 1.65;
+  font-size: 14px;
+  color: #c7cbd4 !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 4px 0 0;
+  padding: 12px 0 0;
+  list-style: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+  color: #c7cbd1;
+}
+
+.cardFooter {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+}
+
+.open {
+  width: 100% !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #e8cb91;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.openArrow {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 177, 106, 0.35);
+  background: rgba(214, 177, 106, 0.08);
+  color: #e8cb91;
+  font-size: 14px;
+  line-height: 1;
+  transition: transform 0.28s ease, background-color 0.28s ease, color 0.28s ease;
+}
+
+.card:hover .open {
+  color: #f6e1b5;
+}
+
+.card:hover .openArrow {
+  transform: translateX(3px);
+  background: linear-gradient(135deg, #e8cb91, #c79e55);
+  border-color: #e8cb91;
+  color: #0b0c0f;
+}
+
+.open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+:global(.systems) .empty,
+.empty {
+  padding: 48px 24px;
+  text-align: center;
+  border-radius: 14px;
+  border: 1px dashed rgba(17, 19, 23, 0.2);
+  background: rgba(17, 19, 23, 0.03);
+  color: #4a4d53 !important;
+  font-size: 15px;
+}
+
+/* ─── Breakpoints ─────────────────────────────────────────────────── */
+@media (max-width: 1080px) {
+  .grid {
+    gap: 24px;
+  }
+
+  .cardSlot {
+    flex: 0 1 calc((100% - 24px) / 2);
+  }
+}
+
+@media (max-width: 680px) {
+  .filters {
+    gap: 8px;
+    padding-bottom: 18px;
+    margin-bottom: 28px;
+  }
+
+  .filter {
+    padding: 8px 14px;
+    font-size: 12px;
+    min-height: 36px;
+  }
+
+  .grid {
+    gap: 20px;
+  }
+
+  .cardSlot {
+    flex: 1 1 100%;
+  }
+
+  .body {
+    padding: 20px 20px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter,
+  .card,
+  .card::before,
+  .media::after,
+  .media img,
+  .open,
+  .openArrow {
+    transition: none !important;
+  }
+
+  .card:hover,
+  .card:hover .media img,
+  .card:hover .openArrow,
+  .filter:hover {
+    transform: none !important;
+  }
+}
